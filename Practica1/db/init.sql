@@ -1,3 +1,4 @@
+
 CREATE TABLE IF NOT EXISTS eventos (
     id          BIGSERIAL PRIMARY KEY,          -- número autoincremental
     nombre      VARCHAR(200)  NOT NULL,
