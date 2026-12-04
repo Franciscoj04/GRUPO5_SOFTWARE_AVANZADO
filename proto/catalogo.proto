@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package ticketera.catalogo.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "ticketera/catalogo/v1;catalogov1";
+option java_package = "com.ticketera.catalogo.v1";
+option java_multiple_files = true;
+option csharp_namespace = "Ticketera.Catalogo.V1";
+
+service CatalogoService {
+  // Roles: comprador, organizador, administrador
+  rpc ListarEventos(ListarEventosRequest) returns (ListarEventosResponse);
+  rpc ObtenerEvento(ObtenerEventoRequest) returns (Evento);
+  // Roles: organizador, administrador
+  rpc CrearEvento(CrearEventoRequest) returns (Evento);
+  // Roles: administrador
+  rpc CancelarEvento(CancelarEventoRequest) returns (Evento);
+}
+
+enum EstadoEvento {
+  ESTADO_EVENTO_UNSPECIFIED = 0;
+  ESTADO_EVENTO_ACTIVO = 1;
+  ESTADO_EVENTO_CANCELADO = 2;
+}
+
+message Evento {
+  string id = 1;
+  string nombre = 2;
+  string descripcion = 3;
+  string lugar = 4;
+  google.protobuf.Timestamp fecha = 5;
+  EstadoEvento estado = 6;
+  string organizador_id = 7;  // claim "sub" del creador
+}
+
+message ListarEventosRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListarEventosResponse {
+  repeated Evento eventos = 1;
+  string next_page_token = 2;
+}
+
+message ObtenerEventoRequest { string id = 1; }
+
+message CrearEventoRequest {
+  string nombre = 1;
+  string descripcion = 2;
+  string lugar = 3;
+  google.protobuf.Timestamp fecha = 4;
+}
+
+message CancelarEventoRequest {
+  string id = 1;
+  string motivo = 2;
+}
