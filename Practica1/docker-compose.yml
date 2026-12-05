@@ -1,76 +1,107 @@
+name: ticketera
+
 services:
+
+  # ---------------------------------------------------------------------------
+  # 1) POSTGRES
+  # ---------------------------------------------------------------------------
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      # Con estas 3 variables la imagen crea la base y el usuario.
+      # (El error "superuser password is not specified" aparece si POSTGRES_PASSWORD llega vacía.)
+      POSTGRES_DB: ${POSTGRES_DB:-catalogo}
+      POSTGRES_USER: ${POSTGRES_USER:-catalogo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cambiar-password-db}
     volumes:
-      - pgdata:/var/lib/postgresql/data
-      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pgdata:/var/lib/postgresql/data                                   # datos persistentes
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro          # se ejecuta 1 sola vez
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
-      retries: 10
+      retries: 20
 
+  # ---------------------------------------------------------------------------
+  # 2) KEYCLOAK
+  # ---------------------------------------------------------------------------
   keycloak:
-    image: quay.io/keycloak/keycloak:26.0
+    image: quay.io/keycloak/keycloak:26.0.7
+    # start-dev: modo desarrollo. --import-realm: importa el JSON al arrancar (sin pasos manuales).
     command: ["start-dev", "--import-realm"]
     environment:
-      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
-      # iss publico estable; los contenedores igual alcanzan keycloak:8080
-      KC_HOSTNAME: ${KC_HOSTNAME}
+      # Administrador de la consola web (el usuario SOLO funciona si también hay contraseña).
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-cambiar-password-admin}
+      KC_HTTP_ENABLED: "true"
+      # Fija el "iss" de todos los tokens: http://localhost:8080/realms/ticketera
+      # aunque otro contenedor pida el token como http://keycloak:8080.
+      KC_HOSTNAME: ${KC_HOSTNAME:-http://localhost:8080}
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
-      KC_HEALTH_ENABLED: "true"
-      # Variables sustituidas dentro del realm JSON (${...})
-      REPORTES_CLIENT_ID: ${REPORTES_CLIENT_ID}
-      REPORTES_CLIENT_SECRET: ${REPORTES_CLIENT_SECRET}
-      PUBLIC_CLIENT_ID: ${PUBLIC_CLIENT_ID}
-      CATALOGO_AUDIENCE: ${CATALOGO_AUDIENCE}
-      TEST_COMPRADOR_PASSWORD: ${TEST_COMPRADOR_PASSWORD}
-      TEST_ORGANIZADOR_PASSWORD: ${TEST_ORGANIZADOR_PASSWORD}
-      TEST_ADMIN_PASSWORD: ${TEST_ADMIN_PASSWORD}
+      # Estas variables reemplazan los ${...} dentro de realm-ticketera.json al importar,
+      # así ni el secreto ni las contraseñas quedan escritos en el JSON.
+      REPORTES_CLIENT_SECRET: ${REPORTES_CLIENT_SECRET:-cambiar-secreto-reportes}
+      TEST_COMPRADOR_PASSWORD: ${TEST_COMPRADOR_PASSWORD:-Comprador123!}
+      TEST_ORGANIZADOR_PASSWORD: ${TEST_ORGANIZADOR_PASSWORD:-Organizador123!}
+      TEST_ADMIN_PASSWORD: ${TEST_ADMIN_PASSWORD:-Admin123!}
     volumes:
       - ./keycloak/realm-ticketera.json:/opt/keycloak/data/import/realm-ticketera.json:ro
     ports:
       - "8080:8080"
     healthcheck:
-      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && echo -e 'GET /realms/ticketera HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      # La imagen no trae curl: GET HTTP "a mano" con /dev/tcp. Healthy cuando el realm responde 200.
+      test:
+        - "CMD-SHELL"
+        - "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /realms/ticketera HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200'"
       interval: 10s
       timeout: 5s
-      retries: 20
+      retries: 30
       start_period: 30s
 
-  # TODO: descomentar cuando se definan los lenguajes y existan los Dockerfile
-  # catalogo:
-  #   build:
-  #     context: .
-  #     dockerfile: services/catalogo/Dockerfile
-  #   environment:
-  #     GRPC_PORT: ${CATALOGO_GRPC_PORT}
-  #     DB_URL: ${CATALOGO_DB_URL}
-  #     OIDC_ISSUER: ${OIDC_ISSUER}
-  #     OIDC_JWKS_URL: ${OIDC_JWKS_URL}
-  #     OIDC_AUDIENCE: ${CATALOGO_AUDIENCE}
-  #   depends_on:
-  #     postgres: { condition: service_healthy }
-  #     keycloak: { condition: service_healthy }
-  #   ports:
-  #     - "${CATALOGO_GRPC_PORT}:${CATALOGO_GRPC_PORT}"
-  #
-  # reportes:
-  #   build:
-  #     context: .
-  #     dockerfile: services/reportes/Dockerfile
-  #   environment:
-  #     OIDC_TOKEN_URL: ${OIDC_TOKEN_URL}
-  #     CLIENT_ID: ${REPORTES_CLIENT_ID}
-  #     CLIENT_SECRET: ${REPORTES_CLIENT_SECRET}
-  #     CATALOGO_GRPC_ADDR: ${CATALOGO_GRPC_ADDR}
-  #   depends_on:
-  #     catalogo: { condition: service_started }
+  # ---------------------------------------------------------------------------
+  # 3) CATALOGO (Persona B)
+  # ---------------------------------------------------------------------------
+  catalogo:
+    profiles: ["apps"]                   # <-- BORRAR esta línea al integrar
+    build:
+      context: .
+      dockerfile: services/catalogo/Dockerfile
+    environment:
+      CATALOGO_GRPC_PORT: ${CATALOGO_GRPC_PORT:-50051}
+      # URL completa de conexión a PostgreSQL (usa los mismos datos que el servicio postgres).
+      CATALOGO_DB_URL: ${CATALOGO_DB_URL:-postgres://catalogo:cambiar-password-db@postgres:5432/catalogo?sslmode=disable}
+      OIDC_ISSUER: ${OIDC_ISSUER:-http://localhost:8080/realms/ticketera}
+      OIDC_JWKS_URL: ${OIDC_JWKS_URL:-http://keycloak:8080/realms/ticketera/protocol/openid-connect/certs}
+      CATALOGO_AUDIENCE: ${CATALOGO_AUDIENCE:-catalogo-service}
+    ports:
+      - "${CATALOGO_GRPC_PORT:-50051}:${CATALOGO_GRPC_PORT:-50051}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    # B: agrega aquí un healthcheck propio de su servicio y úsalo como condición de "reportes".
+
+  # ---------------------------------------------------------------------------
+  # 4) REPORTES (Persona C)
+  # ---------------------------------------------------------------------------
+  reportes:
+    profiles: ["apps"]                   # <-- BORRAR esta línea al integrar
+    build:
+      context: .
+      dockerfile: services/reportes/Dockerfile
+    environment:
+      OIDC_TOKEN_URL: ${OIDC_TOKEN_URL:-http://keycloak:8080/realms/ticketera/protocol/openid-connect/token}
+      REPORTES_CLIENT_ID: ${REPORTES_CLIENT_ID:-reportes-service}
+      REPORTES_CLIENT_SECRET: ${REPORTES_CLIENT_SECRET:-cambiar-secreto-reportes}
+      CATALOGO_GRPC_ADDR: ${CATALOGO_GRPC_ADDR:-catalogo:50051}
+    ports:
+      - "8081:8081"
+    depends_on:
+      catalogo:
+        condition: service_started
+      keycloak:
+        condition: service_healthy
 
 volumes:
   pgdata:
