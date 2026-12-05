@@ -1,0 +1,218 @@
+{
+  "info": {
+    "_postman_id": "062903ba-fcf0-4db7-9905-4067f3b27537",
+    "name": "Ticketera - Reportes y Calidad",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "20445460"
+  },
+  "item": [
+    {
+      "name": "01 - Tokens",
+      "item": [
+        {
+          "name": "01 - Obtén el token Client Credentials",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{reportes_client_id}}"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "{{reportes_client_secret}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{token_url}}",
+              "host": [
+                "{{token_url}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "02 - Token sin audiencia",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Token obtenido\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.environment.set(",
+                  "    \"token_sin_audiencia\",",
+                  "    pm.response.json().access_token",
+                  ");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "ticketera-sin-audiencia"
+                },
+                {
+                  "key": "username",
+                  "value": "{{username}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{token_url}}",
+              "host": [
+                "{{token_url}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "03 - Token comprador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Token comprador obtenido\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.environment.set(",
+                  "    \"token_comprador\",",
+                  "    pm.response.json().access_token",
+                  ");"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "ticketera-web"
+                },
+                {
+                  "key": "username",
+                  "value": "{{username}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{token_url}}",
+              "host": [
+                "{{token_url}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Reportes HTTP",
+      "item": [
+        {
+          "name": "Healthcheck",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{reportes_url}}/healthz",
+              "host": [
+                "{{reportes_url}}"
+              ],
+              "path": [
+                "healthz"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reporte General",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{reportes_url}}/api/reportes/eventos-por-fecha",
+              "host": [
+                "{{reportes_url}}"
+              ],
+              "path": [
+                "api",
+                "reportes",
+                "eventos-por-fecha"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reporte por fecha",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{reportes_url}}/api/reportes/eventos-por-fecha?fecha=2026-12-12",
+              "host": [
+                "{{reportes_url}}"
+              ],
+              "path": [
+                "api",
+                "reportes",
+                "eventos-por-fecha"
+              ],
+              "query": [
+                {
+                  "key": "fecha",
+                  "value": "2026-12-12"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

@@ -15,7 +15,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cambiar-password-db}
     volumes:
       - pgdata:/var/lib/postgresql/data                                   # datos persistentes
-      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro          # se ejecuta 1 sola vez
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro,Z        # se ejecuta 1 sola vez
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -45,7 +45,7 @@ services:
       TEST_ORGANIZADOR_PASSWORD: ${TEST_ORGANIZADOR_PASSWORD:-Organizador123!}
       TEST_ADMIN_PASSWORD: ${TEST_ADMIN_PASSWORD:-Admin123!}
     volumes:
-      - ./keycloak/realm-ticketera.json:/opt/keycloak/data/import/realm-ticketera.json:ro
+      - ./keycloak/realm-ticketera.json:/opt/keycloak/data/import/realm-ticketera.json:ro,Z
     ports:
       - "8080:8080"
     healthcheck:
@@ -91,22 +91,30 @@ services:
   # 4) REPORTES (Persona C)
   # ---------------------------------------------------------------------------
   reportes:
-    profiles: ["apps"]                   # <-- BORRAR esta línea al integrar
     build:
       context: .
       dockerfile: services/reportes/Dockerfile
     environment:
+      REPORTES_HTTP_PORT: ${REPORTES_HTTP_PORT:-8081}
       OIDC_TOKEN_URL: ${OIDC_TOKEN_URL:-http://keycloak:8080/realms/ticketera/protocol/openid-connect/token}
       REPORTES_CLIENT_ID: ${REPORTES_CLIENT_ID:-reportes-service}
       REPORTES_CLIENT_SECRET: ${REPORTES_CLIENT_SECRET:-cambiar-secreto-reportes}
       CATALOGO_GRPC_ADDR: ${CATALOGO_GRPC_ADDR:-catalogo:50051}
+      REPORTES_TOKEN_SKEW_SECONDS: ${REPORTES_TOKEN_SKEW_SECONDS:-30}
+      CATALOGO_GRPC_DEADLINE_MS: ${CATALOGO_GRPC_DEADLINE_MS:-5000}
     ports:
-      - "8081:8081"
+      - "${REPORTES_HTTP_PORT:-8081}:${REPORTES_HTTP_PORT:-8081}"
     depends_on:
       catalogo:
         condition: service_healthy
       keycloak:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch(`http://127.0.0.1:$${process.env.REPORTES_HTTP_PORT || 8081}/healthz`).then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
 
 volumes:
   pgdata:
