@@ -62,7 +62,6 @@ services:
   # 3) CATALOGO (Persona B)
   # ---------------------------------------------------------------------------
   catalogo:
-    profiles: ["apps"]                   # <-- BORRAR esta línea al integrar
     build:
       context: .
       dockerfile: services/catalogo/Dockerfile
@@ -80,7 +79,13 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_healthy
-    # B: agrega aquí un healthcheck propio de su servicio y úsalo como condición de "reportes".
+    healthcheck:
+      # El propio binario consulta el health gRPC local (la imagen no trae grpc_health_probe).
+      test: ["CMD", "catalogo", "-healthcheck"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
 
   # ---------------------------------------------------------------------------
   # 4) REPORTES (Persona C)
@@ -99,7 +104,7 @@ services:
       - "8081:8081"
     depends_on:
       catalogo:
-        condition: service_started
+        condition: service_healthy
       keycloak:
         condition: service_healthy
 
