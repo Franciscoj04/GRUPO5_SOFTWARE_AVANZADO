@@ -1,0 +1,8 @@
+.env
+*.log
+.idea/
+.vscode/
+bin/
+obj/
+target/
+node_modules/

@@ -1,0 +1,92 @@
+{
+  "realm": "ticketera",
+  "enabled": true,
+  "sslRequired": "none",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "roles": {
+    "realm": [
+      { "name": "comprador", "description": "Consulta eventos" },
+      { "name": "organizador", "description": "Publica eventos" },
+      { "name": "administrador", "description": "Cancela eventos" }
+    ]
+  },
+  "clientScopes": [
+    {
+      "name": "catalogo-audience",
+      "protocol": "openid-connect",
+      "attributes": { "include.in.token.scope": "false", "display.on.consent.screen": "false" },
+      "protocolMappers": [
+        {
+          "name": "aud-catalogo",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "${CATALOGO_AUDIENCE}",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "${PUBLIC_CLIENT_ID}",
+      "name": "Ticketera Web (publico, PKCE)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:3000/*", "https://oauth.pstmn.io/v1/callback"],
+      "webOrigins": ["+"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "access.token.lifespan": "300"
+      },
+      "defaultClientScopes": ["web-origins", "profile", "roles", "email", "catalogo-audience"]
+    },
+    {
+      "clientId": "${REPORTES_CLIENT_ID}",
+      "name": "Servicio de Reportes (confidencial, Client Credentials)",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${REPORTES_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "attributes": { "access.token.lifespan": "300" },
+      "defaultClientScopes": ["roles", "catalogo-audience"]
+    }
+  ],
+  "users": [
+    {
+      "username": "comprador1", "enabled": true, "email": "comprador1@ticketera.test",
+      "emailVerified": true, "firstName": "Compra", "lastName": "Dor",
+      "credentials": [{ "type": "password", "value": "${TEST_COMPRADOR_PASSWORD}", "temporary": false }],
+      "realmRoles": ["comprador"]
+    },
+    {
+      "username": "organizador1", "enabled": true, "email": "organizador1@ticketera.test",
+      "emailVerified": true, "firstName": "Organi", "lastName": "Zador",
+      "credentials": [{ "type": "password", "value": "${TEST_ORGANIZADOR_PASSWORD}", "temporary": false }],
+      "realmRoles": ["organizador"]
+    },
+    {
+      "username": "admin1", "enabled": true, "email": "admin1@ticketera.test",
+      "emailVerified": true, "firstName": "Admin", "lastName": "Istrador",
+      "credentials": [{ "type": "password", "value": "${TEST_ADMIN_PASSWORD}", "temporary": false }],
+      "realmRoles": ["administrador"]
+    },
+    {
+      "username": "service-account-${REPORTES_CLIENT_ID}",
+      "enabled": true,
+      "serviceAccountClientId": "${REPORTES_CLIENT_ID}",
+      "realmRoles": ["comprador"]
+    }
+  ]
+}
