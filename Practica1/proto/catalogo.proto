@@ -2,16 +2,16 @@ syntax = "proto3";
 
 package ticketera.catalogo.v1;
 
-import "google/protobuf/timestamp.proto";
-
-option go_package = "ticketera/catalogo/v1;catalogov1";
+option go_package = "ticketera/catalogo/gen/catalogov1;catalogov1";
 option java_package = "com.ticketera.catalogo.v1";
 option java_multiple_files = true;
 option csharp_namespace = "Ticketera.Catalogo.V1";
 
+// Contrato alineado con db/init.sql (tabla "eventos").
 service CatalogoService {
   // Roles: comprador, organizador, administrador
   rpc ListarEventos(ListarEventosRequest) returns (ListarEventosResponse);
+  // Roles: comprador, organizador, administrador
   rpc ObtenerEvento(ObtenerEventoRequest) returns (Evento);
   // Roles: organizador, administrador
   rpc CrearEvento(CrearEventoRequest) returns (Evento);
@@ -26,35 +26,34 @@ enum EstadoEvento {
 }
 
 message Evento {
-  string id = 1;
+  int64 id = 1;               // eventos.id (BIGSERIAL)
   string nombre = 2;
   string descripcion = 3;
-  string lugar = 4;
-  google.protobuf.Timestamp fecha = 5;
-  EstadoEvento estado = 6;
-  string organizador_id = 7;  // claim "sub" del creador
+  string fecha = 4;           // "YYYY-MM-DD" (columna DATE, sin hora)
+  string lugar = 5;
+  double precio = 6;          // NUMERIC(10,2), >= 0
+  int32 capacidad = 7;        // > 0
+  EstadoEvento estado = 8;
+  string creado_por = 9;      // preferred_username del token (o sub)
 }
 
 message ListarEventosRequest {
-  int32 page_size = 1;
-  string page_token = 2;
+  bool incluir_cancelados = 1;  // por defecto solo eventos ACTIVOS
 }
 
 message ListarEventosResponse {
-  repeated Evento eventos = 1;
-  string next_page_token = 2;
+  repeated Evento eventos = 1;  // ordenados por fecha, luego id
 }
 
-message ObtenerEventoRequest { string id = 1; }
+message ObtenerEventoRequest { int64 id = 1; }
 
 message CrearEventoRequest {
   string nombre = 1;
   string descripcion = 2;
-  string lugar = 3;
-  google.protobuf.Timestamp fecha = 4;
+  string fecha = 3;           // "YYYY-MM-DD"
+  string lugar = 4;
+  double precio = 5;
+  int32 capacidad = 6;
 }
 
-message CancelarEventoRequest {
-  string id = 1;
-  string motivo = 2;
-}
+message CancelarEventoRequest { int64 id = 1; }
