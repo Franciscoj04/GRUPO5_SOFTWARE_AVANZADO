@@ -1,28 +1,51 @@
 sequenceDiagram
     autonumber
-    actor U as Usuario
-    participant C as Cliente publico<br/>(ticketera-web-cli / Postman)
-    participant K as Keycloak<br/>(realm ticketera)
-    participant G as Catalogo (gRPC)
 
-    C->>C: Genera code_verifier aleatorio y<br/>code_challenge = BASE64URL(SHA256(code_verifier))
-    C->>K: GET /auth con response_type=code, client_id, redirect_uri,<br/>code_challenge, code_challenge_method=S256, state
-    K->>U: Muestra pantalla de login
-    U->>K: Usuario y contrasena
-    K-->>C: 302 a redirect_uri con code y state
-    C->>K: POST /token con grant_type=authorization_code,<br/>code, redirect_uri y code_verifier
-    K->>K: Verifica SHA256(code_verifier) == code_challenge
-    K-->>C: access_token (JWT, 5 min, aud=servicio-catalogo) + refresh_token
-    C->>G: gRPC con metadato authorization: Bearer access_token
-    opt kid desconocido (rotacion de llaves)
-        G->>K: GET /protocol/openid-connect/certs (JWKS)
-        K-->>G: Llaves publicas vigentes
+    actor U as Usuario
+    participant C as Cliente público<br/>(ticketera-web-cli / Postman)
+    participant K as Keycloak<br/>(realm ticketera)
+    participant G as Catálogo<br/>(gRPC)
+
+    %% ── 1. Preparación PKCE ──
+    rect rgba(150, 120, 255, 0.12)
+        Note right of C: 1. Preparar PKCE
+        C->>C: Genera code_verifier aleatorio<br/>code_challenge = BASE64URL(SHA256(code_verifier))
     end
-    G->>G: Valida firma, iss, aud y exp, luego aplica RBAC por metodo
-    alt Token invalido
-        G-->>C: UNAUTHENTICATED (16)
-    else Rol insuficiente
-        G-->>C: PERMISSION_DENIED (7)
-    else Autorizado
-        G-->>C: Respuesta del RPC
+
+    %% ── 2. Autenticación ──
+    rect rgba(100, 150, 255, 0.12)
+        Note right of C: 2. Autenticar al usuario
+        C->>K: GET /auth<br/>response_type=code, client_id, redirect_uri,<br/>code_challenge, code_challenge_method=S256, state
+        K->>U: Muestra pantalla de login
+        U->>K: Usuario y contraseña
+        K-->>C: 302 a redirect_uri con code y state
+    end
+
+    %% ── 3. Intercambio de código ──
+    rect rgba(80, 200, 120, 0.12)
+        Note right of C: 3. Canjear el código por tokens
+        C->>K: POST /token<br/>grant_type=authorization_code,<br/>code, redirect_uri y code_verifier
+        K->>K: Verifica SHA256(code_verifier) == code_challenge
+        K-->>C: access_token (JWT, 5 min, aud=servicio-catalogo)<br/>+ refresh_token
+    end
+
+    %% ── 4. Llamada al servicio ──
+    rect rgba(255, 170, 60, 0.15)
+        Note right of C: 4. Llamar al Catálogo
+        C->>G: gRPC<br/>authorization: Bearer access_token
+
+        opt kid desconocido (rotación de llaves)
+            G->>K: GET /protocol/openid-connect/certs (JWKS)
+            K-->>G: Llaves públicas vigentes
+        end
+
+        G->>G: Valida firma, iss, aud y exp<br/>luego aplica RBAC por método
+
+        alt Token inválido
+            G-->>C: UNAUTHENTICATED (16)
+        else Rol insuficiente
+            G-->>C: PERMISSION_DENIED (7)
+        else Autorizado
+            G-->>C: Respuesta del RPC
+        end
     end
