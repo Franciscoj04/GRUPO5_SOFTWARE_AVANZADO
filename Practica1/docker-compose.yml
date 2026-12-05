@@ -3,142 +3,105 @@ name: ticketera
 services:
 
   # ---------------------------------------------------------------------------
-  # 1) POSTGRES: la base de datos
+  # 1) POSTGRES
   # ---------------------------------------------------------------------------
   postgres:
-    image: postgres:16-alpine            # imagen oficial, versión liviana
+    image: postgres:16-alpine
     environment:
-      # Con estas 3 variables la imagen crea automáticamente la base y el usuario.
-      POSTGRES_DB: ${DB_NAME:-ticketera}
-      POSTGRES_USER: ${DB_USER:-ticketera}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-cambiar-password-db}
+      # Con estas 3 variables la imagen crea la base y el usuario.
+      # (El error "superuser password is not specified" aparece si POSTGRES_PASSWORD llega vacía.)
+      POSTGRES_DB: ${POSTGRES_DB:-catalogo}
+      POSTGRES_USER: ${POSTGRES_USER:-catalogo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cambiar-password-db}
     volumes:
-      # Volumen "pgdata": los datos sobreviven aunque se apague el contenedor.
-      - pgdata:/var/lib/postgresql/data
-      # Todo .sql dentro de /docker-entrypoint-initdb.d se ejecuta UNA vez,
-      # la primera vez que se crea la base. Así se crea la tabla "eventos".
-      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - pgdata:/var/lib/postgresql/data                                   # datos persistentes
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro          # se ejecuta 1 sola vez
     healthcheck:
-      # Docker pregunta cada 5 s "¿ya estás listo?" con pg_isready.
-      # Los demás servicios esperan a que esto diga "healthy".
-      # ($$ es un $ escapado para que Compose no lo interprete.)
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
       retries: 20
 
   # ---------------------------------------------------------------------------
-  # 2) KEYCLOAK: el servidor de identidad (emite los tokens JWT)
+  # 2) KEYCLOAK
   # ---------------------------------------------------------------------------
   keycloak:
     image: quay.io/keycloak/keycloak:26.0.7
-    # start-dev  -> modo desarrollo (HTTP simple, sin certificados).
-    # --import-realm -> al arrancar importa keycloak/ticketera-realm.json,
-    #                   así NO hay que configurar nada a mano en la web.
+    # start-dev: modo desarrollo. --import-realm: importa el JSON al arrancar (sin pasos manuales).
     command: ["start-dev", "--import-realm"]
     environment:
-      # Usuario y clave del administrador de la consola web de Keycloak.
+      # Administrador de la consola web (el usuario SOLO funciona si también hay contraseña).
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-cambiar-password-admin}
       KC_HTTP_ENABLED: "true"
-      # --- El problema del "issuer" (iss) ---
-      # Desde tu PC entras a Keycloak como http://localhost:8080, pero desde otro
-      # contenedor se llama http://keycloak:8080. Si Keycloak pusiera en el token el
-      # nombre que ve en cada petición, el "iss" cambiaría y la validación fallaría.
-      # KC_HOSTNAME fija el nombre público: el "iss" SIEMPRE será localhost:8080.
-      KC_HOSTNAME: http://localhost:8080
-      # Aun así, los contenedores pueden hablar con Keycloak usando "keycloak:8080".
+      # Fija el "iss" de todos los tokens: http://localhost:8080/realms/ticketera
+      # aunque otro contenedor pida el token como http://keycloak:8080.
+      KC_HOSTNAME: ${KC_HOSTNAME:-http://localhost:8080}
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
-      # El realm JSON contiene ${REPORTES_CLIENT_SECRET}: Keycloak lo reemplaza por
-      # esta variable al importar. Así el secreto no queda escrito en el archivo.
+      # Estas variables reemplazan los ${...} dentro de realm-ticketera.json al importar,
+      # así ni el secreto ni las contraseñas quedan escritos en el JSON.
       REPORTES_CLIENT_SECRET: ${REPORTES_CLIENT_SECRET:-cambiar-secreto-reportes}
+      TEST_COMPRADOR_PASSWORD: ${TEST_COMPRADOR_PASSWORD:-Comprador123!}
+      TEST_ORGANIZADOR_PASSWORD: ${TEST_ORGANIZADOR_PASSWORD:-Organizador123!}
+      TEST_ADMIN_PASSWORD: ${TEST_ADMIN_PASSWORD:-Admin123!}
     volumes:
-      # Carpeta donde Keycloak busca realms para importar (solo lectura).
       - ./keycloak/realm-ticketera.json:/opt/keycloak/data/import/realm-ticketera.json:ro
     ports:
-      - "8080:8080"                      # consola y endpoints: http://localhost:8080
+      - "8080:8080"
     healthcheck:
-      # La imagen de Keycloak no trae "curl", así que se hace un GET HTTP a mano
-      # con /dev/tcp. Está "healthy" cuando /realms/ticketera responde 200,
-      # es decir, cuando ya terminó de importar el realm.
+      # La imagen no trae curl: GET HTTP "a mano" con /dev/tcp. Healthy cuando el realm responde 200.
       test:
         - "CMD-SHELL"
         - "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /realms/ticketera HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200'"
       interval: 10s
       timeout: 5s
       retries: 30
-      start_period: 30s                  # Keycloak tarda en arrancar: se le da tiempo
+      start_period: 30s
 
   # ---------------------------------------------------------------------------
-  # 3) CATALOGO (Persona B): servidor gRPC en Go
+  # 3) CATALOGO (Persona B)
   # ---------------------------------------------------------------------------
   catalogo:
     profiles: ["apps"]                   # <-- BORRAR esta línea al integrar
     build:
-      context: .                         # raíz del repo (necesita ver la carpeta /proto)
-      dockerfile: catalogo/Dockerfile
+      context: .
+      dockerfile: services/catalogo/Dockerfile
     environment:
-      GRPC_PORT: "50051"
-      # Conexión a PostgreSQL ("postgres" es el nombre del servicio de arriba).
-      DB_HOST: postgres
-      DB_PORT: "5432"
-      DB_NAME: ${DB_NAME:-ticketera}
-      DB_USER: ${DB_USER:-ticketera}
-      DB_PASSWORD: ${DB_PASSWORD:-cambiar-password-db}
-      # De aquí descarga las llaves públicas para verificar la firma de los tokens.
-      JWKS_URL: http://keycloak:8080/realms/ticketera/protocol/openid-connect/certs
-      # Emisores aceptados en el claim "iss" (el oficial y el de la red Docker).
-      JWT_ISSUER: http://localhost:8080/realms/ticketera,http://keycloak:8080/realms/ticketera
-      # Audiencia obligatoria en el claim "aud".
-      JWT_AUDIENCE: servicio-catalogo
-      # Segundos mínimos entre dos descargas del JWKS (anti-spam).
-      JWKS_REFRESH_COOLDOWN_SECONDS: "5"
-      # Solo desarrollo: permite la cabecera x-test-delay-ms para demostrar DEADLINE_EXCEEDED.
-      ENABLE_TEST_DELAY: "true"
+      CATALOGO_GRPC_PORT: ${CATALOGO_GRPC_PORT:-50051}
+      # URL completa de conexión a PostgreSQL (usa los mismos datos que el servicio postgres).
+      CATALOGO_DB_URL: ${CATALOGO_DB_URL:-postgres://catalogo:cambiar-password-db@postgres:5432/catalogo?sslmode=disable}
+      OIDC_ISSUER: ${OIDC_ISSUER:-http://localhost:8080/realms/ticketera}
+      OIDC_JWKS_URL: ${OIDC_JWKS_URL:-http://keycloak:8080/realms/ticketera/protocol/openid-connect/certs}
+      CATALOGO_AUDIENCE: ${CATALOGO_AUDIENCE:-catalogo-service}
     ports:
-      - "50051:50051"
-    depends_on:                          # arranca solo cuando éstos estén "healthy"
+      - "${CATALOGO_GRPC_PORT:-50051}:${CATALOGO_GRPC_PORT:-50051}"
+    depends_on:
       postgres:
         condition: service_healthy
       keycloak:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD", "/app/catalogo", "-healthcheck"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 10s
+    # B: agrega aquí un healthcheck propio de su servicio y úsalo como condición de "reportes".
 
   # ---------------------------------------------------------------------------
-  # 4) REPORTES (Persona C): microservicio en Java (Spring Boot)
+  # 4) REPORTES (Persona C)
   # ---------------------------------------------------------------------------
   reportes:
     profiles: ["apps"]                   # <-- BORRAR esta línea al integrar
     build:
       context: .
-      dockerfile: reportes/Dockerfile
+      dockerfile: services/reportes/Dockerfile
     environment:
-      PORT: "8081"
-      # Dónde pide su token (Client Credentials). Usa el nombre interno "keycloak".
-      KEYCLOAK_TOKEN_URL: http://keycloak:8080/realms/ticketera/protocol/openid-connect/token
-      REPORTES_CLIENT_ID: servicio-reportes
+      OIDC_TOKEN_URL: ${OIDC_TOKEN_URL:-http://keycloak:8080/realms/ticketera/protocol/openid-connect/token}
+      REPORTES_CLIENT_ID: ${REPORTES_CLIENT_ID:-reportes-service}
       REPORTES_CLIENT_SECRET: ${REPORTES_CLIENT_SECRET:-cambiar-secreto-reportes}
-      # Dirección gRPC del catálogo dentro de la red Docker.
-      CATALOGO_GRPC_TARGET: catalogo:50051
-      CATALOGO_DEADLINE_MS: "5000"       # plazo máximo de cada llamada gRPC
+      CATALOGO_GRPC_ADDR: ${CATALOGO_GRPC_ADDR:-catalogo:50051}
     ports:
       - "8081:8081"
     depends_on:
       catalogo:
-        condition: service_healthy
+        condition: service_started
       keycloak:
         condition: service_healthy
-    healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:8081/health"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 20s
 
 volumes:
-  pgdata:                                # volumen con los datos de PostgreSQL
+  pgdata:
