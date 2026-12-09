@@ -12,7 +12,7 @@ services:
       # (El error "superuser password is not specified" aparece si POSTGRES_PASSWORD llega vacía.)
       POSTGRES_DB: ${POSTGRES_DB:-catalogo}
       POSTGRES_USER: ${POSTGRES_USER:-catalogo}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cambiar-password-db}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD - copia .env.example a .env y completalo}
     volumes:
       - pgdata:/var/lib/postgresql/data                                   # datos persistentes
       - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro,Z        # se ejecuta 1 sola vez
@@ -32,7 +32,7 @@ services:
     environment:
       # Administrador de la consola web (el usuario SOLO funciona si también hay contraseña).
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
-      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-cambiar-password-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Falta KEYCLOAK_ADMIN_PASSWORD - copia .env.example a .env y completalo}
       KC_HTTP_ENABLED: "true"
       # Fija el "iss" de todos los tokens: http://localhost:8080/realms/ticketera
       # aunque otro contenedor pida el token como http://keycloak:8080.
@@ -40,10 +40,10 @@ services:
       KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       # Estas variables reemplazan los ${...} dentro de realm-ticketera.json al importar,
       # así ni el secreto ni las contraseñas quedan escritos en el JSON.
-      REPORTES_CLIENT_SECRET: ${REPORTES_CLIENT_SECRET:-cambiar-secreto-reportes}
-      TEST_COMPRADOR_PASSWORD: ${TEST_COMPRADOR_PASSWORD:-Comprador123!}
-      TEST_ORGANIZADOR_PASSWORD: ${TEST_ORGANIZADOR_PASSWORD:-Organizador123!}
-      TEST_ADMIN_PASSWORD: ${TEST_ADMIN_PASSWORD:-Admin123!}
+      REPORTES_CLIENT_SECRET: ${REPORTES_CLIENT_SECRET:?Falta REPORTES_CLIENT_SECRET - copia .env.example a .env y completalo}
+      TEST_COMPRADOR_PASSWORD: ${TEST_COMPRADOR_PASSWORD:?Falta TEST_COMPRADOR_PASSWORD - copia .env.example a .env y completalo}
+      TEST_ORGANIZADOR_PASSWORD: ${TEST_ORGANIZADOR_PASSWORD:?Falta TEST_ORGANIZADOR_PASSWORD - copia .env.example a .env y completalo}
+      TEST_ADMIN_PASSWORD: ${TEST_ADMIN_PASSWORD:?Falta TEST_ADMIN_PASSWORD - copia .env.example a .env y completalo}
     volumes:
       - ./keycloak/realm-ticketera.json:/opt/keycloak/data/import/realm-ticketera.json:ro,Z
     ports:
@@ -67,8 +67,8 @@ services:
       dockerfile: services/catalogo/Dockerfile
     environment:
       CATALOGO_GRPC_PORT: ${CATALOGO_GRPC_PORT:-50051}
-      # URL completa de conexión a PostgreSQL (usa los mismos datos que el servicio postgres).
-      CATALOGO_DB_URL: ${CATALOGO_DB_URL:-postgres://catalogo:cambiar-password-db@postgres:5432/catalogo?sslmode=disable}
+      # URL de conexión a PostgreSQL, armada con los mismos POSTGRES_* del servicio postgres.
+      CATALOGO_DB_URL: postgres://${POSTGRES_USER:-catalogo}:${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-catalogo}?sslmode=disable
       OIDC_ISSUER: ${OIDC_ISSUER:-http://localhost:8080/realms/ticketera}
       OIDC_JWKS_URL: ${OIDC_JWKS_URL:-http://keycloak:8080/realms/ticketera/protocol/openid-connect/certs}
       CATALOGO_AUDIENCE: ${CATALOGO_AUDIENCE:-catalogo-service}
@@ -98,7 +98,7 @@ services:
       REPORTES_HTTP_PORT: ${REPORTES_HTTP_PORT:-8081}
       OIDC_TOKEN_URL: ${OIDC_TOKEN_URL:-http://keycloak:8080/realms/ticketera/protocol/openid-connect/token}
       REPORTES_CLIENT_ID: ${REPORTES_CLIENT_ID:-reportes-service}
-      REPORTES_CLIENT_SECRET: ${REPORTES_CLIENT_SECRET:-cambiar-secreto-reportes}
+      REPORTES_CLIENT_SECRET: ${REPORTES_CLIENT_SECRET:?Falta REPORTES_CLIENT_SECRET - copia .env.example a .env y completalo}
       CATALOGO_GRPC_ADDR: ${CATALOGO_GRPC_ADDR:-catalogo:50051}
       REPORTES_TOKEN_SKEW_SECONDS: ${REPORTES_TOKEN_SKEW_SECONDS:-30}
       CATALOGO_GRPC_DEADLINE_MS: ${CATALOGO_GRPC_DEADLINE_MS:-5000}
