@@ -13,7 +13,7 @@ Identidad con Keycloak (OIDC), Catalogo gRPC con validacion JWT y Reportes con C
 
 ## Uso
 ```
-cp .env.example .env   # completar valores
+cp .env.example .env   # OBLIGATORIO: completar los valores vacios (contrasenas y secreto)
 docker compose up
 ```
 

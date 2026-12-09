@@ -49,7 +49,7 @@ npm test
 npm run build
 # Para iniciar fuera de Docker, apunta al .proto compartido:
 OIDC_TOKEN_URL=http://localhost:8080/realms/ticketera/protocol/openid-connect/token \
-REPORTES_CLIENT_SECRET=cambiar-secreto-reportes \
+REPORTES_CLIENT_SECRET="<valor de REPORTES_CLIENT_SECRET en .env>" \
 REPORTES_PROTO_PATH=../../proto/catalogo.proto \
 CATALOGO_GRPC_ADDR=localhost:50051 \
 npm run dev

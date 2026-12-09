@@ -80,7 +80,7 @@ sequenceDiagram
     autonumber
 
     actor U as Usuario
-    participant C as Cliente público<br/>(ticketera-web-cli / Postman)
+    participant C as Cliente público<br/>(ticketera-web / Postman)
     participant K as Keycloak<br/>(realm ticketera)
     participant G as Catálogo<br/>(gRPC)
 
@@ -101,7 +101,7 @@ sequenceDiagram
         Note right of C: 3. Canjear el código por tokens
         C->>K: POST /token<br/>grant_type=authorization_code,<br/>code, redirect_uri y code_verifier
         K->>K: Verifica SHA256(code_verifier) == code_challenge
-        K-->>C: access_token (JWT, 5 min, aud=servicio-catalogo)<br/>+ refresh_token
+        K-->>C: access_token (JWT, 5 min, aud=catalogo-service)<br/>+ refresh_token
     end
 
     rect rgba(255, 170, 60, 0.15)

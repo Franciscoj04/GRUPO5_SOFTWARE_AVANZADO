@@ -3,17 +3,36 @@
     "_postman_id": "062903ba-fcf0-4db7-9905-4067f3b27537",
     "name": "Ticketera - Reportes y Calidad",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "20445460"
+    "_exporter_id": "20445460",
+    "description": "Pruebas de identidad y Reportes de la Ticketera.\n\n1. Importa este archivo y el ambiente 'Ticketera Local' y selecciónalo.\n2. Con docker compose arriba, edita en el ambiente los valores 'REEMPLAZAR' (secretos y contraseñas) con los de tu .env.\n3. Ejecuta la carpeta '01 - Tokens' y luego '02 - Reportes HTTP'.\n\nLas pruebas gRPC (éxito, sin token, token vencido, audiencia incorrecta y rol insuficiente) están en tests/grpcurl/casos-autorizacion.sh y los tokens que genera esta colección ({{token_comprador}}, {{token_admin}}, {{token_sin_audiencia}}...) sirven para las solicitudes gRPC de Postman."
   },
   "item": [
     {
       "name": "01 - Tokens",
       "item": [
         {
-          "name": "01 - Obtén el token Client Credentials",
+          "name": "01 - Token Client Credentials (Reportes)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"01 - Token Client Credentials (Reportes): HTTP 200 y access_token presente\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().access_token).to.be.a('string');",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set(\"token_reportes\", pm.response.json().access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
+            "description": "Flujo Client Credentials del cliente confidencial reportes-service.",
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
@@ -41,21 +60,20 @@
           "response": []
         },
         {
-          "name": "02 - Token sin audiencia",
+          "name": "02 - Token sin audiencia (debe ser rechazado por el Catálogo)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Token obtenido\", function () {",
+                  "pm.test(\"02 - Token sin audiencia (debe ser rechazado por el Catálogo): HTTP 200 y access_token presente\", function () {",
                   "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().access_token).to.be.a('string');",
                   "});",
-                  "",
-                  "pm.environment.set(",
-                  "    \"token_sin_audiencia\",",
-                  "    pm.response.json().access_token",
-                  ");"
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set(\"token_sin_audiencia\", pm.response.json().access_token);",
+                  "}"
                 ]
               }
             }
@@ -63,6 +81,7 @@
           "request": {
             "method": "POST",
             "header": [],
+            "description": "Cliente de prueba SIN audience mapper: el token no trae aud=catalogo-service. Solo para pruebas.",
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
@@ -76,11 +95,11 @@
                 },
                 {
                   "key": "username",
-                  "value": "{{username}}"
+                  "value": "{{username_comprador}}"
                 },
                 {
                   "key": "password",
-                  "value": "{{password}}"
+                  "value": "{{password_comprador}}"
                 }
               ]
             },
@@ -101,14 +120,13 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Token comprador obtenido\", function () {",
+                  "pm.test(\"03 - Token comprador: HTTP 200 y access_token presente\", function () {",
                   "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().access_token).to.be.a('string');",
                   "});",
-                  "",
-                  "pm.environment.set(",
-                  "    \"token_comprador\",",
-                  "    pm.response.json().access_token",
-                  ");"
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set(\"token_comprador\", pm.response.json().access_token);",
+                  "}"
                 ]
               }
             }
@@ -116,6 +134,7 @@
           "request": {
             "method": "POST",
             "header": [],
+            "description": "Usuario con rol comprador. Flujo password, solo para pruebas rápidas.",
             "body": {
               "mode": "urlencoded",
               "urlencoded": [
@@ -125,15 +144,15 @@
                 },
                 {
                   "key": "client_id",
-                  "value": "ticketera-web"
+                  "value": "{{web_client_id}}"
                 },
                 {
                   "key": "username",
-                  "value": "{{username}}"
+                  "value": "{{username_comprador}}"
                 },
                 {
                   "key": "password",
-                  "value": "{{password}}"
+                  "value": "{{password_comprador}}"
                 }
               ]
             },
@@ -141,6 +160,190 @@
               "raw": "{{token_url}}",
               "host": [
                 "{{token_url}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "04 - Token organizador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"04 - Token organizador: HTTP 200 y access_token presente\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().access_token).to.be.a('string');",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set(\"token_organizador\", pm.response.json().access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Usuario con rol organizador. Flujo password, solo para pruebas rápidas.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{web_client_id}}"
+                },
+                {
+                  "key": "username",
+                  "value": "{{username_organizador}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password_organizador}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{token_url}}",
+              "host": [
+                "{{token_url}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "05 - Token administrador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"05 - Token administrador: HTTP 200 y access_token presente\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().access_token).to.be.a('string');",
+                  "});",
+                  "if (pm.response.code === 200) {",
+                  "    pm.environment.set(\"token_admin\", pm.response.json().access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Usuario con rol administrador. Flujo password, solo para pruebas rápidas.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{web_client_id}}"
+                },
+                {
+                  "key": "username",
+                  "value": "{{username_admin}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password_admin}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{token_url}}",
+              "host": [
+                "{{token_url}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "06 - Authorization Code + PKCE (usuario, navegador)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "Flujo oficial de usuarios. Pestaña Authorization > 'Get New Access Token': se abre el navegador, inicia sesión con comprador1/organizador1/admin1 y Postman canjea el código con el code_verifier (PKCE S256). El redirect https://oauth.pstmn.io/v1/callback está registrado en el cliente ticketera-web.",
+            "auth": {
+              "type": "oauth2",
+              "oauth2": [
+                {
+                  "key": "grant_type",
+                  "value": "authorization_code_with_pkce",
+                  "type": "string"
+                },
+                {
+                  "key": "challengeAlgorithm",
+                  "value": "S256",
+                  "type": "string"
+                },
+                {
+                  "key": "authUrl",
+                  "value": "{{auth_url}}",
+                  "type": "string"
+                },
+                {
+                  "key": "accessTokenUrl",
+                  "value": "{{token_url}}",
+                  "type": "string"
+                },
+                {
+                  "key": "clientId",
+                  "value": "{{web_client_id}}",
+                  "type": "string"
+                },
+                {
+                  "key": "scope",
+                  "value": "openid",
+                  "type": "string"
+                },
+                {
+                  "key": "redirect_uri",
+                  "value": "https://oauth.pstmn.io/v1/callback",
+                  "type": "string"
+                },
+                {
+                  "key": "client_authentication",
+                  "value": "body",
+                  "type": "string"
+                },
+                {
+                  "key": "addTokenTo",
+                  "value": "header",
+                  "type": "string"
+                },
+                {
+                  "key": "tokenName",
+                  "value": "token_pkce",
+                  "type": "string"
+                },
+                {
+                  "key": "useBrowser",
+                  "value": true,
+                  "type": "boolean"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{reportes_url}}/healthz",
+              "host": [
+                "{{reportes_url}}"
+              ],
+              "path": [
+                "healthz"
               ]
             }
           },
@@ -166,7 +369,18 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Reporte General",
@@ -185,7 +399,18 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Reporte por fecha",
@@ -210,7 +435,18 @@
               ]
             }
           },
-          "response": []
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
