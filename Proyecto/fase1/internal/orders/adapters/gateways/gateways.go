@@ -35,6 +35,24 @@ func (g *Inventario) ObtenerReserva(ctx context.Context, id string) (app.Reserva
 	}, nil
 }
 
+func (g *Inventario) ConfirmarReserva(ctx context.Context, id string) error {
+	return traducir(g.svc.ConfirmarReserva(ctx, id))
+}
+
+func (g *Inventario) LiberarReserva(ctx context.Context, id string) error {
+	return traducir(g.svc.LiberarReserva(ctx, id))
+}
+
+func traducir(err error) error {
+	switch {
+	case errors.Is(err, invdom.ErrReservaNoActiva):
+		return domain.ErrReservaNoVigente
+	case errors.Is(err, invdom.ErrReservaNoEncontrada):
+		return domain.ErrReservaNoEncontrada
+	}
+	return err
+}
+
 type Catalogo struct{ svc *catapp.Service }
 
 func NewCatalogo(svc *catapp.Service) *Catalogo { return &Catalogo{svc: svc} }

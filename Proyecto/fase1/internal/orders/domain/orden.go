@@ -29,6 +29,7 @@ var (
 	ErrReservaNoVigente    = errors.New("la reserva ya no está vigente")
 	ErrReservaYaTieneOrden = errors.New("la reserva ya tiene una orden")
 	ErrOrdenNoEncontrada   = errors.New("orden no encontrada")
+	ErrOrdenNoPagadaAun    = errors.New("la orden aún no figura como pagada (evento fuera de orden)")
 	ErrTransicionInvalida  = errors.New("transición de estado inválida")
 )
 

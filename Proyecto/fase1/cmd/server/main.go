@@ -77,7 +77,7 @@ func main() {
 
 	// Módulos de Aplicación (Catálogo, Inventario, Órdenes) y sus procesos en segundo plano
 	aplicacion := bootstrap.Registrar(grpcServer, pgDB)
-	aplicacion.IniciarJobs(ctx)
+	aplicacion.IniciarJobs(ctx, kafkaBroker)
 
 	slog.Info("Monolito gRPC iniciado correctamente", "port", port)
 	if err := grpcServer.Serve(lis); err != nil {

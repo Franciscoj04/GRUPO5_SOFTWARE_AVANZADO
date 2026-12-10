@@ -20,6 +20,10 @@ type ReservaInfo struct {
 type Reservas interface {
 	// ObtenerReserva devuelve domain.ErrReservaNoEncontrada si no existe.
 	ObtenerReserva(ctx context.Context, id string) (ReservaInfo, error)
+	// Comandos de la Saga sobre Inventario. Ambos son idempotentes.
+	// Devuelven domain.ErrReservaNoVigente si la reserva ya no admite el cambio.
+	ConfirmarReserva(ctx context.Context, id string) error
+	LiberarReserva(ctx context.Context, id string) error
 }
 
 type Precios interface {
@@ -28,10 +32,11 @@ type Precios interface {
 
 type Lectura interface {
 	ObtenerOrden(ctx context.Context, id string) (domain.Orden, error)
+	OrdenPorClave(ctx context.Context, compradorID, clave string) (domain.Orden, error)
+	OrdenPorReserva(ctx context.Context, reservaID string) (domain.Orden, error)
 }
 
 type Tx interface {
-	OrdenPorClave(ctx context.Context, compradorID, clave string) (domain.Orden, error)
 	// GuardarOrden devuelve domain.ErrReservaYaTieneOrden si la reserva ya tiene orden.
 	GuardarOrden(ctx context.Context, o domain.Orden) error
 	OrdenParaActualizar(ctx context.Context, id string) (domain.Orden, error)
@@ -74,52 +79,52 @@ func (s *Service) CrearOrden(ctx context.Context, cmd CrearOrdenCmd) (domain.Ord
 		return domain.Orden{}, domain.ErrMetodoPagoInvalido
 	}
 
-	var out domain.Orden
-	err := s.uow.Ejecutar(ctx, func(tx Tx) error {
-		if cmd.IdempotencyKey != "" {
-			o, err := tx.OrdenPorClave(ctx, cmd.CompradorID, cmd.IdempotencyKey)
-			if err == nil {
-				out = o
-				return nil
-			}
-			if !errors.Is(err, domain.ErrOrdenNoEncontrada) {
-				return err
-			}
+	// Lecturas y llamadas a otros módulos ANTES de abrir la transacción: así no se retiene una
+	// conexión del pool mientras se espera otra (evita bloqueos bajo ráfagas).
+	if cmd.IdempotencyKey != "" {
+		o, err := s.lectura.OrdenPorClave(ctx, cmd.CompradorID, cmd.IdempotencyKey)
+		if err == nil {
+			return o, nil // reintento del mismo cliente: devuelve la misma orden
 		}
-		info, err := s.reservas.ObtenerReserva(ctx, cmd.ReservaID)
-		if err != nil {
-			return err
+		if !errors.Is(err, domain.ErrOrdenNoEncontrada) {
+			return domain.Orden{}, err
 		}
-		ahora := s.ahora()
-		if info.CompradorID != cmd.CompradorID {
-			return domain.ErrReservaAjena
-		}
-		if !info.Activa || !ahora.Before(info.ExpiraEn) {
-			return domain.ErrReservaNoVigente
-		}
-		monto, moneda, err := s.precios.PrecioZona(ctx, info.EventoID, info.ZonaID)
-		if err != nil {
-			return err
-		}
-		o, err := domain.NuevaOrden(kernel.NuevoID(), info.ReservaID, info.EventoID, info.AsientoID,
-			cmd.CompradorID, monto, moneda, cmd.MetodoPago, cmd.IdempotencyKey, ahora)
-		if err != nil {
-			return err
-		}
+	}
+	info, err := s.reservas.ObtenerReserva(ctx, cmd.ReservaID)
+	if err != nil {
+		return domain.Orden{}, err
+	}
+	ahora := s.ahora()
+	if info.CompradorID != cmd.CompradorID {
+		return domain.Orden{}, domain.ErrReservaAjena
+	}
+	if !info.Activa || !ahora.Before(info.ExpiraEn) {
+		return domain.Orden{}, domain.ErrReservaNoVigente
+	}
+	monto, moneda, err := s.precios.PrecioZona(ctx, info.EventoID, info.ZonaID)
+	if err != nil {
+		return domain.Orden{}, err
+	}
+	o, err := domain.NuevaOrden(kernel.NuevoID(), info.ReservaID, info.EventoID, info.AsientoID,
+		cmd.CompradorID, monto, moneda, cmd.MetodoPago, cmd.IdempotencyKey, ahora)
+	if err != nil {
+		return domain.Orden{}, err
+	}
+	// Orden + evento OrdenCreada en la MISMA transacción (Outbox). Aquí empieza la Saga.
+	err = s.uow.Ejecutar(ctx, func(tx Tx) error {
 		if err := tx.GuardarOrden(ctx, o); err != nil {
 			return err
 		}
-		if err := tx.Publicar(ctx, domain.OrdenCreada{
+		return tx.Publicar(ctx, domain.OrdenCreada{
 			Metadata: kernel.NuevaMetadata(ctx, ahora),
 			OrdenID:  o.ID, ReservaID: o.ReservaID, EventoID: o.EventoID, AsientoID: o.AsientoID,
 			CompradorID: o.CompradorID, MontoCentavos: o.MontoCentavos, Moneda: o.Moneda, MetodoPago: o.MetodoPago,
-		}); err != nil {
-			return err
-		}
-		out = o
-		return nil
+		})
 	})
-	return out, err
+	if err != nil {
+		return domain.Orden{}, err
+	}
+	return o, nil
 }
 
 // ConsultarOrden: el comprador solo ve sus órdenes; organizador-staff y administrador ven cualquiera.

@@ -20,6 +20,7 @@ import (
 	invapp "ticketera/internal/inventory/app"
 	ordgw "ticketera/internal/orders/adapters/gateways"
 	ordgrpc "ticketera/internal/orders/adapters/grpc"
+	ordkafka "ticketera/internal/orders/adapters/kafka"
 	ordpg "ticketera/internal/orders/adapters/postgres"
 	ordapp "ticketera/internal/orders/app"
 )
@@ -71,6 +72,9 @@ func Registrar(s *grpc.Server, db *sql.DB) *Aplicacion {
 }
 
 // IniciarJobs lanza los procesos en segundo plano; terminan al cancelarse ctx.
-func (a *Aplicacion) IniciarJobs(ctx context.Context) {
+func (a *Aplicacion) IniciarJobs(ctx context.Context, kafkaBrokers string) {
 	go invjob.Expirador(ctx, a.Inventario, 5*time.Second)
+	// Orquestador de la Saga: escucha los eventos de Pagos, Notificaciones e Inventario.
+	// El tercer parámetro (nil) es el puerto opcional de deduplicación con Redis.
+	ordkafka.NewConsumidor(a.Ordenes, kafkaBrokers, nil).Iniciar(ctx)
 }

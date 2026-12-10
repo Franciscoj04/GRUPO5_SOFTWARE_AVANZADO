@@ -76,3 +76,12 @@ func ConIdentidad(ctx context.Context, compradorID string, roles []string) conte
 	ctx = context.WithValue(ctx, "comprador_id", compradorID)
 	return context.WithValue(ctx, "roles", roles)
 }
+
+// ConCorrelacion deja el id de correlación en el contexto (lo usan los consumidores de Kafka,
+// que lo reciben en el header del mensaje).
+func ConCorrelacion(ctx context.Context, id string) context.Context {
+	if id == "" {
+		return ctx
+	}
+	return context.WithValue(ctx, "correlation_id", id)
+}

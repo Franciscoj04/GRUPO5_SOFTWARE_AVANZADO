@@ -15,6 +15,9 @@ type fake struct {
 	eventos []kernel.Event
 	reserva ReservaInfo
 	errRes  error
+	// comandos de la Saga sobre Inventario
+	confirmadas, liberadas []string
+	errConfirmar           error
 }
 
 func (f *fake) ObtenerOrden(_ context.Context, id string) (domain.Orden, error) {
@@ -50,6 +53,25 @@ func (f *fake) ActualizarOrden(_ context.Context, o domain.Orden) error {
 }
 func (f *fake) Publicar(_ context.Context, e kernel.Event) error {
 	f.eventos = append(f.eventos, e)
+	return nil
+}
+func (f *fake) OrdenPorReserva(_ context.Context, rid string) (domain.Orden, error) {
+	for _, o := range f.ordenes {
+		if o.ReservaID == rid {
+			return *o, nil
+		}
+	}
+	return domain.Orden{}, domain.ErrOrdenNoEncontrada
+}
+func (f *fake) ConfirmarReserva(_ context.Context, id string) error {
+	if f.errConfirmar != nil {
+		return f.errConfirmar
+	}
+	f.confirmadas = append(f.confirmadas, id)
+	return nil
+}
+func (f *fake) LiberarReserva(_ context.Context, id string) error {
+	f.liberadas = append(f.liberadas, id)
 	return nil
 }
 func (f *fake) ObtenerReserva(context.Context, string) (ReservaInfo, error) {

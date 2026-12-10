@@ -39,6 +39,22 @@ func (l *Lectura) ObtenerOrden(ctx context.Context, id string) (domain.Orden, er
 	return o, err
 }
 
+func (l *Lectura) OrdenPorClave(ctx context.Context, compradorID, clave string) (domain.Orden, error) {
+	o, err := scanOrden(l.db.QueryRowContext(ctx, selOrden+`WHERE comprador_id = $1 AND idempotency_key = $2`, compradorID, clave))
+	if errors.Is(err, sql.ErrNoRows) {
+		return domain.Orden{}, domain.ErrOrdenNoEncontrada
+	}
+	return o, err
+}
+
+func (l *Lectura) OrdenPorReserva(ctx context.Context, reservaID string) (domain.Orden, error) {
+	o, err := scanOrden(l.db.QueryRowContext(ctx, selOrden+`WHERE reserva_id = $1`, reservaID))
+	if errors.Is(err, sql.ErrNoRows) {
+		return domain.Orden{}, domain.ErrOrdenNoEncontrada
+	}
+	return o, err
+}
+
 type UnitOfWork struct{ db *sql.DB }
 
 func NewUnitOfWork(db *sql.DB) *UnitOfWork { return &UnitOfWork{db: db} }
@@ -56,14 +72,6 @@ func (u *UnitOfWork) Ejecutar(ctx context.Context, fn func(app.Tx) error) error 
 }
 
 type txPG struct{ tx *sql.Tx }
-
-func (t *txPG) OrdenPorClave(ctx context.Context, compradorID, clave string) (domain.Orden, error) {
-	o, err := scanOrden(t.tx.QueryRowContext(ctx, selOrden+`WHERE comprador_id = $1 AND idempotency_key = $2`, compradorID, clave))
-	if errors.Is(err, sql.ErrNoRows) {
-		return domain.Orden{}, domain.ErrOrdenNoEncontrada
-	}
-	return o, err
-}
 
 func (t *txPG) GuardarOrden(ctx context.Context, o domain.Orden) error {
 	_, err := t.tx.ExecContext(ctx, `
