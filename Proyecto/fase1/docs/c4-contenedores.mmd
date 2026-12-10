@@ -1,0 +1,14 @@
+C4Container
+  title Diagrama de Contenedores - Ticketera Fase 1
+  Container(monolito, "Monolito Modular (Go)", "gRPC / Hexagonal", "Contiene Catálogo, Inventario, Órdenes, Pagos, Notificaciones y Outbox")
+  ContainerDb(pg, "PostgreSQL 16", "Base de datos relacional", "Esquemas separados por módulo + tabla platform.outbox")
+  ContainerDb(redis, "Redis 7", "Almacén en memoria", "Idempotencia de consumidores y bloqueos")
+  Container(kafka, "Apache Kafka (KRaft)", "Broker de eventos", "Tópicos de dominio sin Zookeeper")
+  Container(sr, "Schema Registry", "Registro Avro", "Valida esquemas de eventos")
+  Container(kc, "Keycloak", "Servidor OIDC", "Gestiona usuarios y roles")
+
+  Rel(monolito, pg, "Lee/escribe por esquema y Outbox", "SQL")
+  Rel(monolito, redis, "Verifica idempotencia", "RESP")
+  Rel(monolito, kafka, "Publica y consume eventos", "TCP/Avro")
+  Rel(monolito, sr, "Consulta esquemas Avro", "HTTP")
+  Rel(monolito, kc, "Obtiene llaves públicas JWKS", "HTTP")
