@@ -72,9 +72,9 @@ func Registrar(s *grpc.Server, db *sql.DB) *Aplicacion {
 }
 
 // IniciarJobs lanza los procesos en segundo plano; terminan al cancelarse ctx.
-func (a *Aplicacion) IniciarJobs(ctx context.Context, kafkaBrokers string) {
+func (a *Aplicacion) IniciarJobs(ctx context.Context, kafkaBrokers string, dec ordkafka.Decodificador) {
 	go invjob.Expirador(ctx, a.Inventario, 5*time.Second)
 	// Orquestador de la Saga: escucha los eventos de Pagos, Notificaciones e Inventario.
-	// El tercer parámetro (nil) es el puerto opcional de deduplicación con Redis.
-	ordkafka.NewConsumidor(a.Ordenes, kafkaBrokers, nil).Iniciar(ctx)
+	// El último parámetro (nil) es el puerto opcional de deduplicación con Redis.
+	ordkafka.NewConsumidor(a.Ordenes, kafkaBrokers, dec, nil).Iniciar(ctx)
 }

@@ -52,7 +52,8 @@ Viaja en `OrdenCreada.metodo_pago`; **Pagos decide el resultado leyendo ese camp
 
 Reglas comunes:
 - **Tópico = nombre del evento** (ya los crea `kafka-init`). **Subject** en Schema Registry: `<Tópico>-value`.
-- Serialización formato Confluent (byte mágico 0 + schema id de 4 bytes + Avro binario).
+- Serialización **Avro, formato Confluent** (byte mágico 0 + schema id de 4 bytes + Avro binario). Los esquemas `schemas/*.avsc`
+  se registran solos al arrancar el monolito (subject `<Tópico>-value`).
 - **Header Kafka `correlation_id`** en todo mensaje; **`event_id`** (UUID) en el cuerpo: es la clave de idempotencia en Redis.
 - Todos llevan `event_id`, `correlation_id`, `occurred_at` (timestamp-millis).
 - Entrega **al menos una vez** (Outbox): todo consumidor debe ser idempotente por `event_id`.
@@ -80,13 +81,19 @@ Reglas comunes:
    (guardar en su esquema `notifications` una copia al consumirla; no leer tablas de otros módulos).
 2. Generar `codigo_qr` y publicar `BoletoEmitido`.
 
-**Plataforma**
-1. Outbox y publicador con Avro: el payload se guarda ya serializado (ver nota), el publicador solo lo envía con su clave y headers.
-2. Registrar los 6 `.avsc` en Schema Registry al arrancar (o en un job de init).
-3. `sub` en el contexto (ver sección 1).
+**Plataforma** (ya resuelto por Aplicación; avisar si algo choca con su trabajo)
+1. Codec Avro (`internal/platform/avro`), registro de esquemas al arrancar y `platform.outbox.payload` pasó de JSONB a
+   BYTEA (guarda el mensaje ya serializado). Con un volumen viejo de Postgres hay que hacer `docker compose down -v`.
+2. `sub` y roles ya llegan al contexto (`kernel.CompradorID(ctx)`, `kernel.Roles(ctx)`).
+3. El publicador del Outbox usa `RequiredAcks=All` y partición por clave (antes perdía eventos con Kafka caído).
 
-> **Nota de implementación:** Aplicación implementa el codec Avro (`internal/platform/avro`) y el cambio del Outbox
-> (`payload` pasa de JSONB a BYTEA). Se avisará antes de tocar `outbox.go` para evitar conflictos.
+### Cómo producir y consumir eventos desde Pagos y Notificaciones
+
+* **Producir:** guardar el evento con `events.Publicar(ctx, tx, evento)` dentro de la transacción del módulo. El evento es
+  un struct con tags JSON iguales a los campos del `.avsc` que embebe `kernel.Metadata`. Se serializa a Avro y queda en el Outbox.
+* **Consumir:** leer el tópico con `kafka-go`, decodificar con `avro.Codec.Decodificar(ctx, msg.Value)` (devuelve JSON) y
+  usar el header `correlation_id`. Ejemplo completo: `internal/orders/adapters/kafka/consumer.go`.
+* **Probar sin escribir código:** `tests/saga-simulada.sh`, o `docker exec ticketera-pub /bin/publicar-evento <Tópico> <clave> '<json>'`.
 
 ---
 

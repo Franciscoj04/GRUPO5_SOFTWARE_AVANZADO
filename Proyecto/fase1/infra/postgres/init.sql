@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS platform.outbox (
     id UUID PRIMARY KEY,
     topic VARCHAR(100) NOT NULL,
     event_key VARCHAR(100) NOT NULL,
-    payload JSONB NOT NULL,
+    payload BYTEA NOT NULL, -- evento ya serializado en Avro (formato Confluent)
     correlation_id VARCHAR(100),
     status VARCHAR(20) NOT NULL DEFAULT 'PENDING', -- PENDING o SENT
     created_at TIMESTAMP NOT NULL DEFAULT NOW()

@@ -68,3 +68,13 @@ Los archivos fuente crudos se encuentran en esta misma carpeta:
 * **Contexto:** En la Fase 2 el sistema evolucionará de un único despliegue monolítico hacia una arquitectura distribuida de servicios independientes.
 * **Decisión:** Extraer en primer lugar los módulos de **Inventario** y **Pagos**.
 * **Consecuencias:** **Inventario** podrá escalar horizontalmente de forma independiente para absorber los picos de concurrencia al abrirse una venta, mientras que **Pagos** quedará aislado por seguridad y para manejar la latencia variable de pasarelas externas sin bloquear el resto del sistema.
+
+---
+
+## 4. Capa de Aplicación (Catálogo, Inventario, Órdenes y Saga)
+* [Arquitectura: hexagonal, secuencia de compra con compensación y estados](./arquitectura-aplicacion.md)
+* [ADR 02 – Estrategia contra la sobreventa](./adr/ADR-02-sobreventa.md)
+* [ADR 03 – Saga orquestada](./adr/ADR-03-saga-orquestada.md)
+* [Referencia de los 5 contratos gRPC](./api-grpc.md)
+* [Contratos de eventos Avro y guía para Pagos/Notificaciones](./contratos.md)
+* [Pruebas](../tests/README.md)

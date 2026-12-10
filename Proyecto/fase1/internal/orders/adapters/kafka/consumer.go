@@ -2,7 +2,8 @@
 // Un lector (y una goroutine) por tópico, todos en el grupo "ordenes-saga": un evento que espera a otro
 // (BoletoEmitido antes que PagoAprobado) no bloquea a los demás tópicos.
 //
-// Los mensajes se decodifican como JSON (formato actual del Outbox). Al pasar a Avro solo cambia decodificar().
+// Los mensajes son Avro con formato Confluent (esquema en Schema Registry); el decodificador los pasa a JSON
+// y de ahí a los DTO de Órdenes. Un mensaje JSON plano también se tolera (útil en pruebas).
 package kafka
 
 import (
@@ -29,14 +30,20 @@ type Deduplicador interface {
 	Marcar(ctx context.Context, eventID string) error
 }
 
+// Decodificador convierte el valor de un mensaje Kafka (Avro/Confluent) a JSON (lo implementa avro.Codec).
+type Decodificador interface {
+	Decodificar(ctx context.Context, msg []byte) ([]byte, error)
+}
+
 type Consumidor struct {
 	svc     *app.Service
 	brokers []string
+	dec     Decodificador
 	dedup   Deduplicador
 }
 
-func NewConsumidor(svc *app.Service, brokers string, dedup Deduplicador) *Consumidor {
-	return &Consumidor{svc: svc, brokers: strings.Split(brokers, ","), dedup: dedup}
+func NewConsumidor(svc *app.Service, brokers string, dec Decodificador, dedup Deduplicador) *Consumidor {
+	return &Consumidor{svc: svc, brokers: strings.Split(brokers, ","), dec: dec, dedup: dedup}
 }
 
 // Iniciar lanza un lector por tópico; retorna de inmediato. Terminan al cancelarse ctx.
@@ -88,8 +95,24 @@ func (c *Consumidor) procesar(ctx context.Context, topic string, msg kg.Message)
 	}
 	ctx = kernel.ConCorrelacion(ctx, corr)
 
-	var eventID string
-	manejar, eventID, err := decodificar(c.svc, topic, msg.Value)
+	var doc []byte
+	var err error
+	for {
+		doc, err = c.dec.Decodificar(ctx, msg.Value)
+		if err == nil || ctx.Err() != nil || !esTransitorio(err) {
+			break
+		}
+		// p. ej. Schema Registry caído al pedir un esquema aún no visto: se reintenta, no se descarta
+		slog.Warn("no se pudo decodificar ahora, se reintenta", "topic", topic, "error", err, "correlation_id", corr)
+		time.Sleep(2 * time.Second)
+	}
+	if err != nil {
+		if ctx.Err() == nil {
+			slog.Error("mensaje ilegible, se descarta", "topic", topic, "error", err, "correlation_id", corr)
+		}
+		return
+	}
+	manejar, eventID, err := decodificar(c.svc, topic, doc)
 	if err != nil {
 		slog.Error("mensaje ilegible, se descarta", "topic", topic, "error", err, "correlation_id", corr)
 		return
@@ -125,6 +148,12 @@ func (c *Consumidor) procesar(ctx context.Context, topic string, msg kg.Message)
 		slog.Warn("fallo transitorio, se reintenta", "topic", topic, "intento", intento, "error", err, "correlation_id", corr)
 		time.Sleep(espera)
 	}
+}
+
+// esTransitorio: fallos de red/registry al decodificar (no un mensaje corrupto).
+func esTransitorio(err error) bool {
+	m := err.Error()
+	return strings.Contains(m, "consultando esquema") || strings.Contains(m, "connection") || strings.Contains(m, "timeout")
 }
 
 // esPermanente: reintentar no ayudará (el dato está mal). Lo demás (BD caída, etc.) se reintenta sin límite.

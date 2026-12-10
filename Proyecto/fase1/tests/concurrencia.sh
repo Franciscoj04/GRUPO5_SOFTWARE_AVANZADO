@@ -16,4 +16,4 @@ docker run --rm --network "$RED" \
   -e GRPC_ADDR=monolito:50051 -e KEYCLOAK_URL=http://keycloak:8080 \
   -e SOLICITUDES="${SOLICITUDES:-200}" -e ZONA_ID="${ZONA_ID:-GENERAL}" \
   -e USUARIOS="${USUARIOS:-comprador1,admin1}" -e PASSWORD="${PASSWORD:-1234}" \
-  ticketera-pruebas go run ./cmd/prueba-concurrencia
+  ticketera-pruebas /bin/prueba-concurrencia
