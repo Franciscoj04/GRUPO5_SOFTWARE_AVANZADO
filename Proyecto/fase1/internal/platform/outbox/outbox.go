@@ -21,8 +21,12 @@ func SaveEvent(ctx context.Context, tx *sql.Tx, topic, key, correlationID string
 // StartWorker corre en segundo plano enviando los eventos pendientes a Kafka
 func StartWorker(ctx context.Context, db *sql.DB, broker string) {
 	writer := &kafka.Writer{
-		Addr:     kafka.TCP(broker),
-		Balancer: &kafka.LeastBytes{},
+		Addr: kafka.TCP(broker),
+		// Hash por clave: los eventos de una misma entidad (orden/asiento) caen en la misma partición y conservan su orden.
+		Balancer: &kafka.Hash{},
+		// CRÍTICO para el Outbox: sin esto (RequireNone) WriteMessages devuelve éxito aunque Kafka esté caído,
+		// el evento se marca SENT y se pierde. RequireAll espera la confirmación del broker.
+		RequiredAcks: kafka.RequireAll,
 	}
 	defer writer.Close()
 

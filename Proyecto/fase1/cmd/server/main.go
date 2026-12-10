@@ -6,8 +6,11 @@ import (
 	"net"
 	"os"
 
+	"ticketera/internal/bootstrap"
 	"ticketera/internal/platform/auth"
+	"ticketera/internal/platform/avro"
 	"ticketera/internal/platform/db"
+	"ticketera/internal/platform/events"
 	"ticketera/internal/platform/logger"
 	"ticketera/internal/platform/outbox"
 
@@ -37,6 +40,18 @@ func main() {
 		kafkaBroker = "kafka:9092"
 	}
 	go outbox.StartWorker(ctx, pgDB, kafkaBroker)
+
+	// 2b. Avro: registra los esquemas (.avsc) en Schema Registry; los eventos se serializan al guardarlos en el Outbox
+	registryURL := os.Getenv("SCHEMA_REGISTRY_URL")
+	if registryURL == "" {
+		registryURL = "http://schema-registry:8081"
+	}
+	codec := avro.New(registryURL)
+	if err := codec.Registrar(ctx); err != nil {
+		slog.Error("Error registrando esquemas Avro", "error", err)
+		os.Exit(1)
+	}
+	events.Usar(codec)
 
 	// 3. Configurar verificador JWT con Keycloak (OIDC)
 	kcURL := os.Getenv("KEYCLOAK_URL")
@@ -74,8 +89,9 @@ func main() {
 	grpc_health_v1.RegisterHealthServer(grpcServer, healthServer)
 	healthServer.SetServingStatus("", grpc_health_v1.HealthCheckResponse_SERVING)
 
-	// AQUÍ TUS COMPAÑEROS REGISTRARÁN SUS SERVICIOS:
-	// pb.RegisterTicketeraServiceServer(grpcServer, ...)
+	// Módulos de Aplicación (Catálogo, Inventario, Órdenes) y sus procesos en segundo plano
+	aplicacion := bootstrap.Registrar(grpcServer, pgDB)
+	aplicacion.IniciarJobs(ctx, kafkaBroker, codec)
 
 	slog.Info("Monolito gRPC iniciado correctamente", "port", port)
 	if err := grpcServer.Serve(lis); err != nil {

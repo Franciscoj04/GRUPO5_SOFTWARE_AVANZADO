@@ -1,0 +1,16 @@
+{
+  "type": "record",
+  "name": "ReservaCreada",
+  "namespace": "ticketera.events",
+  "doc": "Inventario reservó un asiento por 10 minutos.",
+  "fields": [
+    {"name": "event_id", "type": "string", "doc": "UUID único del evento; clave de idempotencia de los consumidores"},
+    {"name": "correlation_id", "type": "string"},
+    {"name": "occurred_at", "type": {"type": "long", "logicalType": "timestamp-millis"}},
+    {"name": "reserva_id", "type": "string"},
+    {"name": "evento_id", "type": "string"},
+    {"name": "asiento_id", "type": "string"},
+    {"name": "comprador_id", "type": "string"},
+    {"name": "expira_en", "type": {"type": "long", "logicalType": "timestamp-millis"}}
+  ]
+}
