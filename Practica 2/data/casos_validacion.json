@@ -1,0 +1,26 @@
+[
+  {
+    "nombre": "evento existente",
+    "metodo": "ObtenerEvento",
+    "request": { "id": "evt-0001" },
+    "resultado_esperado": "OK con el evento evt-0001"
+  },
+  {
+    "nombre": "evento inexistente",
+    "metodo": "ObtenerEvento",
+    "request": { "id": "evt-9999" },
+    "resultado_esperado": "NOT_FOUND"
+  },
+  {
+    "nombre": "identificador vacío",
+    "metodo": "ObtenerEvento",
+    "request": { "id": "" },
+    "resultado_esperado": "INVALID_ARGUMENT"
+  },
+  {
+    "nombre": "listado estándar",
+    "metodo": "ListarEventos",
+    "request": {},
+    "resultado_esperado": "OK con 50 eventos y total=50"
+  }
+]
