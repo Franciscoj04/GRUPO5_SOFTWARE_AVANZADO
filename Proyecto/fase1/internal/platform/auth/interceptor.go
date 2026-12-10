@@ -6,6 +6,7 @@ import (
 
 	"github.com/coreos/go-oidc/v3/oidc"
 	"github.com/google/uuid"
+	"ticketera/internal/shared/kernel"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/metadata"
@@ -63,6 +64,9 @@ func UnaryAuthInterceptor(verifier *oidc.IDTokenVerifier) grpc.UnaryServerInterc
 		if !tienePermiso(claims.RealmAccess.Roles, rolesPermitidos[info.FullMethod]) {
 			return nil, status.Error(codes.PermissionDenied, "rol sin permiso para este endpoint")
 		}
+
+		// Identidad disponible para los módulos (comprador = claim sub)
+		ctx = kernel.ConIdentidad(ctx, idToken.Subject, claims.RealmAccess.Roles)
 
 		return handler(ctx, req)
 	}

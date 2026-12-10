@@ -1,0 +1,17 @@
+{
+  "type": "record",
+  "name": "BoletoEmitido",
+  "namespace": "ticketera.events",
+  "doc": "Notificaciones emitió el boleto con código QR para una orden pagada.",
+  "fields": [
+    {"name": "event_id", "type": "string"},
+    {"name": "correlation_id", "type": "string"},
+    {"name": "occurred_at", "type": {"type": "long", "logicalType": "timestamp-millis"}},
+    {"name": "boleto_id", "type": "string"},
+    {"name": "orden_id", "type": "string"},
+    {"name": "evento_id", "type": "string"},
+    {"name": "asiento_id", "type": "string"},
+    {"name": "comprador_id", "type": "string"},
+    {"name": "codigo_qr", "type": "string"}
+  ]
+}

@@ -8,7 +8,8 @@ services:
     ports:
       - "5433:5432" # Evita choque con tu Postgres local; el monolito sigue usando 5432 interno
     volumes:
-      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/10-init.sql
+      - ./infra/postgres/20-aplicacion.sql:/docker-entrypoint-initdb.d/20-aplicacion.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ticketera} -d ${POSTGRES_DB:-ticketera_db}"]
       interval: 5s

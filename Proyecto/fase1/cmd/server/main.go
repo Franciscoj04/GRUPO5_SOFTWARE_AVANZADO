@@ -6,6 +6,7 @@ import (
 	"net"
 	"os"
 
+	"ticketera/internal/bootstrap"
 	"ticketera/internal/platform/auth"
 	"ticketera/internal/platform/db"
 	"ticketera/internal/platform/logger"
@@ -74,8 +75,9 @@ func main() {
 	grpc_health_v1.RegisterHealthServer(grpcServer, healthServer)
 	healthServer.SetServingStatus("", grpc_health_v1.HealthCheckResponse_SERVING)
 
-	// AQUÍ TUS COMPAÑEROS REGISTRARÁN SUS SERVICIOS:
-	// pb.RegisterTicketeraServiceServer(grpcServer, ...)
+	// Módulos de Aplicación (Catálogo, Inventario, Órdenes) y sus procesos en segundo plano
+	aplicacion := bootstrap.Registrar(grpcServer, pgDB)
+	aplicacion.IniciarJobs(ctx)
 
 	slog.Info("Monolito gRPC iniciado correctamente", "port", port)
 	if err := grpcServer.Serve(lis); err != nil {
