@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package eventos.v1;
+
+option go_package = "github.com/yoque/sa-practica2/services/go/internal/gen/eventospb;eventospb";
+
+// Contrato compartido por las implementaciones Go, Rust, .NET y Spring Boot.
+service EventoService {
+  rpc ObtenerEvento(ObtenerEventoRequest) returns (Evento);
+  rpc ListarEventos(ListarEventosRequest) returns (ListarEventosResponse);
+}
+
+message Evento {
+  string id = 1;
+  string nombre = 2;
+  string artista = 3;
+  string lugar = 4;
+  string ciudad = 5;
+  string fecha = 6;
+  string categoria = 7;
+  double precio = 8;
+  int32 capacidad = 9;
+  bool disponible = 10;
+}
+
+message ObtenerEventoRequest {
+  string id = 1;
+}
+
+// La consulta no recibe filtros para garantizar que todos los lenguajes
+// devuelvan el mismo conjunto de 50 eventos durante el benchmarking.
+message ListarEventosRequest {}
+
+message ListarEventosResponse {
+  repeated Evento eventos = 1;
+  int32 total = 2;
+}
