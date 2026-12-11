@@ -1,0 +1,5 @@
+lenguaje,imagen,bytes,mb
+go,ticketera-eventos-go:1.0.0,44297567,44.3
+rust,ticketera-eventos-rust:1.0.0,58083280,58.1
+dotnet,ticketera-eventos-dotnet:1.0.0,344162215,344.2
+spring,ticketera-eventos-spring:1.0.0,374266924,374.3
