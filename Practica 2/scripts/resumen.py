@@ -166,31 +166,39 @@ def figura(paneles, nombre, titulo, nota=None, ancho=None):
 
 
 def grafica_go_gomaxprocs():
-    if not EXTRA.exists():
+    """Go: antes de la correccion, comprobacion con GOMAXPROCS=1 y despues (automaxprocs)."""
+    antes = ROOT / "results" / "extra" / "go-sin-automaxprocs"
+    if not (EXTRA.exists() and antes.exists()):
         return None
+    fuentes = {
+        "antes": [antes / f"ghz-rep{r}.json" for r in (1, 2, 3)],
+        "env": [EXTRA / f"gomaxprocs1-rep{r}.json" for r in (1, 2)],
+        "despues": [RAW / "go" / f"ghz-rep{r}.json" for r in (1, 2, 3)],
+    }
     datos = {}
-    for cfg in ("default", "gomaxprocs1"):
-        v = [lee_ghz(EXTRA / f"{cfg}-rep{r}.json") for r in (1, 2)]
+    for cfg, files in fuentes.items():
+        v = [lee_ghz(f) for f in files]
         datos[cfg] = {k: st.mean(x[k] for x in v) for k in ("rps", "p50_ms", "p95_ms", "p99_ms")}
-    fig, axs = plt.subplots(1, 4, figsize=(11, 4.2))
-    cols = {"default": "#9cc3f0", "gomaxprocs1": COLOR["go"]}
-    nom = {"default": "Por defecto", "gomaxprocs1": "GOMAXPROCS=1"}
+    fig, axs = plt.subplots(1, 4, figsize=(12, 4.4))
+    cols = {"antes": "#c7dcf6", "env": "#7fb0ea", "despues": COLOR["go"]}
+    etq = {"antes": "Antes", "env": "Env", "despues": "Despues"}
     for ax, (k, t, fmt) in zip(axs, [("rps", "Throughput (req/s)", lambda x: f"{x:,.0f}"),
                                       ("p50_ms", "Latencia p50 (ms)", lambda x: f"{x:.2f}"),
                                       ("p95_ms", "Latencia p95 (ms)", lambda x: f"{x:.1f}"),
                                       ("p99_ms", "Latencia p99 (ms)", lambda x: f"{x:.1f}")]):
         top = max(datos[c][k] for c in datos)
         for i, c in enumerate(datos):
-            ax.bar(i, datos[c][k], width=0.5, color=cols[c], zorder=3)
+            ax.bar(i, datos[c][k], width=0.55, color=cols[c], zorder=3)
             ax.text(i, datos[c][k] + top * 0.02, fmt(datos[c][k]), ha="center", va="bottom", fontsize=9)
-        ax.set_xticks([0, 1])
-        ax.set_xticklabels(["Por defecto", "GOMAXPROCS=1"], fontsize=8.5)
+        ax.set_xticks(range(3))
+        ax.set_xticklabels([etq[c] for c in datos], fontsize=8)
         ax.set_title(t)
         ax.set_ylim(0, top * 1.18)
         ax.grid(axis="x", visible=False)
         ax.tick_params(length=0)
-    fig.suptitle("Go: efecto de GOMAXPROCS bajo el limite de 1 vCPU (ghz, 100 concurrentes, 2 repeticiones)",
+    fig.suptitle("Go: efecto de ajustar GOMAXPROCS al limite de 1 vCPU (ghz, 100 concurrentes, 60 s)",
                  x=0.01, ha="left", fontsize=12, fontweight="bold")
+    fig.text(0.01, 0.905, "Antes = servicio sin corregir; Env = comprobacion con la variable GOMAXPROCS=1; Despues = servicio con automaxprocs (oficial)", fontsize=8.5, color=INK2)
     fig.tight_layout(rect=(0, 0, 1, 0.92))
     fig.savefig(GRAF / "go_gomaxprocs.png", dpi=150)
     plt.close(fig)
@@ -299,13 +307,13 @@ def main():
     go = grafica_go_gomaxprocs()
 
     if go:
-        md.append("\n## Comprobacion adicional: Go con GOMAXPROCS=1 (ghz, 100 concurrentes, 60 s, 2 repeticiones)\n")
-        md.append("Medicion aparte en `results/extra/go-gomaxprocs/`; no reemplaza los resultados oficiales.\n\n")
+        md.append("\n## Go: antes y despues de la correccion de GOMAXPROCS (ghz, 100 concurrentes, 60 s)\n")
+        md.append("Antes = `results/extra/go-sin-automaxprocs/` (3 reps); comprobacion = `results/extra/go-gomaxprocs/` "
+                  "(2 reps); despues = `results/raw/go/` (3 reps, resultados oficiales).\n\n")
+        nom = {"antes": "Antes (sin corregir)", "env": "GOMAXPROCS=1 (comprobacion)", "despues": "Despues (automaxprocs)"}
         md.append(md_tabla(["Configuracion", "req/s", "p50 (ms)", "p95 (ms)", "p99 (ms)"],
-                           [["Por defecto (oficial)", f"{go['default']['rps']:,.0f}", f"{go['default']['p50_ms']:.2f}",
-                             f"{go['default']['p95_ms']:.1f}", f"{go['default']['p99_ms']:.1f}"],
-                            ["GOMAXPROCS=1", f"{go['gomaxprocs1']['rps']:,.0f}", f"{go['gomaxprocs1']['p50_ms']:.2f}",
-                             f"{go['gomaxprocs1']['p95_ms']:.1f}", f"{go['gomaxprocs1']['p99_ms']:.1f}"]]))
+                           [[nom[c], f"{go[c]['rps']:,.0f}", f"{go[c]['p50_ms']:.2f}", f"{go[c]['p95_ms']:.1f}",
+                             f"{go[c]['p99_ms']:.1f}"] for c in go]))
     (OUT / "tablas.md").write_text("\n".join(md), encoding="utf-8")
     print("Resumen escrito en", OUT)
 
