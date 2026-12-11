@@ -329,7 +329,11 @@ emite boleto.
 
 ### 7.3 Código QR
 
-El campo codigo_qr contiene el formato:
+El campo codigo_qr contiene una imagen PNG como Data URL:
+
+    data:image/png;base64,<imagen>
+
+La imagen codifica el siguiente contenido:
 
     TKT1.<payload_base64_url>.<firma_hmac_sha256>
 
@@ -337,8 +341,8 @@ El payload contiene orden_id, evento_id, asiento_id y comprador_id. La firma uti
 QR_SIGNING_SECRET. El valor es determinista para una misma orden, por lo que repetir PagoAprobado no genera otro
 boleto.
 
-En esta fase se persiste el contenido verificable del QR como texto. Una capa de presentación puede convertir ese
-contenido a una imagen PNG o SVG para mostrarlo al usuario.
+La Data URL se puede mostrar directamente en un cliente web con un elemento img. La imagen se genera en el módulo
+Notificaciones con tamaño 256x256 y nivel de corrección de errores medio.
 
 Prueba manual: consultar codigo_qr en notifications.boletos, decodificar el segmento Base64 y verificar la firma con
 el secreto configurado en .env.
@@ -437,6 +441,23 @@ docker compose logs --since=10m --no-color monolito | \
 
 Evidencia completa: [docs/evidencias-troubleshooting.md](docs/evidencias-troubleshooting.md).  
 Guía de pruebas: [tests/README.md](tests/README.md).
+
+### 11.3 Registro completo de ejecución
+
+El registro crudo de una ejecución limpia se conserva en [docs/pruebasDeUso.txt](docs/pruebasDeUso.txt). La ejecución
+incluye reconstrucción de Docker Compose, pruebas unitarias, health check gRPC, flujo real de Pagos y Notificaciones,
+concurrencia, Saga, eventos duplicados y validación del QR generado.
+
+Resultados registrados:
+
+| Validación | Resultado |
+|---|---|
+| Tests unitarios Go | Todos los paquetes pasan |
+| Health check gRPC | `SERVING` |
+| Flujo real de compra | `OPERACION OK` |
+| Concurrencia | 1 éxito y 199 rechazos, sin sobreventa |
+| Saga | `SAGA OK` en los 7 escenarios |
+| Imagen QR | PNG válido de 256×256 píxeles |
 
 ---
 

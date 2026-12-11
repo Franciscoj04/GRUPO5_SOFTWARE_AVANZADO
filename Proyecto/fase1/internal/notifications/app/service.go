@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/skip2/go-qrcode"
 	"ticketera/internal/notifications/domain"
 	"ticketera/internal/shared/kernel"
 )
@@ -137,6 +138,18 @@ func (s *Service) OnPagoAprobado(ctx context.Context, e domain.PagoAprobado) err
 }
 
 func (s *Service) codigoQR(o domain.OrdenContexto) (string, error) {
+	texto, err := s.contenidoQR(o)
+	if err != nil {
+		return "", err
+	}
+	png, err := qrcode.Encode(texto, qrcode.Medium, 256)
+	if err != nil {
+		return "", fmt.Errorf("generar imagen QR: %w", err)
+	}
+	return "data:image/png;base64," + base64.StdEncoding.EncodeToString(png), nil
+}
+
+func (s *Service) contenidoQR(o domain.OrdenContexto) (string, error) {
 	payload, err := json.Marshal(struct {
 		OrdenID     string `json:"orden_id"`
 		EventoID    string `json:"evento_id"`

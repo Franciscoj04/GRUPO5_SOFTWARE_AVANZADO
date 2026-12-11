@@ -85,3 +85,4 @@ Los archivos fuente crudos se encuentran en esta misma carpeta:
 
 * [Pagos, Notificaciones, idempotencia, observabilidad y troubleshooting](./operacion.md)
 * [Evidencias de troubleshooting](./evidencias-troubleshooting.md)
+* [Registro completo de pruebas de uso](./pruebasDeUso.txt)

@@ -1,8 +1,12 @@
 package app
 
 import (
+	"bytes"
 	"context"
+	"encoding/base64"
 	"errors"
+	"image/png"
+	"strings"
 	"testing"
 	"time"
 
@@ -101,9 +105,41 @@ func TestEmiteBoletoConQRYEsIdempotente(t *testing.T) {
 	if len(m.boletos) != 1 || len(m.eventos) != 1 || m.eventos[0].Topic() != "BoletoEmitido" {
 		t.Fatalf("boletos=%d eventos=%d", len(m.boletos), len(m.eventos))
 	}
-	if m.boletos["orden-1"].CodigoQR == "" {
+	if !strings.HasPrefix(m.boletos["orden-1"].CodigoQR, "data:image/png;base64,") {
 		t.Fatal("el código QR no debe estar vacío")
 	}
+}
+
+func TestCodigoQREsImagenPNGValida(t *testing.T) {
+	svc := NewService(nuevaMemoria(), "secreto-fijo")
+	img, err := svc.codigoQR(domain.OrdenContexto{
+		OrdenID: "orden-1", EventoID: "evento-1", AsientoID: "asiento-1", CompradorID: "comprador-1",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	const prefijo = "data:image/png;base64,"
+	if !strings.HasPrefix(img, prefijo) {
+		t.Fatalf("prefijo inesperado: %q", img[:min(len(img), 32)])
+	}
+	contenido, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(img, prefijo))
+	if err != nil {
+		t.Fatal(err)
+	}
+	config, err := png.DecodeConfig(bytes.NewReader(contenido))
+	if err != nil {
+		t.Fatalf("PNG inválido: %v", err)
+	}
+	if config.Width != 256 || config.Height != 256 {
+		t.Fatalf("dimensiones = %dx%d, esperado 256x256", config.Width, config.Height)
+	}
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }
 
 func TestPagoAntesDeOrdenSePuedeReintentar(t *testing.T) {

@@ -121,7 +121,8 @@ Errores: `NOT_FOUND` (reserva inexistente) · `PERMISSION_DENIED` "la reserva pe
 
 Devuelve el estado actual de la orden. Es la forma de seguir la Saga: `PENDIENTE_PAGO → PAGADA → COMPLETADA`, o
 `CANCELADA` (con `motivo_cancelacion`: `PAGO_RECHAZADO:<motivo>`, `RESERVA_EXPIRADA`, `RESERVA_PERDIDA_TRAS_PAGO`).
-Cuando está `COMPLETADA`, incluye `codigo_qr`.
+Cuando está `COMPLETADA`, incluye `codigo_qr` como Data URL PNG (`data:image/png;base64,...`) lista para usar como el
+atributo `src` de una imagen.
 
 | Request | Tipo | Descripción |
 |---|---|---|

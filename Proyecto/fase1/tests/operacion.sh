@@ -44,7 +44,7 @@ nueva_compra VIP TARJETA_OK
 esperar "select estado from orders.ordenes where id='$ORDEN'" COMPLETADA 30
 esperar "select estado from payments.pagos where orden_id='$ORDEN'" APROBADO 30
 esperar "select count(*) from notifications.boletos where orden_id='$ORDEN'" 1 30
-esperar "select case when codigo_qr<>'' then 1 else 0 end from notifications.boletos where orden_id='$ORDEN'" 1 30
+esperar "select case when codigo_qr like 'data:image/png;base64,%' then 1 else 0 end from notifications.boletos where orden_id='$ORDEN'" 1 30
 ORDEN_OK=$ORDEN
 echo "OK compra exitosa con PagoAprobado y BoletoEmitido"
 

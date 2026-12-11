@@ -151,3 +151,15 @@ OK: 1 éxito y 199 rechazos. Sin sobreventa.
 ```
 
 **Conclusión:** los escenarios de troubleshooting solicitados por el enunciado fueron ejecutados y documentados.
+
+## 6. Registro completo de pruebas de uso
+
+El registro crudo de la ejecución desde una instalación limpia está disponible en
+[`pruebasDeUso.txt`](./pruebasDeUso.txt). Incluye los comandos y salidas de:
+
+* reconstrucción del entorno con Docker Compose;
+* pruebas unitarias y health check gRPC;
+* compra real con pago aprobado, rechazo y compensación;
+* prueba de concurrencia con 200 solicitudes;
+* escenarios de Saga e idempotencia;
+* decodificación y validación del boleto como PNG de 256×256.

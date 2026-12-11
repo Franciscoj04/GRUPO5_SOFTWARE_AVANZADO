@@ -39,9 +39,13 @@ uso consultan esas tablas antes de publicar. Por eso vaciar Redis no duplica pag
 
 ## Código QR
 
-El código `TKT1.<payload>.<firma>` contiene una carga JSON codificada en Base64 URL-safe y una firma HMAC-SHA256 con
-`QR_SIGNING_SECRET`. Es determinista para la orden, asiento, evento y comprador: reentregar `PagoAprobado` devuelve
-el mismo boleto en vez de crear otro.
+El campo `codigo_qr` ahora contiene una imagen PNG como Data URL:
+`data:image/png;base64,<imagen>`. La imagen codifica el texto `TKT1.<payload>.<firma>`, cuya carga JSON está codificada
+en Base64 URL-safe y cuya firma es HMAC-SHA256 con `QR_SIGNING_SECRET`. Es determinista para la orden, asiento, evento
+y comprador: reentregar `PagoAprobado` devuelve la misma imagen en vez de crear otro boleto.
+
+La Data URL se puede mostrar directamente en un cliente web con `<img src="codigo_qr">` o decodificar para guardar un
+archivo PNG.
 
 ## Troubleshooting
 
