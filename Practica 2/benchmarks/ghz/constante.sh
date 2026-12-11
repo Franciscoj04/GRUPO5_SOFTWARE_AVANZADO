@@ -34,5 +34,5 @@ ghz --insecure \
     --call "eventos.v1.EventoService.$call" \
     "${data_args[@]}" \
     -c "$conc" --connections "$conns" -z "$dur" --duration-stop wait \
-    --format json -o "$out" \
+    --format json -o "$(winpath "$out")" \
     "localhost:$port"

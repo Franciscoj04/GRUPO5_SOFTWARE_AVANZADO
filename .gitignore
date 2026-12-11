@@ -3,3 +3,6 @@
 **/target/
 .vs/
 *.user
+
+# Pruebas de humo del benchmark (no son mediciones)
+Practica 2/results/smoke/

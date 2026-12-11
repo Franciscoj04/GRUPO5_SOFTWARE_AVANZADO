@@ -7,9 +7,24 @@ export MSYS_NO_PATHCONV=1
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 COMPOSE_FILE="$ROOT_DIR/docker-compose.yml"
-RESULTS_RAW="$ROOT_DIR/results/raw"
+RESULTS_RAW="${RESULTS_RAW:-$ROOT_DIR/results/raw}"
 RESULTS_SUMMARY="$ROOT_DIR/results/summary"
 LANGS=(go rust dotnet spring)
+
+# ghz y k6 pueden no estar en el PATH (instalacion local en Windows).
+for d in "$HOME/tools/ghz" "/c/Program Files/k6"; do
+  [ -d "$d" ] && PATH="$PATH:$d"
+done
+export PATH
+
+check_deps() {
+  local falta=0
+  for c in docker ghz k6 python; do
+    command -v "$c" >/dev/null 2>&1 || { echo "FALTA: $c" >&2; falta=1; }
+  done
+  docker info >/dev/null 2>&1 || { echo "FALTA: Docker no esta corriendo" >&2; falta=1; }
+  return $falta
+}
 
 # Puerto publicado por cada servicio (debe coincidir con docker-compose.yml).
 declare -A PORTS=([go]=50051 [rust]=50052 [dotnet]=50053 [spring]=50054)
@@ -19,6 +34,9 @@ declare -A IMAGES=(
   [dotnet]=ticketera-eventos-dotnet:1.0.0
   [spring]=ticketera-eventos-spring:1.0.0
 )
+
+# Ruta en formato Windows (C:/...) para programas .exe (ghz, k6); no-op en Linux.
+winpath() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else echo "$1"; fi; }
 
 compose() { (cd "$ROOT_DIR" && docker compose "$@"); }
 

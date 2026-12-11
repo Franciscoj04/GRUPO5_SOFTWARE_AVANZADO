@@ -1,7 +1,7 @@
 // C02 - Escenario k6 gRPC de venta flash: rampa de 0 a 500 usuarios virtuales.
 // Uso (desde Practica 2/): k6 run -e TARGET=localhost:50051 benchmarks/k6/venta-flash.js
 // Variables: TARGET, VUS (500), RAMP (60s), HOLD (30s), DOWN (10s),
-//            WARMUP=1 (30 s constantes a 100 VUs, para calentar), THINK_MS (0)
+//            WARMUP=1 (WARMUP_DUR=30s constantes a 100 VUs, para calentar), THINK_MS (0)
 // Mezcla: 80 % ObtenerEvento (id aleatorio) y 20 % ListarEventos.
 import grpc from 'k6/net/grpc';
 import { check, sleep } from 'k6';
@@ -13,7 +13,7 @@ const THINK_MS = parseInt(__ENV.THINK_MS || '0');
 const errores = new Rate('tasa_errores');
 
 const stages = __ENV.WARMUP === '1'
-  ? [{ duration: '30s', target: 100 }]
+  ? [{ duration: __ENV.WARMUP_DUR || '30s', target: 100 }]
   : [
       { duration: __ENV.RAMP || '60s', target: VUS },
       { duration: __ENV.HOLD || '30s', target: VUS },

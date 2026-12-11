@@ -8,7 +8,12 @@ reps=${1:-3}; shift || true
 langs=("${@:-${LANGS[@]}}")
 mkdir -p "$RESULTS_RAW"
 out="$RESULTS_RAW/arranque.csv"
-[ -f "$out" ] || echo "lenguaje,repeticion,ms_hasta_serving" > "$out"
+# Reemplaza solo las filas de los lenguajes que se vuelven a medir.
+if [ -f "$out" ]; then
+  for l in "${langs[@]}"; do sed -i "/^$l,/d" "$out"; done
+else
+  echo "lenguaje,repeticion,ms_hasta_serving" > "$out"
+fi
 
 for lang in "${langs[@]}"; do
   for rep in $(seq 1 "$reps"); do
