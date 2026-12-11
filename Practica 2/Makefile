@@ -21,5 +21,8 @@ bench-svc:        ## Un solo servicio: make bench-svc SVC=go
 smoke:            ## Prueba de humo rapida (NO son mediciones) -> results/smoke/
 	QUICK=1 bash scripts/benchmark.sh
 
+resumen:         ## Tablas y graficas desde results/raw (requiere: pip install matplotlib)
+	python scripts/resumen.py
+
 clean:            ## Borra resultados crudos y de prueba
 	rm -rf results/raw results/smoke
