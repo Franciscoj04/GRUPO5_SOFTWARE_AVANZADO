@@ -1,5 +1,7 @@
 # Plataforma e Infraestructura - Ticketera Fase 1
 
+Documento consolidado de entrega: [DOCUMENTACION_FINAL_FASE1.md](../DOCUMENTACION_FINAL_FASE1.md).
+
 Documentación técnica, manual de despliegue y registros de decisión arquitectónica (ADR) correspondientes al bloque de **Plataforma**.
 
 ---
@@ -78,3 +80,8 @@ Los archivos fuente crudos se encuentran en esta misma carpeta:
 * [Referencia de los 5 contratos gRPC](./api-grpc.md)
 * [Contratos de eventos Avro y guía para Pagos/Notificaciones](./contratos.md)
 * [Pruebas](../tests/README.md)
+
+## 5. Bloque Operación (integrante 3)
+
+* [Pagos, Notificaciones, idempotencia, observabilidad y troubleshooting](./operacion.md)
+* [Evidencias de troubleshooting](./evidencias-troubleshooting.md)

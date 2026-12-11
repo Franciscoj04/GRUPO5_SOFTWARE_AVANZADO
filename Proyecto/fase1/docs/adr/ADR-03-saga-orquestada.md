@@ -30,8 +30,8 @@ Detalles de diseño:
 * **Eventos** viajan por Kafka en Avro con el patrón Outbox: el cambio de estado y el evento se guardan en la misma
   transacción, así nunca hay "orden creada sin evento" ni al revés.
 * **Idempotencia por estado:** cada manejador mira el estado actual de la orden y descarta lo ya aplicado. Reentregar
-  un evento (Kafka es "al menos una vez") o vaciar Redis no cambia el resultado. La deduplicación con Redis queda
-  como puerto opcional (`Deduplicador`) que aporta el bloque Operación.
+  un evento (Kafka es "al menos una vez") o vaciar Redis no cambia el resultado. El bloque Operación agrega una
+  deduplicación Redis reutilizable, sin convertir Redis en la única garantía.
 * **Orden de ejecución seguro ante fallos:** primero el comando idempotente a Inventario, después la transición local.
   Si el proceso cae entre ambos, el mensaje no se confirma en Kafka, se reentrega y el segundo intento converge.
 * **Offset confirmado después de procesar**; errores permanentes (orden inexistente, dato inválido) se descartan con log;
@@ -60,7 +60,7 @@ Detalles de diseño:
 
 ## Evidencia
 
-`tests/saga-simulada.sh` publica eventos Avro como lo harían Pagos y Notificaciones y comprueba: camino feliz con QR,
-compensación (asiento vuelve a `LIBRE`), 5 duplicados con un solo efecto, `BoletoEmitido` antes de `PagoAprobado`,
-reserva vencida que cancela la orden, pago tardío que no resucita la orden, y que el Schema Registry rechaza eventos
-inválidos. Pruebas unitarias en `internal/orders/app/saga_test.go`.
+`tests/operacion.sh` comprueba el flujo real de Pagos y Notificaciones; `tests/saga-simulada.sh` inyecta eventos Avro
+para comprobar duplicados, desorden, reserva vencida, pago tardío y que el Schema Registry rechaza eventos inválidos.
+Pruebas unitarias en `internal/orders/app/saga_test.go`, `internal/payments/app/service_test.go` y
+`internal/notifications/app/service_test.go`.

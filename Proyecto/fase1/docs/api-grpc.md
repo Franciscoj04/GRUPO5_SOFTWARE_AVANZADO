@@ -149,4 +149,5 @@ ORDEN=$(grpcurl ... -d '{"reserva_id":"'$RESERVA'","metodo_pago":"TARJETA_OK"}' 
 # 4. seguir la Saga hasta COMPLETADA (cuando Pagos y Notificaciones respondan)
 grpcurl ... -d '{"orden_id":"'$ORDEN'"}' localhost:50051 ticketera.TicketeraService/ConsultarOrden
 ```
-Mientras Pagos/Notificaciones no existan, `tests/saga-simulada.sh` publica sus eventos para recorrer toda la Saga.
+Pagos y Notificaciones ya consumen/publican sus eventos automáticamente. `tests/operacion.sh` recorre el flujo real;
+`tests/saga-simulada.sh` queda para inyectar duplicados, desorden y fallos controlados.

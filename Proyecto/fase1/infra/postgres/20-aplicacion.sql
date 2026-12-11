@@ -76,6 +76,53 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_orden_idempotencia
     ON orders.ordenes (comprador_id, idempotency_key) WHERE idempotency_key IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_ordenes_comprador ON orders.ordenes (comprador_id);
 
+-- ===================== PAGOS =====================
+-- Pagos conserva su propio agregado y nunca consulta orders.ordenes. La orden recibida por
+-- Kafka es el snapshot necesario para decidir el cobro simulado.
+CREATE TABLE IF NOT EXISTS payments.pagos (
+    id              TEXT PRIMARY KEY,
+    event_id        TEXT NOT NULL UNIQUE,
+    orden_id        TEXT NOT NULL UNIQUE,
+    monto_centavos  BIGINT NOT NULL CHECK (monto_centavos > 0),
+    moneda          TEXT NOT NULL,
+    estado          TEXT NOT NULL CHECK (estado IN ('APROBADO','RECHAZADO')),
+    motivo          TEXT NOT NULL DEFAULT '',
+    detalle         TEXT NOT NULL DEFAULT '',
+    correlation_id  TEXT NOT NULL,
+    creado_en       TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pagos_estado ON payments.pagos (estado, creado_en);
+
+-- ===================== NOTIFICACIONES =====================
+-- Notificaciones guarda el contexto de OrdenCreada porque no puede leer el esquema orders.
+CREATE TABLE IF NOT EXISTS notifications.ordenes_contexto (
+    orden_id        TEXT PRIMARY KEY,
+    event_id        TEXT NOT NULL UNIQUE,
+    reserva_id      TEXT NOT NULL,
+    evento_id       TEXT NOT NULL,
+    asiento_id      TEXT NOT NULL,
+    comprador_id    TEXT NOT NULL,
+    monto_centavos  BIGINT NOT NULL CHECK (monto_centavos > 0),
+    moneda          TEXT NOT NULL,
+    estado          TEXT NOT NULL DEFAULT 'PENDIENTE_PAGO'
+                    CHECK (estado IN ('PENDIENTE_PAGO','PAGO_APROBADO','PAGO_RECHAZADO','RESERVA_EXPIRADA')),
+    creado_en       TIMESTAMPTZ NOT NULL,
+    actualizado_en  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS notifications.boletos (
+    id              TEXT PRIMARY KEY,
+    event_id        TEXT NOT NULL UNIQUE,
+    orden_id        TEXT NOT NULL UNIQUE,
+    evento_id       TEXT NOT NULL,
+    asiento_id      TEXT NOT NULL,
+    comprador_id    TEXT NOT NULL,
+    codigo_qr       TEXT NOT NULL,
+    correlation_id  TEXT NOT NULL,
+    emitido_en      TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_boletos_comprador ON notifications.boletos (comprador_id);
+
 -- ===================== DATOS DE DEMOSTRACIÓN =====================
 -- Un estadio con 3 zonas (420 asientos numerados). IDs fijos para poder usarlos en pruebas y grpcurl.
 INSERT INTO catalog.eventos (id, nombre, descripcion, lugar, fecha, moneda) VALUES

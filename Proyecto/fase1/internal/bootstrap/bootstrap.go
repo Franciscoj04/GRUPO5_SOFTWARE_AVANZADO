@@ -6,6 +6,7 @@ package bootstrap
 import (
 	"context"
 	"database/sql"
+	"os"
 	"time"
 
 	"google.golang.org/grpc"
@@ -18,11 +19,18 @@ import (
 	invjob "ticketera/internal/inventory/adapters/job"
 	invpg "ticketera/internal/inventory/adapters/postgres"
 	invapp "ticketera/internal/inventory/app"
+	notkafka "ticketera/internal/notifications/adapters/kafka"
+	notpg "ticketera/internal/notifications/adapters/postgres"
+	notapp "ticketera/internal/notifications/app"
 	ordgw "ticketera/internal/orders/adapters/gateways"
 	ordgrpc "ticketera/internal/orders/adapters/grpc"
 	ordkafka "ticketera/internal/orders/adapters/kafka"
 	ordpg "ticketera/internal/orders/adapters/postgres"
 	ordapp "ticketera/internal/orders/app"
+	paykafka "ticketera/internal/payments/adapters/kafka"
+	paypg "ticketera/internal/payments/adapters/postgres"
+	payapp "ticketera/internal/payments/app"
+	"ticketera/internal/platform/idempotency"
 )
 
 // Servidor implementa el servicio gRPC delegando cada RPC en el módulo dueño.
@@ -51,30 +59,62 @@ func (s *Servidor) ConsultarOrden(ctx context.Context, r *ticketerav1.ConsultarO
 
 // Aplicacion agrupa los servicios de aplicación para que la Saga (Fase E) y los jobs los usen.
 type Aplicacion struct {
-	Catalogo   *catapp.Service
-	Inventario *invapp.Service
-	Ordenes    *ordapp.Service
+	Catalogo       *catapp.Service
+	Inventario     *invapp.Service
+	Ordenes        *ordapp.Service
+	Pagos          *payapp.Service
+	Notificaciones *notapp.Service
 }
 
-// Registrar construye los tres módulos, registra el servicio gRPC y devuelve la aplicación.
+// Registrar construye los cinco módulos, registra el servicio gRPC y devuelve la aplicación.
 func Registrar(s *grpc.Server, db *sql.DB) *Aplicacion {
 	catalogo := catapp.NewService(catpg.NewRepo(db))
 	inventario := invapp.NewService(invpg.NewLectura(db), invpg.NewUnitOfWork(db))
 	ordenes := ordapp.NewService(ordpg.NewLectura(db), ordpg.NewUnitOfWork(db),
 		ordgw.NewInventario(inventario), ordgw.NewCatalogo(catalogo))
+	pagos := payapp.NewService(paypg.NewLectura(db), paypg.NewUnitOfWork(db))
+	notificaciones := notapp.NewService(notpg.NewUnitOfWork(db), envOr("QR_SIGNING_SECRET", "fase1-ticketera-local-secret"))
 
 	ticketerav1.RegisterTicketeraServiceServer(s, &Servidor{
 		catalogo:   catgrpc.NewHandler(catalogo),
 		inventario: invgrpc.NewHandler(inventario),
 		ordenes:    ordgrpc.NewHandler(ordenes),
 	})
-	return &Aplicacion{Catalogo: catalogo, Inventario: inventario, Ordenes: ordenes}
+	return &Aplicacion{
+		Catalogo: catalogo, Inventario: inventario, Ordenes: ordenes,
+		Pagos: pagos, Notificaciones: notificaciones,
+	}
 }
 
 // IniciarJobs lanza los procesos en segundo plano; terminan al cancelarse ctx.
 func (a *Aplicacion) IniciarJobs(ctx context.Context, kafkaBrokers string, dec ordkafka.Decodificador) {
 	go invjob.Expirador(ctx, a.Inventario, 5*time.Second)
-	// Orquestador de la Saga: escucha los eventos de Pagos, Notificaciones e Inventario.
-	// El último parámetro (nil) es el puerto opcional de deduplicación con Redis.
-	ordkafka.NewConsumidor(a.Ordenes, kafkaBrokers, dec, nil).Iniciar(ctx)
+
+	ttl := 24 * time.Hour
+	if raw := os.Getenv("REDIS_IDEMPOTENCY_TTL"); raw != "" {
+		if parsed, err := time.ParseDuration(raw); err == nil && parsed > 0 {
+			ttl = parsed
+		}
+	}
+	redisAddr := envOr("REDIS_ADDR", "redis:6379")
+
+	// Cada consumidor usa un prefijo propio: el mismo event_id debe poder procesarse una vez en
+	// Pagos, una vez en Notificaciones y una vez en Órdenes sin que los módulos se bloqueen entre sí.
+	ordDedup := idempotency.New(redisAddr, "orders-saga", ttl)
+	payDedup := idempotency.New(redisAddr, "payments-orden-creada", ttl)
+	notOrdenDedup := idempotency.New(redisAddr, "notifications-orden-creada", ttl)
+	notPagoDedup := idempotency.New(redisAddr, "notifications-pago-aprobado", ttl)
+	notRechazoDedup := idempotency.New(redisAddr, "notifications-pago-rechazado", ttl)
+	notExpiradaDedup := idempotency.New(redisAddr, "notifications-reserva-expirada", ttl)
+
+	ordkafka.NewConsumidor(a.Ordenes, kafkaBrokers, dec, ordDedup).Iniciar(ctx)
+	paykafka.NuevoConsumidor(a.Pagos, kafkaBrokers, dec, payDedup).Iniciar(ctx)
+	notkafka.NuevoConsumidor(a.Notificaciones, kafkaBrokers, dec, notOrdenDedup, notPagoDedup, notRechazoDedup, notExpiradaDedup).Iniciar(ctx)
+}
+
+func envOr(key, fallback string) string {
+	if value := os.Getenv(key); value != "" {
+		return value
+	}
+	return fallback
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Simula a Pagos y Notificaciones publicando sus eventos en Kafka en AVRO (Schema Registry) y
-# verifica que el orquestador de la Saga (Órdenes) reacciona bien. Sirve mientras esos módulos no existan,
-# y como prueba de eventos duplicados / fuera de orden. Requiere `docker compose up -d`.
+# Inyecta eventos Avro controlados para verificar que la Saga reacciona bien ante duplicados,
+# desorden y fallos tardíos. El flujo real de Pagos y Notificaciones se prueba con operacion.sh.
+# Requiere `docker compose up -d`.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
@@ -15,7 +15,7 @@ pj() { python -c "import sys,json;d=json.load(sys.stdin);print(eval(sys.argv[1])
 token() { curl -s -d client_id=ticketera-client -d grant_type=password -d username="$1" -d password=1234 \
   "$KC/realms/ticketera/protocol/openid-connect/token" | pj "d['access_token']"; }
 grpc() { # grpc <token> <metodo> <json>
-  docker run --rm -v "$(pwd -W 2>/dev/null || pwd)/proto:/p" fullstorydev/grpcurl -plaintext -import-path /p -proto ticketera.proto \
+  docker run --rm --add-host=host.docker.internal:host-gateway -v "$(pwd -W 2>/dev/null || pwd)/proto:/p" fullstorydev/grpcurl -plaintext -import-path /p -proto ticketera.proto \
     -H "authorization: Bearer $1" -d "$3" host.docker.internal:50051 "ticketera.TicketeraService/$2" 2>&1; }
 RED=$(docker inspect "$(docker compose ps -q monolito)" --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}}{{end}}')
 docker build -q --target builder -t ticketera-pruebas . >/dev/null

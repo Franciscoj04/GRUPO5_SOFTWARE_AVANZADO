@@ -6,7 +6,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ticketera_pass}
       POSTGRES_DB: ${POSTGRES_DB:-ticketera_db}
     ports:
-      - "5433:5432" # Evita choque con tu Postgres local; el monolito sigue usando 5432 interno
+      - "${POSTGRES_PORT:-5433}:5432" # Evita choque con Postgres local; el monolito sigue usando 5432 interno
     volumes:
       - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/10-init.sql
       - ./infra/postgres/20-aplicacion.sql:/docker-entrypoint-initdb.d/20-aplicacion.sql
