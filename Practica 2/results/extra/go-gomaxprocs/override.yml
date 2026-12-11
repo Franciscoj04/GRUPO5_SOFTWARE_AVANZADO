@@ -1,0 +1,5 @@
+# Solo para la comprobacion de hipotesis: fuerza GOMAXPROCS=1 en el servicio Go.
+services:
+  go:
+    environment:
+      GOMAXPROCS: "1"
