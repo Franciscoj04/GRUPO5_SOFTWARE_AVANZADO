@@ -1,0 +1,226 @@
+yoque@fedora:~/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase1$ cd /home/yoque/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase1
+export POSTGRES_PORT=55433
+yoque@fedora:~/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase1$ docker compose down -v
+docker compose up -d --build
+docker compose ps
+[+] Building 1.0s (19/19) FINISHED                                                                                   
+ => [internal] load local bake definitions                                                                      0.0s
+ => => reading from stdin 558B                                                                                  0.0s
+ => [internal] load build definition from Dockerfile                                                            0.0s
+ => => transferring dockerfile: 968B                                                                            0.0s
+ => [internal] load metadata for docker.io/library/alpine:3.20                                                  0.6s
+ => [internal] load metadata for docker.io/library/golang:alpine                                                0.1s
+ => [internal] load .dockerignore                                                                               0.0s
+ => => transferring context: 2B                                                                                 0.0s
+ => [builder 1/8] FROM docker.io/library/golang:alpine@sha256:cf2fc05a29c7c40e7e14c6528ed5ca016d2b82daa1104c80  0.0s
+ => => resolve docker.io/library/golang:alpine@sha256:cf2fc05a29c7c40e7e14c6528ed5ca016d2b82daa1104c8004d96795  0.0s
+ => [internal] load build context                                                                               0.0s
+ => => transferring context: 15.52kB                                                                            0.0s
+ => [stage-1 1/3] FROM docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be1216  0.0s
+ => => resolve docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2  0.0s
+ => CACHED [stage-1 2/3] WORKDIR /app                                                                           0.0s
+ => CACHED [builder 2/8] RUN apk add --no-cache protobuf protobuf-dev  && go install google.golang.org/protobu  0.0s
+ => CACHED [builder 3/8] WORKDIR /app                                                                           0.0s
+ => CACHED [builder 4/8] COPY go.mod go.sum ./                                                                  0.0s
+ => CACHED [builder 5/8] RUN go mod download                                                                    0.0s
+ => CACHED [builder 6/8] COPY . .                                                                               0.0s
+ => CACHED [builder 7/8] RUN protoc -I proto --go_out=. --go_opt=module=ticketera     --go-grpc_out=. --go-grp  0.0s
+ => CACHED [builder 8/8] RUN CGO_ENABLED=0 GOOS=linux go build -o /monolito ./cmd/server  && go build -o /bin/  0.0s
+ => CACHED [stage-1 3/3] COPY --from=builder /monolito /app/monolito                                            0.0s
+ => exporting to image                                                                                          0.1s
+ => => exporting layers                                                                                         0.0s
+ => => exporting manifest sha256:8dd36fa437b8fe70f8fedc795c83db55c28f3e2ab73e94db6003989f793edaf7               0.0s
+ => => exporting config sha256:1885bb237af7fbf28cc5d4e05a014a4e789db7c17826480ee468e535e59823e2                 0.0s
+ => => exporting attestation manifest sha256:e598e8b60ee5d63e26965fd38a04afe8f0ca69260b205241dc159d8dcac93d33   0.0s
+ => => exporting manifest list sha256:68c1c62c222b5c322bcde0d099e72302d79dfb903b1dade9bd3bd899fdd6a5c6          0.0s
+ => => naming to docker.io/library/fase1-monolito:latest                                                        0.0s
+ => => unpacking to docker.io/library/fase1-monolito:latest                                                     0.0s
+ => resolving provenance for metadata file                                                                      0.0s
+[+] up 9/9
+ ✔ Image fase1-monolito              Built                                                                       1.1s
+ ✔ Network fase1_default             Created                                                                     0.1s
+ ✔ Container fase1-keycloak-1        Healthy                                                                    21.6s
+ ✔ Container fase1-redis-1           Healthy                                                                     6.4s
+ ✔ Container fase1-postgres-1        Healthy                                                                     6.8s
+ ✔ Container fase1-kafka-1           Healthy                                                                    11.2s
+ ✔ Container fase1-kafka-init-1      Started                                                                    11.1s
+ ✔ Container fase1-schema-registry-1 Healthy                                                                    31.8s
+ ✔ Container fase1-monolito-1        Started                                                                    31.9s
+NAME                      IMAGE                                   COMMAND                  SERVICE           CREATED          STATUS                                     PORTS
+fase1-kafka-1             confluentinc/cp-kafka:7.6.1             "/etc/confluent/dock…"   kafka             32 seconds ago   Up 31 seconds (healthy)                    9092/tcp, 0.0.0.0:9094->9094/tcp, [::]:9094->9094/tcp
+fase1-keycloak-1          quay.io/keycloak/keycloak:26.0          "/opt/keycloak/bin/k…"   keycloak          32 seconds ago   Up 31 seconds (healthy)                    8443/tcp, 0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp, 9000/tcp
+fase1-monolito-1          fase1-monolito                          "/app/monolito"          monolito          32 seconds ago   Up Less than a second (health: starting)   0.0.0.0:50051->50051/tcp, [::]:50051->50051/tcp
+fase1-postgres-1          postgres:16-alpine                      "docker-entrypoint.s…"   postgres          32 seconds ago   Up 31 seconds (healthy)                    0.0.0.0:55433->5432/tcp, [::]:55433->5432/tcp
+fase1-redis-1             redis:7-alpine                          "docker-entrypoint.s…"   redis             32 seconds ago   Up 31 seconds (healthy)                    0.0.0.0:6379->6379/tcp, [::]:6379->6379/tcp
+fase1-schema-registry-1   confluentinc/cp-schema-registry:7.6.1   "/etc/confluent/dock…"   schema-registry   32 seconds ago   Up 20 seconds (healthy)                    0.0.0.0:8081->8081/tcp, [::]:8081->8081/tcp
+yoque@fedora:~/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase1$ docker build --target builder -t fase1-builder .
+docker run --rm fase1-builder go test ./...
+[+] Building 0.3s (13/13) FINISHED                                                                    docker:default
+ => [internal] load build definition from Dockerfile                                                            0.0s
+ => => transferring dockerfile: 968B                                                                            0.0s
+ => [internal] load metadata for docker.io/library/golang:alpine                                                0.0s
+ => [internal] load .dockerignore                                                                               0.0s
+ => => transferring context: 2B                                                                                 0.0s
+ => [builder 1/8] FROM docker.io/library/golang:alpine@sha256:cf2fc05a29c7c40e7e14c6528ed5ca016d2b82daa1104c80  0.0s
+ => => resolve docker.io/library/golang:alpine@sha256:cf2fc05a29c7c40e7e14c6528ed5ca016d2b82daa1104c8004d96795  0.0s
+ => [internal] load build context                                                                               0.0s
+ => => transferring context: 15.52kB                                                                            0.0s
+ => CACHED [builder 2/8] RUN apk add --no-cache protobuf protobuf-dev  && go install google.golang.org/protobu  0.0s
+ => CACHED [builder 3/8] WORKDIR /app                                                                           0.0s
+ => CACHED [builder 4/8] COPY go.mod go.sum ./                                                                  0.0s
+ => CACHED [builder 5/8] RUN go mod download                                                                    0.0s
+ => CACHED [builder 6/8] COPY . .                                                                               0.0s
+ => CACHED [builder 7/8] RUN protoc -I proto --go_out=. --go_opt=module=ticketera     --go-grpc_out=. --go-grp  0.0s
+ => CACHED [builder 8/8] RUN CGO_ENABLED=0 GOOS=linux go build -o /monolito ./cmd/server  && go build -o /bin/  0.0s
+ => exporting to image                                                                                          0.1s
+ => => exporting layers                                                                                         0.0s
+ => => exporting manifest sha256:19a8f0d8463f0a2a400fa8220e807c1e6482c2f36389fa965412547de9f43071               0.0s
+ => => exporting config sha256:336e55aa265660b2581a9f2678d8d44ce7fc52ffd36768f687b3e89395b1a410                 0.0s
+ => => exporting attestation manifest sha256:e183e28a3c92e75755911b4bd12322680b2e41fd9f1f59baa088171421762034   0.0s
+ => => exporting manifest list sha256:57f8147741e0eb69eb877268aee4bbdbd4ed044d086f5c42eafefbdcc5254d53          0.0s
+ => => naming to docker.io/library/fase1-builder:latest                                                         0.0s
+ => => unpacking to docker.io/library/fase1-builder:latest                                                      0.0s
+?       ticketera/cmd/prueba-concurrencia       [no test files]
+?       ticketera/cmd/publicar-evento   [no test files]
+?       ticketera/cmd/server    [no test files]
+?       ticketera/gen/ticketerav1       [no test files]
+?       ticketera/internal/bootstrap    [no test files]
+?       ticketera/internal/catalog/adapters/grpc        [no test files]
+?       ticketera/internal/catalog/adapters/postgres    [no test files]
+?       ticketera/internal/catalog/app  [no test files]
+?       ticketera/internal/catalog/domain       [no test files]
+?       ticketera/internal/inventory/adapters/grpc      [no test files]
+?       ticketera/internal/inventory/adapters/job       [no test files]
+?       ticketera/internal/inventory/adapters/postgres  [no test files]
+ok      ticketera/internal/inventory/app        0.004s
+ok      ticketera/internal/inventory/domain     0.003s
+?       ticketera/internal/notifications/adapters/kafka [no test files]
+?       ticketera/internal/notifications/adapters/postgres      [no test files]
+ok      ticketera/internal/notifications/app    0.013s
+?       ticketera/internal/notifications/domain [no test files]
+?       ticketera/internal/orders/adapters/gateways     [no test files]
+?       ticketera/internal/orders/adapters/grpc [no test files]
+?       ticketera/internal/orders/adapters/kafka        [no test files]
+?       ticketera/internal/orders/adapters/postgres     [no test files]
+ok      ticketera/internal/orders/app   0.005s
+ok      ticketera/internal/orders/domain        0.003s
+?       ticketera/internal/payments/adapters/kafka      [no test files]
+?       ticketera/internal/payments/adapters/postgres   [no test files]
+ok      ticketera/internal/payments/app 0.003s
+?       ticketera/internal/payments/domain      [no test files]
+?       ticketera/internal/platform/auth        [no test files]
+ok      ticketera/internal/platform/avro        0.020s
+?       ticketera/internal/platform/db  [no test files]
+?       ticketera/internal/platform/events      [no test files]
+?       ticketera/internal/platform/idempotency [no test files]
+?       ticketera/internal/platform/kafka       [no test files]
+?       ticketera/internal/platform/logger      [no test files]
+?       ticketera/internal/platform/outbox      [no test files]
+?       ticketera/internal/shared/kernel        [no test files]
+?       ticketera/schemas       [no test files]
+yoque@fedora:~/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase1$ docker run --rm \
+  --add-host=host.docker.internal:host-gateway \
+  -v "$(pwd)/proto:/p" \
+  fullstorydev/grpcurl \
+  -plaintext \
+  -import-path /p \
+  -proto health.proto \
+  -d '{"service":""}' \
+  host.docker.internal:50051 \
+  grpc.health.v1.Health/Check
+{
+  "status": "SERVING"
+}
+yoque@fedora:~/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase1$ ./tests/operacion.sh
+OK compra exitosa con PagoAprobado y BoletoEmitido
+OK pago rechazado con compensación de Inventario
+2026/12/11 19:12:16 INFO esquema Avro registrado subject=BoletoEmitido-value id=1
+2026/12/11 19:12:16 INFO esquema Avro registrado subject=OrdenCreada-value id=2
+2026/12/11 19:12:16 INFO esquema Avro registrado subject=PagoAprobado-value id=3
+2026/12/11 19:12:16 INFO esquema Avro registrado subject=PagoRechazado-value id=4
+2026/12/11 19:12:16 INFO esquema Avro registrado subject=ReservaCreada-value id=5
+2026/12/11 19:12:16 INFO esquema Avro registrado subject=ReservaExpirada-value id=6
+OK pago aprobado tardío no genera boleto para orden cancelada
+2026/12/11 19:12:18 INFO esquema Avro registrado subject=BoletoEmitido-value id=1
+2026/12/11 19:12:18 INFO esquema Avro registrado subject=OrdenCreada-value id=2
+2026/12/11 19:12:18 INFO esquema Avro registrado subject=PagoAprobado-value id=3
+2026/12/11 19:12:18 INFO esquema Avro registrado subject=PagoRechazado-value id=4
+2026/12/11 19:12:18 INFO esquema Avro registrado subject=ReservaCreada-value id=5
+2026/12/11 19:12:18 INFO esquema Avro registrado subject=ReservaExpirada-value id=6
+2026/12/11 19:12:19 INFO esquema Avro registrado subject=BoletoEmitido-value id=1
+2026/12/11 19:12:19 INFO esquema Avro registrado subject=OrdenCreada-value id=2
+2026/12/11 19:12:19 INFO esquema Avro registrado subject=PagoAprobado-value id=3
+2026/12/11 19:12:19 INFO esquema Avro registrado subject=PagoRechazado-value id=4
+2026/12/11 19:12:19 INFO esquema Avro registrado subject=ReservaCreada-value id=5
+2026/12/11 19:12:19 INFO esquema Avro registrado subject=ReservaExpirada-value id=6
+2026/12/11 19:12:20 INFO esquema Avro registrado subject=BoletoEmitido-value id=1
+2026/12/11 19:12:20 INFO esquema Avro registrado subject=OrdenCreada-value id=2
+2026/12/11 19:12:20 INFO esquema Avro registrado subject=PagoAprobado-value id=3
+2026/12/11 19:12:20 INFO esquema Avro registrado subject=PagoRechazado-value id=4
+2026/12/11 19:12:20 INFO esquema Avro registrado subject=ReservaCreada-value id=5
+2026/12/11 19:12:20 INFO esquema Avro registrado subject=ReservaExpirada-value id=6
+OK Redis vacío y eventos duplicados sin boleto adicional
+OPERACION OK
+yoque@fedora:~/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase1$ SOLICITUDES=200 ZONA_ID=GENERAL ./tests/concurrencia.sh
+Asiento objetivo: 4d47395f-a36e-4f9a-a5ec-ac2244a4206d fila A nº 1 (zona GENERAL) | libres antes: 300
+Lanzando 200 solicitudes simultáneas con 2 usuarios distintos...
+
+Resultado en 62ms (p50=48ms p95=60ms):
+  FailedPrecondition   199
+  OK                   1
+Libres después: 299 (antes 300) | estado del asiento: RESERVADO
+
+OK: 1 éxito (reserva e7cc598e-24e2-422d-84d9-7b8815afabef) y 199 rechazos. Sin sobreventa.
+yoque@fedora:~/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase1$ ./tests/saga-simulada.sh
+== 1. Camino feliz: PagoAprobado -> BoletoEmitido
+  OK    orden nace PENDIENTE_PAGO
+  OK    orden PAGADA
+  OK    reserva CONFIRMADA
+  OK    asiento VENDIDO
+  OK    orden COMPLETADA
+  OK    ConsultarOrden devuelve el código QR
+== 2. Compensación: PagoRechazado libera el asiento
+  OK    asiento RESERVADO antes del rechazo
+  OK    orden CANCELADA
+  OK    reserva LIBERADA
+  OK    asiento LIBRE otra vez
+  OK    motivo registrado
+== 3. Eventos duplicados (x5) son idempotentes
+  OK    orden PAGADA
+  OK    orden COMPLETADA con el primer QR
+== 4. BoletoEmitido llega ANTES que PagoAprobado (fuera de orden)
+  OK    sigue PENDIENTE_PAGO (espera)
+  OK    termina COMPLETADA sin intervención
+== 5. Reserva vencida cancela la orden pendiente
+  OK    reserva EXPIRADA (job)
+  OK    asiento LIBRE
+  OK    orden CANCELADA por RESERVA_EXPIRADA
+== 6. Pago aprobado llega TARDE (la reserva ya expiró): no se resucita la orden
+  OK    orden sigue CANCELADA y asiento LIBRE
+== 7. Contrato: el Schema Registry tiene los 6 esquemas y rechaza eventos inválidos
+  OK    6 subjects registrados
+  OK    evento inválido rechazado antes de publicarse
+  OK    los mensajes de OrdenCreada empiezan con el byte mágico Confluent (0x00)
+
+SAGA OK: todas las verificaciones pasaron
+yoque@fedora:~/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase1$ QR=$(docker compose exec -T postgres psql \
+  -U ticketera -d ticketera_db -tA \
+  -c "select codigo_qr from notifications.boletos order by emitido_en desc limit 1")
+
+printf '%s' "$QR" |
+  sed 's#^data:image/png;base64,##' |
+  base64 -d > /tmp/boleto-qr.png
+
+file /tmp/boleto-qr.png
+/tmp/boleto-qr.png: PNG image data, 256 x 256, 1-bit colormap, non-interlaced
+yoque@fedora:~/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase1$ docker compose down
+[+] down 8/8
+ ✔ Container fase1-kafka-init-1      Removed                                                                     0.1s
+ ✔ Container fase1-monolito-1        Removed                                                                     0.3s
+ ✔ Container fase1-postgres-1        Removed                                                                     0.3s
+ ✔ Container fase1-redis-1           Removed                                                                     0.3s
+ ✔ Container fase1-schema-registry-1 Removed                                                                     0.8s
+ ✔ Container fase1-keycloak-1        Removed                                                                     0.5s
+ ✔ Container fase1-kafka-1           Removed                                                                     1.1s
+ ✔ Network fase1_default             Removed                                                                     0.1s
+yoque@fedora:~/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase1$ 

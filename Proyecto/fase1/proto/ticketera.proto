@@ -1,0 +1,132 @@
+syntax = "proto3";
+
+// Contrato gRPC del monolito modular. El nombre del servicio (ticketera.TicketeraService)
+// debe coincidir con el mapa de roles de internal/platform/auth/interceptor.go.
+package ticketera;
+
+option go_package = "ticketera/gen/ticketerav1;ticketerav1";
+
+service TicketeraService {
+  // Catálogo
+  rpc ListarEventos(ListarEventosRequest) returns (ListarEventosResponse);
+  // Inventario
+  rpc ObtenerDisponibilidad(ObtenerDisponibilidadRequest) returns (ObtenerDisponibilidadResponse);
+  rpc ReservarAsiento(ReservarAsientoRequest) returns (ReservarAsientoResponse);
+  // Órdenes
+  rpc CrearOrden(CrearOrdenRequest) returns (CrearOrdenResponse);
+  rpc ConsultarOrden(ConsultarOrdenRequest) returns (ConsultarOrdenResponse);
+}
+
+// ---------- Catálogo ----------
+
+message Zona {
+  string zona_id = 1;          // "VIP", "PLATEA", "GENERAL"
+  string nombre = 2;
+  int64 precio_centavos = 3;   // precio por asiento, en centavos (evita floats con dinero)
+  int32 capacidad = 4;
+}
+
+message Evento {
+  string evento_id = 1;        // UUID
+  string nombre = 2;
+  string descripcion = 3;
+  string lugar = 4;            // estadio
+  string fecha = 5;            // RFC 3339, ej. 2026-12-20T20:00:00Z
+  string estado = 6;           // PROGRAMADO | CANCELADO
+  string moneda = 7;           // ISO 4217, ej. "GTQ"
+  repeated Zona zonas = 8;
+}
+
+message ListarEventosRequest {
+  bool incluir_cancelados = 1; // por defecto solo PROGRAMADO
+}
+
+message ListarEventosResponse {
+  repeated Evento eventos = 1;
+}
+
+// ---------- Inventario ----------
+
+enum EstadoAsiento {
+  ESTADO_ASIENTO_UNSPECIFIED = 0;
+  LIBRE = 1;
+  RESERVADO = 2;
+  VENDIDO = 3;
+}
+
+message Asiento {
+  string asiento_id = 1;       // UUID
+  string zona_id = 2;
+  string fila = 3;             // "A", "B", ...
+  int32 numero = 4;
+  EstadoAsiento estado = 5;
+}
+
+message ResumenZona {
+  string zona_id = 1;
+  int32 libres = 2;
+  int32 reservados = 3;
+  int32 vendidos = 4;
+}
+
+message ObtenerDisponibilidadRequest {
+  string evento_id = 1;        // obligatorio
+  string zona_id = 2;          // opcional: filtra por zona
+  bool solo_libres = 3;        // true: devuelve únicamente asientos LIBRE
+}
+
+message ObtenerDisponibilidadResponse {
+  string evento_id = 1;
+  repeated ResumenZona resumen = 2;
+  repeated Asiento asientos = 3;
+}
+
+message ReservarAsientoRequest {
+  string evento_id = 1;
+  string asiento_id = 2;
+  string idempotency_key = 3;  // opcional; mismo valor => misma reserva, sin duplicar
+}
+
+message ReservarAsientoResponse {
+  string reserva_id = 1;       // UUID
+  string evento_id = 2;
+  string asiento_id = 3;
+  string expira_en = 4;        // RFC 3339; 10 minutos después de crearla
+}
+
+// ---------- Órdenes ----------
+
+message CrearOrdenRequest {
+  string reserva_id = 1;
+  // Simulador de pagos (los interpreta el módulo Pagos):
+  //   "TARJETA_OK" (default) | "TARJETA_RECHAZADA" | "FONDOS_INSUFICIENTES"
+  string metodo_pago = 2;
+  string idempotency_key = 3;  // opcional
+}
+
+message Orden {
+  string orden_id = 1;         // UUID
+  string reserva_id = 2;
+  string evento_id = 3;
+  string asiento_id = 4;
+  string comprador_id = 5;     // claim "sub" del JWT
+  // PENDIENTE_PAGO | PAGADA | COMPLETADA | CANCELADA
+  string estado = 6;
+  int64 monto_centavos = 7;
+  string moneda = 8;
+  string motivo_cancelacion = 9; // vacío salvo CANCELADA
+  string codigo_qr = 10;       // vacío hasta COMPLETADA
+  string creada_en = 11;       // RFC 3339
+}
+
+message CrearOrdenResponse {
+  Orden orden = 1;
+}
+
+message ConsultarOrdenRequest {
+  string orden_id = 1;
+}
+
+message ConsultarOrdenResponse {
+  Orden orden = 1;
+}
