@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: ticketera-eventos-spring
+  main:
+    web-application-type: none
+    banner-mode: off
+
+grpc:
+  server:
+    port: ${PORT:50054}
+    negotiation-type: plaintext
+    health-service-enabled: true

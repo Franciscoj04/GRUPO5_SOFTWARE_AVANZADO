@@ -1,0 +1,76 @@
+services:
+  go:
+    build:
+      context: .
+      dockerfile: services/go/Dockerfile
+      args:
+        APP_VERSION: "1.0.0"
+    image: ticketera-eventos-go:1.0.0
+    container_name: ticketera-go
+    environment:
+      PORT: "50051"
+      EVENTOS_DATA: /app/data/eventos.json
+    ports:
+      - "50051:50051"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  rust:
+    build:
+      context: .
+      dockerfile: services/rust/Dockerfile
+      args:
+        APP_VERSION: "1.0.0"
+    image: ticketera-eventos-rust:1.0.0
+    container_name: ticketera-rust
+    environment:
+      PORT: "50052"
+      EVENTOS_DATA: /app/data/eventos.json
+    ports:
+      - "50052:50052"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  dotnet:
+    build:
+      context: .
+      dockerfile: services/dotnet/Dockerfile
+      args:
+        APP_VERSION: "1.0.0"
+    image: ticketera-eventos-dotnet:1.0.0
+    container_name: ticketera-dotnet
+    environment:
+      PORT: "50053"
+      EVENTOS_DATA: /app/data/eventos.json
+    ports:
+      - "50053:50053"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+  spring:
+    build:
+      context: .
+      dockerfile: services/spring/Dockerfile
+      args:
+        APP_VERSION: "1.0.0"
+    image: ticketera-eventos-spring:1.0.0
+    container_name: ticketera-spring
+    environment:
+      PORT: "50054"
+      EVENTOS_DATA: /app/data/eventos.json
+    ports:
+      - "50054:50054"
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
