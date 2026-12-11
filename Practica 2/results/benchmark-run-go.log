@@ -1,0 +1,34 @@
+[11:45:02] Medidas estaticas (imagen y arranque)
+[11:45:08] === go (puerto 50051) ===
+ Network practica2_default Creating 
+ Network practica2_default Created 
+ Container ticketera-go Creating 
+ Container ticketera-go Created 
+ Container ticketera-go Starting 
+ Container ticketera-go Started 
+[11:45:09]   fase: reposo
+[11:45:24]   fase: calentamiento-ghz
+[11:45:54]   fase: ghz-rep1
+[11:46:55]   fase: pausa
+[11:47:00]   fase: ghz-rep2
+[11:48:01]   fase: pausa
+[11:48:06]   fase: ghz-rep3
+[11:49:07]   fase: pausa
+[11:49:12]   fase: reinicio
+ Network practica2_default Creating 
+ Network practica2_default Created 
+ Container ticketera-go Creating 
+ Container ticketera-go Created 
+ Container ticketera-go Starting 
+ Container ticketera-go Started 
+[11:49:13]   fase: calentamiento-k6
+[11:49:44]   fase: k6-rep1
+[11:51:24]   fase: pausa
+[11:51:29]   fase: k6-rep2
+[11:53:10]   fase: pausa
+[11:53:15]   fase: k6-rep3
+[11:54:55]   fase: pausa
+[11:55:00]   fase: fin
+[11:55:02] === go listo: /c/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Practica 2/results/raw/go ===
+[11:55:02] Bateria completa. Resultados crudos en: /c/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Practica 2/results/raw
+exit=0

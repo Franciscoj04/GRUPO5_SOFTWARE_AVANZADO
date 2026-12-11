@@ -1,0 +1,127 @@
+[10:18:58] Medidas estaticas (imagen y arranque)
+[10:19:42] === go (puerto 50051) ===
+ Network practica2_default Creating 
+ Network practica2_default Created 
+ Container ticketera-go Creating 
+ Container ticketera-go Created 
+ Container ticketera-go Starting 
+ Container ticketera-go Started 
+[10:19:43]   fase: reposo
+[10:19:58]   fase: calentamiento-ghz
+[10:20:28]   fase: ghz-rep1
+[10:21:29]   fase: pausa
+[10:21:34]   fase: ghz-rep2
+[10:22:35]   fase: pausa
+[10:22:40]   fase: ghz-rep3
+[10:23:40]   fase: pausa
+[10:23:45]   fase: reinicio
+ Network practica2_default Creating 
+ Network practica2_default Created 
+ Container ticketera-go Creating 
+ Container ticketera-go Created 
+ Container ticketera-go Starting 
+ Container ticketera-go Started 
+[10:23:47]   fase: calentamiento-k6
+[10:24:17]   fase: k6-rep1
+[10:25:58]   fase: pausa
+[10:26:03]   fase: k6-rep2
+[10:27:43]   fase: pausa
+[10:27:48]   fase: k6-rep3
+[10:29:29]   fase: pausa
+[10:29:34]   fase: fin
+[10:29:35] === go listo: /c/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Practica 2/results/raw/go ===
+[10:29:35] === rust (puerto 50052) ===
+ Network practica2_default Creating 
+ Network practica2_default Created 
+ Container ticketera-rust Creating 
+ Container ticketera-rust Created 
+ Container ticketera-rust Starting 
+ Container ticketera-rust Started 
+[10:29:36]   fase: reposo
+[10:29:51]   fase: calentamiento-ghz
+[10:30:22]   fase: ghz-rep1
+[10:31:23]   fase: pausa
+[10:31:28]   fase: ghz-rep2
+[10:32:29]   fase: pausa
+[10:32:34]   fase: ghz-rep3
+[10:33:34]   fase: pausa
+[10:33:39]   fase: reinicio
+ Network practica2_default Creating 
+ Network practica2_default Created 
+ Container ticketera-rust Creating 
+ Container ticketera-rust Created 
+ Container ticketera-rust Starting 
+ Container ticketera-rust Started 
+[10:33:44]   fase: calentamiento-k6
+[10:34:15]   fase: k6-rep1
+[10:35:56]   fase: pausa
+[10:36:01]   fase: k6-rep2
+[10:37:41]   fase: pausa
+[10:37:46]   fase: k6-rep3
+[10:39:27]   fase: pausa
+[10:39:32]   fase: fin
+[10:39:37] === rust listo: /c/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Practica 2/results/raw/rust ===
+[10:39:37] === dotnet (puerto 50053) ===
+ Network practica2_default Creating 
+ Network practica2_default Created 
+ Container ticketera-dotnet Creating 
+ Container ticketera-dotnet Created 
+ Container ticketera-dotnet Starting 
+ Container ticketera-dotnet Started 
+[10:39:40]   fase: reposo
+[10:39:55]   fase: calentamiento-ghz
+[10:40:25]   fase: ghz-rep1
+[10:41:26]   fase: pausa
+[10:41:31]   fase: ghz-rep2
+[10:42:31]   fase: pausa
+[10:42:36]   fase: ghz-rep3
+[10:43:37]   fase: pausa
+[10:43:42]   fase: reinicio
+ Network practica2_default Creating 
+ Network practica2_default Created 
+ Container ticketera-dotnet Creating 
+ Container ticketera-dotnet Created 
+ Container ticketera-dotnet Starting 
+ Container ticketera-dotnet Started 
+[10:43:45]   fase: calentamiento-k6
+[10:44:15]   fase: k6-rep1
+[10:45:56]   fase: pausa
+[10:46:01]   fase: k6-rep2
+[10:47:41]   fase: pausa
+[10:47:46]   fase: k6-rep3
+[10:49:27]   fase: pausa
+[10:49:32]   fase: fin
+[10:49:34] === dotnet listo: /c/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Practica 2/results/raw/dotnet ===
+[10:49:34] === spring (puerto 50054) ===
+ Network practica2_default Creating 
+ Network practica2_default Created 
+ Container ticketera-spring Creating 
+ Container ticketera-spring Created 
+ Container ticketera-spring Starting 
+ Container ticketera-spring Started 
+[10:49:39]   fase: reposo
+[10:49:54]   fase: calentamiento-ghz
+[10:50:24]   fase: ghz-rep1
+[10:51:25]   fase: pausa
+[10:51:30]   fase: ghz-rep2
+[10:52:30]   fase: pausa
+[10:52:35]   fase: ghz-rep3
+[10:53:36]   fase: pausa
+[10:53:41]   fase: reinicio
+ Network practica2_default Creating 
+ Network practica2_default Created 
+ Container ticketera-spring Creating 
+ Container ticketera-spring Created 
+ Container ticketera-spring Starting 
+ Container ticketera-spring Started 
+[10:53:45]   fase: calentamiento-k6
+[10:54:16]   fase: k6-rep1
+[10:55:56]   fase: pausa
+[10:56:01]   fase: k6-rep2
+[10:57:42]   fase: pausa
+[10:57:47]   fase: k6-rep3
+[10:59:27]   fase: pausa
+[10:59:32]   fase: fin
+[10:59:35] === spring listo: /c/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Practica 2/results/raw/spring ===
+[10:59:35] Bateria completa. Resultados crudos en: /c/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Practica 2/results/raw
+exit=0

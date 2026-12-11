@@ -1,0 +1,29 @@
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 129183  4304.831739/s
+    checks_succeeded...: 100.00% 129183 out of 129183
+    checks_failed......: 0.00%   0 out of 129183
+
+    ✓ status OK
+    ✓ 50 eventos
+
+    CUSTOM
+    tasa_errores.........: 0.00%  0 out of 107777
+
+    EXECUTION
+    iteration_duration...: min=502.7µs avg=13.77ms med=8.14ms p(90)=38.41ms p(95)=61.66ms p(99)=68.89ms max=84.2ms 
+    iterations...........: 107777 3591.50856/s
+    vus..................: 99     min=3           max=99 
+    vus_max..............: 100    min=100         max=100
+
+    NETWORK
+    data_received........: 131 MB 4.4 MB/s
+    data_sent............: 8.7 MB 289 kB/s
+
+    GRPC
+    grpc_req_duration....: min=502.7µs avg=13.57ms med=7.94ms p(90)=38.13ms p(95)=61.37ms p(99)=68.57ms max=82.55ms
+
+
+

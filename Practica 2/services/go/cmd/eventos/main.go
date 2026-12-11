@@ -7,6 +7,9 @@ import (
 	"os"
 	"strconv"
 
+	// Ajusta GOMAXPROCS a la cuota de CPU del contenedor (Go < 1.25 usa los CPU del host
+	// y el limite de 1 vCPU provoca throttling y latencias de cola altas).
+	_ "go.uber.org/automaxprocs"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/health"
 	healthpb "google.golang.org/grpc/health/grpc_health_v1"

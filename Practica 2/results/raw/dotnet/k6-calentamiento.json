@@ -1,0 +1,76 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+            "status OK": {
+                "name": "status OK",
+                "path": "::status OK",
+                "id": "8f59c0efd244e6b5c27a2bbb17f839cf",
+                "passes": 107777,
+                "fails": 0
+            },
+            "50 eventos": {
+                "name": "50 eventos",
+                "path": "::50 eventos",
+                "id": "3fc3014ee8783f5cfc2721ab5038d9ab",
+                "passes": 21406,
+                "fails": 0
+            }
+        }
+    },
+    "metrics": {
+        "checks": {
+            "passes": 129183,
+            "fails": 0,
+            "value": 1
+        },
+        "data_sent": {
+            "rate": 289365.0825218213,
+            "count": 8683510
+        },
+        "iteration_duration": {
+            "p(95)": 61.6658,
+            "p(99)": 68.8991,
+            "max": 84.2063,
+            "min": 0.5027,
+            "avg": 13.773085932991053,
+            "med": 8.1402,
+            "p(90)": 38.4175
+        },
+        "data_received": {
+            "count": 130897206,
+            "rate": 4361955.109865232
+        },
+        "vus": {
+            "value": 99,
+            "min": 3,
+            "max": 99
+        },
+        "iterations": {
+            "count": 107777,
+            "rate": 3591.5085603580046
+        },
+        "vus_max": {
+            "value": 100,
+            "min": 100,
+            "max": 100
+        },
+        "grpc_req_duration": {
+            "p(95)": 61.37002,
+            "p(99)": 68.574,
+            "max": 82.5589,
+            "min": 0.5027,
+            "avg": 13.572709463057654,
+            "med": 7.9452,
+            "p(90)": 38.1351
+        },
+        "tasa_errores": {
+            "passes": 0,
+            "fails": 107777,
+            "value": 0
+        }
+    }
+}

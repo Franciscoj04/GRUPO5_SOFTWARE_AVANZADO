@@ -1,0 +1,15 @@
+fecha: 2026-12-11T11:44:59-06:00
+so: MINGW64_NT-10.0-26300 3.6.5-22c95533.x86_64 x86_64
+cpu: AMD Ryzen 7 9800X3D 8-Core Processor (8 nucleos, 16 hilos)
+ram_gb: 31.2
+docker: 29.9.3
+docker_compose: 5.7.1
+docker_recursos: 16 CPU, 16320229376 bytes
+ghz: v0.121.0
+k6: k6.exe v2.4.0 (commit/dd9395906d, go1.26.11, windows/amd64)
+imagen_go: ticketera-eventos-go:1.0.0 (sha256:797474b44e35)
+imagen_rust: ticketera-eventos-rust:1.0.0 (sha256:f61f0e5599b8)
+imagen_dotnet: ticketera-eventos-dotnet:1.0.0 (sha256:45cd8941abfb)
+imagen_spring: ticketera-eventos-spring:1.0.0 (sha256:b625331f615e)
+limites_contenedor: 1 vCPU, 512 MB (docker-compose.yml)
+commit: ab722db

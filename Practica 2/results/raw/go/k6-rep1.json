@@ -1,0 +1,76 @@
+{
+    "root_group": {
+        "checks": {
+            "status OK": {
+                "name": "status OK",
+                "path": "::status OK",
+                "id": "8f59c0efd244e6b5c27a2bbb17f839cf",
+                "passes": 2088975,
+                "fails": 0
+            },
+            "50 eventos": {
+                "path": "::50 eventos",
+                "id": "3fc3014ee8783f5cfc2721ab5038d9ab",
+                "passes": 417615,
+                "fails": 0,
+                "name": "50 eventos"
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {}
+    },
+    "metrics": {
+        "iteration_duration": {
+            "max": 77.3998,
+            "min": 0,
+            "avg": 15.5389769730607,
+            "med": 15.4839,
+            "p(90)": 27.3148,
+            "p(95)": 30.7126,
+            "p(99)": 39.2484
+        },
+        "iterations": {
+            "count": 2088975,
+            "rate": 20889.629801070125
+        },
+        "grpc_req_duration": {
+            "min": 0,
+            "avg": 15.376013111885047,
+            "med": 15.3008,
+            "p(90)": 27.173960000000008,
+            "p(95)": 30.5763,
+            "p(99)": 39.0919,
+            "max": 77.3998
+        },
+        "checks": {
+            "passes": 2506590,
+            "fails": 0,
+            "value": 1
+        },
+        "vus_max": {
+            "value": 500,
+            "min": 500,
+            "max": 500
+        },
+        "data_received": {
+            "count": 2611036017,
+            "rate": 26110209.93185205
+        },
+        "tasa_errores": {
+            "passes": 0,
+            "fails": 2088975,
+            "value": 0
+        },
+        "data_sent": {
+            "rate": 2034601.322903988,
+            "count": 203461303
+        },
+        "vus": {
+            "max": 500,
+            "value": 3,
+            "min": 3
+        }
+    }
+}
