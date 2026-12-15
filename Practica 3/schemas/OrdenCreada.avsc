@@ -1,0 +1,14 @@
+{
+  "type": "record",
+  "name": "OrdenCreada",
+  "namespace": "com.usac.ticketera.eventos",
+  "fields": [
+    { "name": "ordenId", "type": "string" },
+    { "name": "eventoId", "type": "string" },
+    { "name": "asiento", "type": "string" },
+    { "name": "monto", "type": "double" },
+    { "name": "moneda", "type": "string" },
+    { "name": "idempotencyKey", "type": "string" },
+    { "name": "fecha", "type": "string" }
+  ]
+}
