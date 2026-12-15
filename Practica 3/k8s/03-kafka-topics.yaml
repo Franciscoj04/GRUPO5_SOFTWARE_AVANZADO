@@ -1,0 +1,32 @@
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: ordenes.creadas
+  namespace: ticketera
+  labels:
+    strimzi.io/cluster: ticketera-kafka
+spec:
+  partitions: 3
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: pagos.procesados
+  namespace: ticketera
+  labels:
+    strimzi.io/cluster: ticketera-kafka
+spec:
+  partitions: 1
+  replicas: 1
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: ordenes.dlq
+  namespace: ticketera
+  labels:
+    strimzi.io/cluster: ticketera-kafka
+spec:
+  partitions: 1
+  replicas: 1

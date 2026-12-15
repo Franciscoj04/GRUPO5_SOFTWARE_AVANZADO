@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apicurio-registry
+  namespace: ticketera
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: apicurio-registry
+  template:
+    metadata:
+      labels:
+        app: apicurio-registry
+    spec:
+      containers:
+        - name: apicurio-registry
+          image: apicurio/apicurio-registry:3.0.9
+          ports:
+            - containerPort: 8080
+          env:
+            - name: APICURIO_RULES_GLOBAL_COMPATIBILITY
+              value: "BACKWARD"
+            - name: APICURIO_REST_DELETION_ARTIFACT_ENABLED
+              value: "true"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: apicurio-registry
+  namespace: ticketera
+spec:
+  selector:
+    app: apicurio-registry
+  ports:
+    - protocol: TCP
+      port: 8080
+      targetPort: 8080
