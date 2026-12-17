@@ -69,3 +69,73 @@ spec:
     - name: grpc
       port: 8080
       targetPort: grpc
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: consumidor
+  namespace: ticketera
+  labels:
+    app: consumidor
+    componente: pagos
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: consumidor
+  template:
+    metadata:
+      labels:
+        app: consumidor
+        componente: pagos
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: consumidor
+          image: ticketera-consumidor:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8081
+          env:
+            - name: KAFKA_BROKERS
+              value: "ticketera-kafka-kafka-bootstrap:9092"
+            - name: REGISTRY_URL
+              value: "http://apicurio-registry:8080/apis/ccompat/v7"
+            - name: REDIS_HOST
+              value: "redis"
+            - name: REDIS_PORT
+              value: "6379"
+            - name: GROUP_ID
+              value: "pagos"
+            - name: TOPIC_ENTRADA
+              value: "ordenes.creadas"
+            - name: TOPIC_SALIDA
+              value: "pagos.procesados"
+            - name: TOPIC_DLQ
+              value: "ordenes.dlq"
+            - name: MAX_INTENTOS
+              value: "3"
+            # Retardo del cobro simulado: ensancha la ventana para reiniciar el pod a mitad de proceso.
+            - name: COBRO_DELAY_MS
+              value: "200"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            initialDelaySeconds: 45
+            periodSeconds: 10
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
