@@ -1,0 +1,46 @@
+# Troubleshooting en clúster (Integrante 2)
+
+## Scheduler: mover el manifiesto y restaurarlo
+Antes: 2026-12-17T07:34:31+00:00
+NAME                READY   STATUS    RESTARTS   AGE   IP             NODE   NOMINATED NODE   READINESS GATES
+kube-scheduler-cp   1/1     Running   1          63m   172.16.10.10   cp     <none>           <none>
+Manifiesto movido a /tmp/kube-scheduler.yaml.integrante2-test; observando desaparición del pod estático
+Pod kube-scheduler-cp retirado mientras el manifiesto estuvo fuera del directorio
+Error from server (NotFound): pods "kube-scheduler-cp" not found (esperado mientras el manifiesto estuvo fuera)
+Manifiesto restaurado: 2026-12-17T07:34:33+00:00
+pod/kube-scheduler-cp condition met
+NAME                READY   STATUS    RESTARTS      AGE   IP             NODE   NOMINATED NODE   READINESS GATES
+kube-scheduler-cp   1/1     Running   2 (23s ago)   21s   172.16.10.10   cp     <none>           <none>
+
+## CoreDNS: escalar a cero y restaurar
+Réplicas antes: 2
+deployment.apps/coredns scaled
+CoreDNS sin pods tras escalar a cero
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+coredns   0/0     0            0           63m
+Waiting for deployment "coredns" rollout to finish: 0 out of 2 new replicas have been updated...
+Waiting for deployment "coredns" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "coredns" rollout to finish: 1 of 2 updated replicas are available...
+deployment "coredns" successfully rolled out
+Réplicas restauradas: 2
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+coredns   2/2     2            2           63m
+
+## Kubelet de worker1: detener y restaurar
+inactive
+Esperando que el API reporte worker1 NotReady...
+worker1 Ready condition: Unknown (NotReady/Unknown esperado mientras kubelet está detenido)
+NAME      STATUS     ROLES           AGE   VERSION    INTERNAL-IP    EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION      CONTAINER-RUNTIME
+cp        Ready      control-plane   64m   v1.34.13   172.16.10.10   <none>        Ubuntu 24.04.5 LTS   6.8.0-155-generic   containerd://2.2.1
+worker1   NotReady   <none>          64m   v1.34.13   172.16.10.11   <none>        Ubuntu 24.04.5 LTS   6.8.0-155-generic   containerd://2.2.1
+node/worker1 condition met
+pod/cilium-gqngp condition met
+pod/cilium-p6zg6 condition met
+NAME      STATUS   ROLES           AGE   VERSION    INTERNAL-IP    EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION      CONTAINER-RUNTIME
+cp        Ready    control-plane   64m   v1.34.13   172.16.10.10   <none>        Ubuntu 24.04.5 LTS   6.8.0-155-generic   containerd://2.2.1
+worker1   Ready    <none>          64m   v1.34.13   172.16.10.11   <none>        Ubuntu 24.04.5 LTS   6.8.0-155-generic   containerd://2.2.1
+NAME           DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR            AGE
+cilium         2         2         2       2            2           kubernetes.io/os=linux   64m
+cilium-envoy   2         2         2       2            2           kubernetes.io/os=linux   64m
+active
+active
