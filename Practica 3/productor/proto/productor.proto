@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package ticketera.productor.v1;
+
+option go_package = "ticketera-productor/gen/productorv1;productorv1";
+
+service ProductorService {
+  rpc CrearOrden(CrearOrdenRequest) returns (CrearOrdenResponse);
+}
+
+message CrearOrdenRequest {
+  string orden_id = 1;
+  string asiento = 2;
+  double monto = 3;
+  string moneda = 4;
+  string idempotency_key = 5;
+  string fecha = 6;
+  string metodo_pago = 7;
+}
+
+message CrearOrdenResponse {
+  string orden_id = 1;
+  string evento_id = 2;
+  string idempotency_key = 3;
+  string topico = 4;
+  int32 particion = 5;
+  int64 offset = 6;
+  string schema_version = 7;
+}

@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: productor
+  namespace: ticketera
+  labels:
+    app: productor
+    componente: ordenes
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: productor
+  template:
+    metadata:
+      labels:
+        app: productor
+        componente: ordenes
+    spec:
+      containers:
+        - name: productor
+          image: ticketera-productor:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: grpc
+              containerPort: 8080
+          env:
+            - name: GRPC_PORT
+              value: "8080"
+            - name: KAFKA_BROKERS
+              value: "ticketera-kafka-kafka-bootstrap:9092"
+            - name: KAFKA_TOPIC
+              value: "ordenes.creadas"
+            - name: REGISTRY_URL
+              value: "http://apicurio-registry:8080/apis/ccompat/v7"
+            - name: SCHEMA_VERSION
+              value: "1"
+            - name: SCHEMA_DIR
+              value: "/app/schemas"
+          readinessProbe:
+            grpc:
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            grpc:
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: productor
+  namespace: ticketera
+  labels:
+    app: productor
+spec:
+  selector:
+    app: productor
+  ports:
+    - name: grpc
+      port: 8080
+      targetPort: grpc
