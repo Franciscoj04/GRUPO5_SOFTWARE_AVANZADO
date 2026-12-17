@@ -1,0 +1,29 @@
+sequenceDiagram
+    autonumber
+    participant K as Kafka (ordenes.creadas)
+    participant C as Consumidor (grupo pagos)
+    participant R as Redis
+    participant P as pagos.procesados
+    participant D as ordenes.dlq
+
+    K->>C: poll() -> OrdenCreada (Avro, key=ordenId)
+    C->>C: decodificar (schema id -> registry, lector v1)
+    C->>R: SET idem:{key} PROCESANDO NX EX 86400
+    alt clave ya existe (COMPLETADO / FALLIDO)
+        R-->>C: nil
+        C->>K: commitSync(offset+1)  (sin cobrar)
+    else reservada
+        R-->>C: OK
+        loop hasta 3 intentos
+            C->>C: cobro simulado
+        end
+        alt cobro exitoso
+            C->>P: PagoProcesado (Avro, acks=all)
+            C->>R: SET idem:{key} COMPLETADO + INCR cobros:count:{key}
+            C->>K: commitSync(offset+1)
+        else 3 fallos
+            C->>D: bytes originales + headers x-error, x-intentos
+            C->>R: SET idem:{key} FALLIDO
+            C->>K: commitSync(offset+1)
+        end
+    end
