@@ -1,0 +1,64 @@
+# Práctica 4: evidencia del clúster (estado final)
+
+## Nodos y CIDR
+2026-12-17T06:34:00+00:00
+NAME      STATUS   ROLES           AGE     VERSION    INTERNAL-IP    EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION      CONTAINER-RUNTIME
+cp        Ready    control-plane   2m37s   v1.34.13   172.16.10.10   <none>        Ubuntu 24.04.5 LTS   6.8.0-155-generic   containerd://2.2.1
+worker1   Ready    <none>          102s    v1.34.13   172.16.10.11   <none>        Ubuntu 24.04.5 LTS   6.8.0-155-generic   containerd://2.2.1
+NAME      PODCIDR
+cp        192.168.0.0/24
+worker1   192.168.1.0/24
+
+## Componentes kube-system
+NAME                               READY   STATUS    RESTARTS   AGE     IP              NODE      NOMINATED NODE   READINESS GATES
+cilium-envoy-6cpbk                 1/1     Running   0          102s    172.16.10.11    worker1   <none>           <none>
+cilium-envoy-fxsbb                 1/1     Running   0          2m25s   172.16.10.10    cp        <none>           <none>
+cilium-gqngp                       1/1     Running   0          2m25s   172.16.10.10    cp        <none>           <none>
+cilium-operator-7747db7f47-jgdv5   1/1     Running   0          2m25s   172.16.10.10    cp        <none>           <none>
+cilium-p6zg6                       1/1     Running   0          102s    172.16.10.11    worker1   <none>           <none>
+coredns-66bc5c9577-5whnr           1/1     Running   0          2m28s   192.168.0.254   cp        <none>           <none>
+coredns-66bc5c9577-w5xzp           1/1     Running   0          2m28s   192.168.0.184   cp        <none>           <none>
+etcd-cp                            1/1     Running   1          2m36s   172.16.10.10    cp        <none>           <none>
+kube-apiserver-cp                  1/1     Running   1          2m36s   172.16.10.10    cp        <none>           <none>
+kube-controller-manager-cp         1/1     Running   1          2m35s   172.16.10.10    cp        <none>           <none>
+kube-proxy-99vxw                   1/1     Running   0          102s    172.16.10.11    worker1   <none>           <none>
+kube-proxy-w2xlz                   1/1     Running   0          2m28s   172.16.10.10    cp        <none>           <none>
+kube-scheduler-cp                  1/1     Running   1          2m36s   172.16.10.10    cp        <none>           <none>
+NAME           DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR            AGE
+cilium         2         2         2       2            2           kubernetes.io/os=linux   2m25s
+cilium-envoy   2         2         2       2            2           kubernetes.io/os=linux   2m25s
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+coredns   2/2     2            2           2m35s
+
+## IPAM Cilium
+ipam=kubernetes
+[33m    /¯¯\
+[36m /¯¯[33m\__/[32m¯¯\[0m    Cilium:             [32mOK[0m
+[36m \__[31m/¯¯\[32m__/[0m    Operator:           [32mOK[0m
+[32m /¯¯[31m\__/[35m¯¯\[0m    Envoy DaemonSet:    [32mOK[0m
+[32m \__[34m/¯¯\[35m__/[0m    Hubble Relay:       [36mdisabled[0m
+[34m[34m[34m    \__/[0m       ClusterMesh:        [36mdisabled[0m
+
+DaemonSet              cilium                   Desired: 2, Ready: [32m2/2[0m, Available: [32m2/2[0m
+DaemonSet              cilium-envoy             Desired: 2, Ready: [32m2/2[0m, Available: [32m2/2[0m
+Deployment             cilium-operator          Desired: 1, Ready: [32m1/1[0m, Available: [32m1/1[0m
+Containers:            cilium                   Running: [32m2[0m
+                       cilium-envoy             Running: [32m2[0m
+                       cilium-operator          Running: [32m1[0m
+                       clustermesh-apiserver
+                       hubble-relay
+Cluster Pods:          2/2 managed by Cilium
+Helm chart version:    1.20.3
+Image versions         cilium             quay.io/cilium/cilium:v1.20.3@sha256:95cfa5c2427cc6b452c00908778d0566311f572589284af949d06a013db1a849: 2
+                       cilium-envoy       quay.io/cilium/cilium-envoy:v1.38.6-1791537840-00e749f11f69334c625e53fc1ce2fc6c7f34a51f@sha256:d6c8c0c91954d1885026d82a31b341f37dcd34a4b127fdaf1587e43ddd224cef: 2
+                       cilium-operator    quay.io/cilium/operator-generic:v1.20.3@sha256:efdd8d89d6d8f63d21a065fa2f9e17614a2b3ac9371b221af9355f63829e2dbc: 1
+
+## Servicios en los nodos
+cp: active
+active
+worker1: active
+active
+
+## Prueba entre nodos
+HTTP desde pod en worker1 a Service servido por pod en cp: cross-node-ok
+IPs observadas: servidor 192.168.0.42 (cp), cliente 192.168.1.145 (worker1). Recursos temporales eliminados tras la prueba.
