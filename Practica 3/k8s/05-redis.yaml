@@ -1,3 +1,15 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: redis-data
+  namespace: ticketera
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 256Mi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -5,6 +17,9 @@ metadata:
   namespace: ticketera
 spec:
   replicas: 1
+  # El volumen es ReadWriteOnce: el pod viejo debe terminar antes de crear el nuevo.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: redis
@@ -16,8 +31,22 @@ spec:
       containers:
         - name: redis
           image: redis:7.4-alpine
+          # AOF: las claves de idempotencia (idem:*) sobreviven a reinicios y a la eliminación del pod.
+          args: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--dir", "/data"]
           ports:
             - containerPort: 6379
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            initialDelaySeconds: 3
+            periodSeconds: 5
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: redis-data
 ---
 apiVersion: v1
 kind: Service

@@ -75,7 +75,7 @@ mismo offset y se reintenta; la reserva se libera para no bloquear la redelivery
 | Situación | Qué se observa | Qué hacer |
 |---|---|---|
 | `kubectl rollout restart deployment/consumidor` a mitad | logs `[IDEMPOTENCIA] duplicado ignorado` | nada: es el comportamiento esperado |
-| Se borran claves `idem:*` en Redis | un duplicado vuelve a cobrarse | es la limitación de la ventana de 24 h; evitarlo con persistencia AOF en Redis |
+| Se borran claves `idem:*` en Redis | un duplicado vuelve a cobrarse | es una limitación real: Redis usa AOF + PVC (sobrevive a borrar el pod) pero no protege contra un `DEL` explícito |
 | Pod del broker eliminado | errores `[CONSUMER]` y reintentos; el offset no avanza | Strimzi lo recrea; el consumidor retoma solo |
 | `KafkaTopic` borrado | el topic operator lo recrea desde el manifiesto (`kubectl apply -f k8s/03-kafka-topics.yaml`) | revisar `kubectl get kafkatopic` |
 | Esquema incompatible | Apicurio responde HTTP 409 | revisar `scripts/test-esquemas.sh` |
