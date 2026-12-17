@@ -1,0 +1,199 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ticketera}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ticketera_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-ticketera_db}
+    ports:
+      - "${POSTGRES_PORT:-55433}:5432" # Puerto host alterno; el monolito usa 5432 dentro de Compose
+    volumes:
+      - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/10-init.sql
+      - ./infra/postgres/20-aplicacion.sql:/docker-entrypoint-initdb.d/20-aplicacion.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ticketera} -d ${POSTGRES_DB:-ticketera_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  inventory-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${INVENTORY_POSTGRES_USER:-inventory}
+      POSTGRES_PASSWORD: ${INVENTORY_POSTGRES_PASSWORD:-inventory_dev_pass}
+      POSTGRES_DB: ${INVENTORY_POSTGRES_DB:-inventory_db}
+    ports:
+      - "${INVENTORY_POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - inventory_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${INVENTORY_POSTGRES_USER:-inventory} -d ${INVENTORY_POSTGRES_DB:-inventory_db}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.1
+    ports:
+      - "9094:9094"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:29093"
+      KAFKA_LISTENERS: "PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093,PLAINTEXT_HOST://0.0.0.0:9094"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:9094"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT"
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_INTER_BROKER_LISTENER_NAME: "PLAINTEXT"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9092'"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 15s
+
+  kafka-init:
+    image: confluentinc/cp-kafka:7.6.1
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command: |
+      "
+      for topic in ReservaCreada ReservaExpirada OrdenCreada PagoAprobado PagoRechazado BoletoEmitido; do
+        kafka-topics --bootstrap-server kafka:9092 --create --if-not-exists --topic $$topic --partitions 3 --replication-factor 1
+      done
+      echo 'Topicos creados correctamente'
+      "
+
+  schema-registry:
+    image: confluentinc/cp-schema-registry:7.6.1
+    ports:
+      - "8081:8081"
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: "kafka:9092"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8081/subjects || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    command: ["start-dev", "--import-realm"]
+    ports:
+      - "8080:8080"
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+    volumes:
+      - ./infra/keycloak/realm-ticketera.json:/opt/keycloak/data/import/realm-ticketera.json
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080'"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  inventory:
+    build:
+      context: ../services/inventory
+    ports:
+      - "${INVENTORY_GRPC_PORT:-50052}:50052"
+      - "${INVENTORY_METRICS_PORT:-9090}:9090"
+    environment:
+      POSTGRES_HOST: inventory-postgres
+      POSTGRES_USER: ${INVENTORY_POSTGRES_USER:-inventory}
+      POSTGRES_PASSWORD: ${INVENTORY_POSTGRES_PASSWORD:-inventory_dev_pass}
+      POSTGRES_DB: ${INVENTORY_POSTGRES_DB:-inventory_db}
+      KEYCLOAK_URL: http://keycloak:8080
+      KAFKA_BROKERS: kafka:9092
+      SCHEMA_REGISTRY_URL: http://schema-registry:8081
+      GRPC_PORT: "50052"
+      METRICS_ADDR: :9090
+      INVENTORY_INTERNAL_TOKEN: ${INVENTORY_INTERNAL_TOKEN:-fase2-local-development-token}
+    depends_on:
+      inventory-postgres:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+      schema-registry:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9090/metrics"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  inventory-migrate:
+    image: postgres:16
+    environment:
+      SOURCE_DATABASE_URL: postgres://${POSTGRES_USER:-ticketera}:${POSTGRES_PASSWORD:-ticketera_pass}@postgres:5432/${POSTGRES_DB:-ticketera_db}?sslmode=disable
+      INVENTORY_DATABASE_URL: postgres://${INVENTORY_POSTGRES_USER:-inventory}:${INVENTORY_POSTGRES_PASSWORD:-inventory_dev_pass}@inventory-postgres:5432/${INVENTORY_POSTGRES_DB:-inventory_db}?sslmode=disable
+    volumes:
+      - ../services/inventory:/workspace:ro
+    working_dir: /workspace
+    entrypoint: ["bash", "scripts/migrate_fase1.sh"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      inventory:
+        condition: service_healthy
+
+  monolito:
+    build: .
+    ports:
+      - "50051:50051"
+    env_file:
+      - .env.example
+    environment:
+      INVENTORY_GRPC_TARGET: inventory:50052
+      INVENTORY_INTERNAL_TOKEN: ${INVENTORY_INTERNAL_TOKEN:-fase2-local-development-token}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      schema-registry:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      inventory:
+        condition: service_healthy
+      inventory-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 50051 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  inventory_postgres_data:

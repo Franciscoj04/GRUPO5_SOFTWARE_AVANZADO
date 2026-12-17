@@ -1,0 +1,39 @@
+sequenceDiagram
+    autonumber
+    actor Buyer as Comprador
+    participant Facade as Fachada gRPC / Monolito
+    participant Inventory as Inventario
+    participant Orders as Órdenes (orquestador)
+    participant Kafka as Kafka (Avro)
+    participant Payments as Pagos
+
+    Buyer->>Facade: ReservarAsiento (evento_id, asiento_id, idempotency_key)
+    Facade->>Inventory: ReservarAsiento (deadline 3 s)
+    Inventory->>Inventory: reservar asiento condicional + append evento + Outbox
+    Inventory-->>Facade: reserva_id, expira_en
+    Buyer->>Facade: CrearOrden(reserva_id)
+    Facade->>Inventory: ObtenerReserva (deadline 3 s)
+    Facade->>Orders: validar propietario y crear PENDIENTE_PAGO
+    Orders->>Kafka: OrdenCreada (Outbox)
+    Kafka->>Payments: OrdenCreada
+
+    alt Pago rechazado
+        Payments->>Kafka: PagoRechazado
+        Kafka->>Orders: PagoRechazado
+        Orders->>Inventory: LiberarReserva (idempotente; deadline + retry)
+        Inventory->>Inventory: evento ReservationStateChanged + asiento LIBRE
+        Orders->>Orders: marcar CANCELADA
+    else Timeout de Pagos
+        Payments--xKafka: no responde antes del deadline
+        Orders->>Orders: mantener PENDIENTE_PAGO y esperar resultado/reentrega
+        Note over Orders,Inventory: Si vence la reserva, el expirador libera el asiento y emite ReservaExpirada
+        Inventory->>Kafka: ReservaExpirada (Outbox)
+        Kafka->>Orders: ReservaExpirada
+        Orders->>Orders: marcar CANCELADA
+    else Pago aprobado
+        Payments->>Kafka: PagoAprobado
+        Kafka->>Orders: PagoAprobado
+        Orders->>Inventory: ConfirmarReserva (idempotente; deadline + retry)
+        Inventory->>Inventory: evento ReservationStateChanged + asiento VENDIDO
+        Orders->>Orders: marcar PAGADA; Notificaciones completa Saga
+    end

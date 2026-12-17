@@ -1,0 +1,19 @@
+{
+  "type": "record",
+  "name": "OrdenCreada",
+  "namespace": "ticketera.events",
+  "doc": "Órdenes creó la orden sobre una reserva vigente; Pagos debe cobrarla.",
+  "fields": [
+    {"name": "event_id", "type": "string"},
+    {"name": "correlation_id", "type": "string"},
+    {"name": "occurred_at", "type": {"type": "long", "logicalType": "timestamp-millis"}},
+    {"name": "orden_id", "type": "string"},
+    {"name": "reserva_id", "type": "string"},
+    {"name": "evento_id", "type": "string"},
+    {"name": "asiento_id", "type": "string"},
+    {"name": "comprador_id", "type": "string"},
+    {"name": "monto_centavos", "type": "long"},
+    {"name": "moneda", "type": "string"},
+    {"name": "metodo_pago", "type": "string", "doc": "TARJETA_OK | TARJETA_RECHAZADA | FONDOS_INSUFICIENTES"}
+  ]
+}
