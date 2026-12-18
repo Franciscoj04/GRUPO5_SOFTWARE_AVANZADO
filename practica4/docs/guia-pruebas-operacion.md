@@ -1,10 +1,22 @@
 # Guía para probar el bloque de Operación (Práctica 4)
 
 Quien tenga el clúster ejecuta esto **en cp**, con los dos nodos en `Ready`.
-Todo se corre desde la raíz del repo (rama `feature/practica4-operacion`, o la carpeta `practica4` copiada).
 
-## Antes de empezar
+## Prerrequisitos
+- Las dos VM encendidas y el clúster ya creado (`instalar-nodo.sh`, `init-cluster.sh`, Cilium y `kubeadm join`).
+- `kubectl` configurado para el usuario normal en cp (no root): `kubectl get nodes` debe responder sin `sudo`.
+- El nodo del control plane se llama `cp` (el script del taint usa ese nombre).
+- Los nodos tienen internet (se descarga `nginx:1.27-alpine`).
+
+## 0. Llevar los archivos a cp
+Desde el **anfitrión**, en la raíz del repo (rama `feature/practica4-operacion` o `develop` ya integrada):
 ```bash
+scp -r practica4 <usuario>@172.16.10.10:~/
+ssh <usuario>@172.16.10.10
+```
+Dentro de cp, **todos los comandos siguientes se ejecutan desde `~`** (la carpeta que contiene `practica4/`):
+```bash
+cd ~
 kubectl get nodes          # cp y worker1 Ready
 chmod +x practica4/scripts/desplegar.sh practica4/scripts/operacion/*.sh
 ```
@@ -43,6 +55,13 @@ después hace `uncordon` y reparte otra vez.
 
 ## 5. Otros escenarios
 Los demás (kubelet del worker, cgroups, scheduler, CoreDNS) están en `practica4/docs/troubleshooting.md`.
+
+## 6. Traer las evidencias al anfitrión
+Las evidencias se guardan dentro de cp. Desde el **anfitrión**:
+```bash
+scp '<usuario>@172.16.10.10:~/practica4/docs/evidencias/reinicio-*.txt' practica4/docs/evidencias/
+```
+Después pegar en `documento-tecnico.md` (sección 6) la salida de `kubectl get pods -o wide` y de `probar-acceso.sh`, y completar las conclusiones.
 
 ## Qué entregar a Operación
 - `practica4/docs/evidencias/reinicio-antes.txt` y `reinicio-despues.txt`
