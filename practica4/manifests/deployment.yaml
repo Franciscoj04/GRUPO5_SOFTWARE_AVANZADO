@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ticketera-web
+  labels:
+    app: ticketera-web
+    app.kubernetes.io/part-of: ticketera
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ticketera-web
+  template:
+    metadata:
+      labels:
+        app: ticketera-web
+        app.kubernetes.io/part-of: ticketera
+    spec:
+      # Reparte los pods entre cp y worker1 (diferencia máxima de 1 pod por nodo).
+      # Con 3 réplicas y 2 nodos queda 2+1. Si el taint del cp sigue activo, la
+      # tercera réplica queda Pending: por eso se retira primero (quitar-taint.sh).
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: DoNotSchedule
+          labelSelector:
+            matchLabels:
+              app: ticketera-web
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
