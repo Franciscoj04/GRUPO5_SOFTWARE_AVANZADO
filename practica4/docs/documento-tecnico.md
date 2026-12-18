@@ -52,8 +52,8 @@ Script `scripts/operacion/evidencia-reinicio.sh`. Evidencias:
 ## 8. Matriz de decisiones técnicas
 | Pregunta | Respuesta |
 |---|---|
-| ¿Por qué `k8scp` y no la IP del cp? | _[resumir de cluster-kubernetes.md: el nombre es estable, el certificado lo incluye, permite cambiar la IP o migrar a un endpoint HA sin reconfigurar nodos]_ |
-| ¿Qué pasa con los pods del control plane si se detiene el kubelet del cp? | _[los contenedores ya iniciados siguen corriendo, pero nadie los supervisa ni recrea; si uno cae no vuelve, y los cambios de manifiestos no se aplican]_ |
+| ¿Por qué `k8scp` y no la IP del cp? | Los nodos y los certificados apuntan a un nombre (`k8scp:6443`) y no a una IP fija. El alias vive en `/etc/hosts` de ambos nodos y el certificado del API server lo incluye como SAN. Si cambia la IP del cp, basta actualizar `/etc/hosts`; no hay que volver a unir nodos ni cambiar los kubeconfig. También permitiría poner un balanceador o más control planes delante sin reconfigurar a los workers. |
+| ¿Qué pasa con los pods del control plane si se detiene el kubelet del cp? | Los contenedores de etcd, kube-apiserver, kube-scheduler y kube-controller-manager ya iniciados siguen corriendo en containerd, porque detener el kubelet no mata contenedores. Pero son pods estáticos y es el kubelet quien los crea, vigila y reinicia: si uno falla no se levanta de nuevo, un cambio en `/etc/kubernetes/manifests` no se aplica y el nodo cp deja de reportar su estado (pasa a `NotReady`). Al iniciar el kubelet otra vez, vuelve a leer los manifiestos y recupera el control. |
 
 ## 9. Troubleshooting
 Guía de los cinco escenarios en [troubleshooting.md](troubleshooting.md); ensayo del integrante 2
