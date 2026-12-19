@@ -1,0 +1,46 @@
+%% Diagrama de despliegue en Kubernetes (nodos, namespaces y réplicas)
+flowchart TB
+  client([Cliente gRPC / k6]) -->|NodePort 30080| envoy
+  subgraph cp["Nodo control-plane (kubeadm)"]
+    api[kube-apiserver / etcd / scheduler]
+  end
+  subgraph w1["Worker 1"]
+    direction TB
+    subgraph plat1["ns plataforma"]
+      envoy["envoy x2 (antiafinidad)"]
+      sr[schema-registry]
+      kc[keycloak STS]
+      jk[jenkins + agentes efímeros]
+    end
+    subgraph app1["ns aplicacion"]
+      inv["inventory x2..8 (HPA)"]
+      pay["payments x2..6 (HPA)"]
+      mon["monolito x2..6 (HPA)"]
+    end
+    subgraph dat1["ns datos"]
+      k0[kafka-dual-0..2 (KRaft, RF=3)]
+      pgm[postgres-monolito]
+      pgi[postgres-inventory]
+      pgp[postgres-payments]
+      rd[redis]
+    end
+  end
+  subgraph w2["Worker 2 (réplicas repartidas por antiafinidad / topologySpread)"]
+    app2["inventory, payments, monolito, envoy (otra réplica de cada uno)"]
+    k2["kafka-dual (2+1 brokers)"]
+  end
+  subgraph obs["ns observabilidad"]
+    prom[Prometheus] --> graf[Grafana]
+  end
+  envoy -->|ReservarAsiento, ObtenerDisponibilidad| inv
+  envoy -->|resto de métodos| mon
+  mon -->|gRPC + token interno| inv
+  mon -->|OrdenCreada| k0
+  k0 -->|OrdenCreada| pay
+  pay -->|PagoAprobado / PagoRechazado| k0
+  inv --> pgi
+  pay --> pgp
+  mon --> pgm
+  pay --> rd
+  mon --> rd
+  prom -.scrape.-> inv & pay & envoy & k0

@@ -1,0 +1,103 @@
+# Una instancia PostgreSQL (StatefulSet + PVC) por servicio: cada servicio es dueño de su BD.
+# Headless Service -> DNS estable postgres-<svc>-0.postgres-<svc>.datos
+apiVersion: v1
+kind: Service
+metadata: { name: postgres-monolito, namespace: datos }
+spec:
+  clusterIP: None
+  selector: { app: postgres-monolito }
+  ports: [{ name: pg, port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: postgres-monolito, namespace: datos }
+spec:
+  serviceName: postgres-monolito
+  replicas: 1
+  selector: { matchLabels: { app: postgres-monolito } }
+  template:
+    metadata: { labels: { app: postgres-monolito } }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          envFrom: [{ secretRef: { name: postgres-monolito } }]
+          env: [{ name: PGDATA, value: /var/lib/postgresql/data/pgdata }]
+          ports: [{ containerPort: 5432, name: pg }]
+          readinessProbe: { exec: { command: ["sh","-c","pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"] }, periodSeconds: 5 }
+          livenessProbe:  { exec: { command: ["sh","-c","pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"] }, periodSeconds: 10, failureThreshold: 6 }
+          resources: { requests: { cpu: 200m, memory: 256Mi }, limits: { cpu: "1", memory: 768Mi } }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+            - { name: init, mountPath: /docker-entrypoint-initdb.d }
+      volumes:
+        - name: init
+          configMap: { name: postgres-monolito-init }   # creado por scripts/k8s/05-datos.sh desde monolito/infra/postgres/*.sql
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec: { accessModes: ["ReadWriteOnce"], resources: { requests: { storage: 5Gi } } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: postgres-inventory, namespace: datos }
+spec:
+  clusterIP: None
+  selector: { app: postgres-inventory }
+  ports: [{ name: pg, port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: postgres-inventory, namespace: datos }
+spec:
+  serviceName: postgres-inventory
+  replicas: 1
+  selector: { matchLabels: { app: postgres-inventory } }
+  template:
+    metadata: { labels: { app: postgres-inventory } }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          envFrom: [{ secretRef: { name: postgres-inventory } }]
+          env: [{ name: PGDATA, value: /var/lib/postgresql/data/pgdata }]
+          args: ["-c","max_connections=200"]   # varias réplicas x pool de 25 conexiones
+          ports: [{ containerPort: 5432, name: pg }]
+          readinessProbe: { exec: { command: ["sh","-c","pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"] }, periodSeconds: 5 }
+          livenessProbe:  { exec: { command: ["sh","-c","pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"] }, periodSeconds: 10, failureThreshold: 6 }
+          resources: { requests: { cpu: 300m, memory: 384Mi }, limits: { cpu: "1500m", memory: 1Gi } }
+          volumeMounts: [{ name: data, mountPath: /var/lib/postgresql/data }]
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec: { accessModes: ["ReadWriteOnce"], resources: { requests: { storage: 5Gi } } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: postgres-payments, namespace: datos }
+spec:
+  clusterIP: None
+  selector: { app: postgres-payments }
+  ports: [{ name: pg, port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: postgres-payments, namespace: datos }
+spec:
+  serviceName: postgres-payments
+  replicas: 1
+  selector: { matchLabels: { app: postgres-payments } }
+  template:
+    metadata: { labels: { app: postgres-payments } }
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          envFrom: [{ secretRef: { name: postgres-payments } }]
+          env: [{ name: PGDATA, value: /var/lib/postgresql/data/pgdata }]
+          ports: [{ containerPort: 5432, name: pg }]
+          readinessProbe: { exec: { command: ["sh","-c","pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"] }, periodSeconds: 5 }
+          livenessProbe:  { exec: { command: ["sh","-c","pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"] }, periodSeconds: 10, failureThreshold: 6 }
+          resources: { requests: { cpu: 200m, memory: 256Mi }, limits: { cpu: "1", memory: 768Mi } }
+          volumeMounts: [{ name: data, mountPath: /var/lib/postgresql/data }]
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec: { accessModes: ["ReadWriteOnce"], resources: { requests: { storage: 5Gi } } }

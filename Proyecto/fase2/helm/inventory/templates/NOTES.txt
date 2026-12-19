@@ -1,0 +1,2 @@
+Release {{ .Release.Name }} desplegado en {{ .Release.Namespace }} con imagen {{ .Values.image.repository }}:{{ .Values.image.tag }}.
+Rollback:  helm rollback {{ .Release.Name }} 0 -n {{ .Release.Namespace }}

@@ -1,0 +1,38 @@
+# Keycloak en el clúster (modo start-dev + import del realm de Fase 1, con BD embebida en PVC).
+# El realm se carga desde el ConfigMap keycloak-realm (scripts/k8s/05-datos.sh lo crea desde el JSON de Fase 1).
+apiVersion: v1
+kind: Service
+metadata: { name: keycloak, namespace: plataforma }
+spec:
+  selector: { app: keycloak }
+  ports: [{ name: http, port: 8080 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: keycloak, namespace: plataforma }
+spec:
+  serviceName: keycloak
+  replicas: 1
+  selector: { matchLabels: { app: keycloak } }
+  template:
+    metadata: { labels: { app: keycloak } }
+    spec:
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.0
+          args: ["start-dev","--import-realm","--health-enabled=true"]
+          envFrom: [{ secretRef: { name: keycloak-admin } }]
+          ports: [{ containerPort: 8080, name: http }, { containerPort: 9000, name: mgmt }]
+          startupProbe:   { httpGet: { path: /health/started, port: 9000 }, periodSeconds: 5, failureThreshold: 60 }
+          readinessProbe: { httpGet: { path: /health/ready,   port: 9000 }, periodSeconds: 10 }
+          livenessProbe:  { httpGet: { path: /health/live,    port: 9000 }, periodSeconds: 15, failureThreshold: 6 }
+          resources: { requests: { cpu: 300m, memory: 768Mi }, limits: { cpu: "1500m", memory: 1280Mi } }
+          volumeMounts:
+            - { name: data,  mountPath: /opt/keycloak/data/h2 }
+            - { name: realm, mountPath: /opt/keycloak/data/import }
+      volumes:
+        - name: realm
+          configMap: { name: keycloak-realm }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec: { accessModes: ["ReadWriteOnce"], resources: { requests: { storage: 1Gi } } }

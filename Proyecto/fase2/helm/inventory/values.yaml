@@ -1,0 +1,27 @@
+replicaCount: 2
+image: { repository: docker.io/franciscoj04/ticketera-inventory, tag: latest, pullPolicy: IfNotPresent }
+imagePullSecrets: []
+terminationGracePeriodSeconds: 30
+service: { grpcPort: 50052 }
+probes:
+  grpcPort: 50052
+  startup: { periodSeconds: 3, failureThreshold: 40 }
+metrics: { enabled: true, port: 9090, path: /metrics, serviceMonitor: true }
+secretName: inventory-secrets   # POSTGRES_PASSWORD, INVENTORY_INTERNAL_TOKEN, QR_SIGNING_SECRET
+config:
+  GRPC_PORT: "50052"
+  METRICS_ADDR: ":9090"
+  POSTGRES_HOST: postgres-inventory.datos.svc.cluster.local
+  POSTGRES_USER: inventory
+  POSTGRES_DB: inventory_db
+  POSTGRES_MAX_CONNS: "25"
+  REDIS_ADDR: redis.datos.svc.cluster.local:6379
+  KAFKA_BROKERS: ticketera-kafka-bootstrap.datos.svc.cluster.local:9092
+  SCHEMA_REGISTRY_URL: http://schema-registry.plataforma.svc.cluster.local:8081
+  KEYCLOAK_URL: http://keycloak.plataforma.svc.cluster.local:8080
+  MIGRATIONS_DIR: /app/migrations
+resources:
+  requests: { cpu: 250m, memory: 128Mi }
+  limits: { cpu: "1500m", memory: 384Mi }
+pdb: { minAvailable: 1 }
+autoscaling: { enabled: true, minReplicas: 2, maxReplicas: 8, targetCPU: 60 }   # recibe la venta flash

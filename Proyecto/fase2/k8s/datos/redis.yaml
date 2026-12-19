@@ -1,0 +1,30 @@
+# Redis (idempotencia de monolito/pagos). StatefulSet con PVC; AOF activado para no perder claves de dedup.
+apiVersion: v1
+kind: Service
+metadata: { name: redis, namespace: datos }
+spec:
+  selector: { app: redis }
+  ports: [{ name: redis, port: 6379 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: redis, namespace: datos }
+spec:
+  serviceName: redis
+  replicas: 1
+  selector: { matchLabels: { app: redis } }
+  template:
+    metadata: { labels: { app: redis } }
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          args: ["--appendonly","yes","--maxmemory","256mb","--maxmemory-policy","noeviction"]
+          ports: [{ containerPort: 6379, name: redis }]
+          readinessProbe: { exec: { command: ["redis-cli","ping"] }, periodSeconds: 5 }
+          livenessProbe:  { exec: { command: ["redis-cli","ping"] }, periodSeconds: 10 }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 320Mi } }
+          volumeMounts: [{ name: data, mountPath: /data }]
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec: { accessModes: ["ReadWriteOnce"], resources: { requests: { storage: 1Gi } } }

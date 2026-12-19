@@ -1,0 +1,6 @@
+apiVersion: v2
+name: inventory
+description: Servicio Inventario extraido del monolito (Go, Event Sourcing + CQRS)
+type: application
+version: 0.1.0
+appVersion: "2.0.0"
