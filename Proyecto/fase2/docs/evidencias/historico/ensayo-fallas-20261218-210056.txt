@@ -1,0 +1,134 @@
+
+################ CASO: romper-probe ################
+
+[1;36m[21:00:56][0m Apuntando la readinessProbe de inventory a un puerto inexistente (59999)
+deployment.apps/inventory patched
+Esperado: el pod nuevo nunca queda Ready ('Readiness probe failed ... connection refused'); rollout detenido sin tumbar las réplicas viejas.
+--- síntoma ---
+inventory-5d9b478758-67qbr 1/1 Running 0
+inventory-5d9b478758-b25vk 1/1 Running 0
+inventory-5d9b478758-j4h5l 1/1 Running 0
+inventory-5d9b478758-sr82r 1/1 Running 0
+inventory-5d9b478758-zkj49 1/1 Running 0
+inventory-7cb595d767-nj5lh 0/1 Running 0
+monolito-7fbf69677d-9mfp6 1/1 Running 0
+monolito-7fbf69677d-jqspt 1/1 Running 0
+payments-565f55cf65-gxzf9 1/1 Running 0
+payments-565f55cf65-jmcbl 1/1 Running 0
+postgres-inventory-0 1/1 Running
+postgres-monolito-0 1/1 Running
+postgres-payments-0 1/1 Running
+redis-0 1/1 Running
+ticketera-dual-0 1/1 Running
+ticketera-dual-1 1/1 Running
+ticketera-dual-2 1/1 Running
+aplicacion           33s         Warning   Unhealthy                      pod/payments-565f55cf65-jmcbl                              Startup probe failed: timeout: failed to connect service "10.244.2.25:50054" within 1s: context deadline exceeded
+aplicacion           22s         Warning   FailedGetResourceMetric        horizontalpodautoscaler/payments                           failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+aplicacion           22s         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/payments                           invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+aplicacion           3s          Warning   Unhealthy                      pod/inventory-7cb595d767-nj5lh                             Readiness probe failed: timeout: failed to connect service "10.244.2.26:59999" within 2s: context deadline exceeded
+--- restaurando ---
+
+[1;36m[21:01:17][0m Restaurando probe de inventory al puerto 50052 (o: helm rollback / rollout undo)
+deployment.apps/inventory patched
+deployment "inventory" successfully rolled out
+deployment "payments" successfully rolled out
+deployment "inventory" successfully rolled out
+deployment "monolito" successfully rolled out
+--- sistema sano ---
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+inventory   5/5     5            5           23m
+monolito    2/2     2            2           23m
+payments    2/2     2            2           23m
+
+################ CASO: helm-defectuoso ################
+
+[1;36m[21:01:18][0m Desplegando payments con una imagen que no existe (tag roto)
+Error: UPGRADE FAILED: context deadline exceeded
+2       	Fri Dec 18 20:38:17 2026	superseded	payments-0.1.0	2.0.0      	Upgrade complete                                    
+3       	Fri Dec 18 20:49:37 2026	deployed  	payments-0.1.0	2.0.0      	Upgrade complete                                    
+4       	Fri Dec 18 21:01:18 2026	failed    	payments-0.1.0	2.0.0      	Upgrade "payments" failed: context deadline exceeded
+NAME                        READY   STATUS         RESTARTS   AGE
+payments-565f55cf65-gxzf9   1/1     Running        0          111s
+payments-565f55cf65-jmcbl   1/1     Running        0          100s
+payments-6bf7cd7467-jmqtk   0/1     ErrImagePull   0          60s
+Esperado: ImagePullBackOff en el pod nuevo, los viejos siguen vivos. Arreglo:  helm rollback payments 0 -n aplicacion
+--- síntoma ---
+inventory-5d9b478758-b25vk 1/1 Running 0
+inventory-5d9b478758-j4h5l 1/1 Running 0
+inventory-5d9b478758-zkj49 1/1 Running 0
+monolito-7fbf69677d-9mfp6 1/1 Running 0
+monolito-7fbf69677d-jqspt 1/1 Running 0
+payments-565f55cf65-gxzf9 1/1 Running 0
+payments-565f55cf65-jmcbl 1/1 Running 0
+payments-6bf7cd7467-jmqtk 0/1 ImagePullBackOff 0
+postgres-inventory-0 1/1 Running
+postgres-monolito-0 1/1 Running
+postgres-payments-0 1/1 Running
+redis-0 1/1 Running
+ticketera-dual-0 1/1 Running
+ticketera-dual-1 1/1 Running
+ticketera-dual-2 1/1 Running
+aplicacion           79s         Warning   Unhealthy                      pod/inventory-7cb595d767-nj5lh                             Readiness probe failed: timeout: failed to connect service "10.244.2.26:59999" within 2s: context deadline exceeded
+aplicacion           37s         Warning   Failed                         pod/payments-6bf7cd7467-jmqtk                              Failed to pull image "docker.io/franciscoj04/ticketera-payments:version-rota": failed to pull and unpack image "docker.io/franciscoj04/ticketera-payments:version-rota": failed to resolve reference "docker.io/franciscoj04/ticketera-payments:version-rota": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+aplicacion           37s         Warning   Failed                         pod/payments-6bf7cd7467-jmqtk                              Error: ErrImagePull
+aplicacion           10s         Warning   Failed                         pod/payments-6bf7cd7467-jmqtk                              Error: ImagePullBackOff
+--- restaurando ---
+
+[1;36m[21:02:39][0m helm rollback payments
+Rollback was a success! Happy Helming!
+2       	Fri Dec 18 20:38:17 2026	superseded	payments-0.1.0	2.0.0      	Upgrade complete                                    
+3       	Fri Dec 18 20:49:37 2026	superseded	payments-0.1.0	2.0.0      	Upgrade complete                                    
+4       	Fri Dec 18 21:01:18 2026	failed    	payments-0.1.0	2.0.0      	Upgrade "payments" failed: context deadline exceeded
+5       	Fri Dec 18 21:02:39 2026	deployed  	payments-0.1.0	2.0.0      	Rollback to 3                                       
+deployment "payments" successfully rolled out
+deployment "inventory" successfully rolled out
+deployment "monolito" successfully rolled out
+--- sistema sano ---
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+inventory   3/3     3            3           25m
+monolito    2/2     2            2           24m
+payments    2/2     2            2           25m
+
+################ CASO: detener-broker ################
+
+[1;36m[21:02:39][0m Deteniendo el broker ticketera-dual-0 (pausa del reconcile + eliminación del pod)
+strimzipodset.core.strimzi.io/ticketera-dual annotated
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "ticketera-dual-0" force deleted from datos namespace
+NAME                                        READY   STATUS    RESTARTS   AGE
+ticketera-dual-0                            0/1     Running   0          5s
+ticketera-dual-1                            1/1     Running   0          33m
+ticketera-dual-2                            1/1     Running   0          33m
+ticketera-entity-operator-687d59f87-gmm7k   2/2     Running   0          32m
+ticketera-kafka-exporter-545cdbcf85-cfv8p   1/1     Running   0          32m
+Esperado: RF=3/minISR=2 -> seguimos escribiendo con 2 brokers; ISR de particiones baja a 2 (UnderReplicated); el quórum KRaft sigue (2/3).
+--- síntoma ---
+inventory-5d9b478758-b25vk 1/1 Running 0
+inventory-5d9b478758-j4h5l 1/1 Running 0
+inventory-5d9b478758-zkj49 1/1 Running 0
+monolito-7fbf69677d-9mfp6 1/1 Running 0
+monolito-7fbf69677d-jqspt 1/1 Running 0
+payments-565f55cf65-gxzf9 1/1 Running 0
+payments-565f55cf65-jmcbl 1/1 Running 0
+postgres-inventory-0 1/1 Running
+postgres-monolito-0 1/1 Running
+postgres-payments-0 1/1 Running
+redis-0 1/1 Running
+ticketera-dual-0 1/1 Running
+ticketera-dual-1 1/1 Running
+ticketera-dual-2 1/1 Running
+aplicacion           106s        Warning   Unhealthy                      pod/inventory-7cb595d767-nj5lh                             Readiness probe failed: timeout: failed to connect service "10.244.2.26:59999" within 2s: context deadline exceeded
+aplicacion           64s         Warning   Failed                         pod/payments-6bf7cd7467-jmqtk                              Failed to pull image "docker.io/franciscoj04/ticketera-payments:version-rota": failed to pull and unpack image "docker.io/franciscoj04/ticketera-payments:version-rota": failed to resolve reference "docker.io/franciscoj04/ticketera-payments:version-rota": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+aplicacion           64s         Warning   Failed                         pod/payments-6bf7cd7467-jmqtk                              Error: ErrImagePull
+aplicacion           37s         Warning   Failed                         pod/payments-6bf7cd7467-jmqtk                              Error: ImagePullBackOff
+--- restaurando ---
+strimzipodset.core.strimzi.io/ticketera-dual annotated
+kafka.kafka.strimzi.io/ticketera condition met
+deployment "payments" successfully rolled out
+deployment "inventory" successfully rolled out
+deployment "monolito" successfully rolled out
+--- sistema sano ---
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+inventory   3/3     3            3           25m
+monolito    2/2     2            2           25m
+payments    2/2     2            2           25m

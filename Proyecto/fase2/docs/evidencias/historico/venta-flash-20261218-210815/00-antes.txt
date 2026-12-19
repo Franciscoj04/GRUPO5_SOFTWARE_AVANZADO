@@ -1,0 +1,12 @@
+NAME                                            REFERENCE              TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/inventory   Deployment/inventory   cpu: <unknown>/60%   2         8         2          30m
+horizontalpodautoscaler.autoscaling/monolito    Deployment/monolito    cpu: <unknown>/70%   2         6         2          30m
+horizontalpodautoscaler.autoscaling/payments    Deployment/payments    cpu: <unknown>/70%   2         6         2          30m
+
+NAME                             READY   STATUS    RESTARTS   AGE   IP            NODE                      NOMINATED NODE   READINESS GATES
+pod/inventory-64f587db54-dbml2   1/1     Running   0          29s   10.244.2.35   ticketera-fase2-worker2   <none>           <none>
+pod/inventory-64f587db54-p8lnn   1/1     Running   0          25s   10.244.2.38   ticketera-fase2-worker2   <none>           <none>
+pod/monolito-5595dd849d-jpwkm    1/1     Running   0          29s   10.244.2.36   ticketera-fase2-worker2   <none>           <none>
+pod/monolito-5595dd849d-kcfbz    1/1     Running   0          25s   10.244.2.39   ticketera-fase2-worker2   <none>           <none>
+pod/payments-5df9968868-7m4nt    1/1     Running   0          18s   10.244.2.40   ticketera-fase2-worker2   <none>           <none>
+pod/payments-5df9968868-k25rm    1/1     Running   0          28s   10.244.2.37   ticketera-fase2-worker2   <none>           <none>

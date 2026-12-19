@@ -1,0 +1,89 @@
+
+################ CASO: borrar-pods-pagos ################
+
+[1;36m[20:59:45][0m Borrando TODOS los pods de Pagos (kill inmediato)
+Warning: Immediate deletion does not wait for confirmation that the running resource has been terminated. The resource may continue to run on the cluster indefinitely.
+pod "payments-546bbfb4bb-6gbpn" force deleted from aplicacion namespace
+pod "payments-546bbfb4bb-f6hs6" force deleted from aplicacion namespace
+Esperado: Kafka acumula lag en grupo pagos-operacion; ReplicaSet recrea los pods; al volver, drena el lag sin pagos duplicados (idempotencia Redis + outbox).
+--- síntoma ---
+inventory-5d9b478758-67qbr 1/1 Running 0
+inventory-5d9b478758-b25vk 1/1 Running 0
+inventory-5d9b478758-j4h5l 1/1 Running 0
+inventory-5d9b478758-sr82r 1/1 Running 0
+inventory-5d9b478758-zkj49 1/1 Running 0
+monolito-7fbf69677d-9mfp6 1/1 Running 0
+monolito-7fbf69677d-jqspt 1/1 Running 0
+payments-546bbfb4bb-26w65 1/1 Running 0
+payments-546bbfb4bb-vhzmb 1/1 Running 0
+postgres-inventory-0 1/1 Running
+postgres-monolito-0 1/1 Running
+postgres-payments-0 1/1 Running
+redis-0 1/1 Running
+ticketera-dual-0 1/1 Running
+ticketera-dual-1 1/1 Running
+ticketera-dual-2 1/1 Running
+aplicacion           14s         Warning   Unhealthy                      pod/payments-546bbfb4bb-vhzmb                              Startup probe failed: timeout: failed to connect service "10.244.1.29:50054" within 1s: context deadline exceeded
+aplicacion           14s         Warning   Unhealthy                      pod/payments-546bbfb4bb-26w65                              Startup probe failed: timeout: failed to connect service "10.244.2.23:50054" within 1s: context deadline exceeded
+aplicacion           10s         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/payments                           invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+aplicacion           10s         Warning   FailedGetResourceMetric        horizontalpodautoscaler/payments                           failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+--- restaurando ---
+deployment "payments" successfully rolled out
+deployment "payments" successfully rolled out
+deployment "inventory" successfully rolled out
+deployment "monolito" successfully rolled out
+--- sistema sano ---
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+inventory   5/5     5            5           22m
+monolito    2/2     2            2           22m
+payments    2/2     2            2           22m
+
+################ CASO: romper-secret ################
+
+[1;36m[21:00:06][0m Cambiando DB_PASSWORD de payments-secrets por un valor incorrecto y reiniciando
+secret/payments-secrets patched
+deployment.apps/payments restarted
+Esperado: pods nuevos en CrashLoopBackOff/no Ready (password authentication failed); los viejos siguen sirviendo por maxUnavailable=0.
+--- síntoma ---
+inventory-5d9b478758-67qbr 1/1 Running 0
+inventory-5d9b478758-b25vk 1/1 Running 0
+inventory-5d9b478758-j4h5l 1/1 Running 0
+inventory-5d9b478758-sr82r 1/1 Running 0
+inventory-5d9b478758-zkj49 1/1 Running 0
+monolito-7fbf69677d-9mfp6 1/1 Running 0
+monolito-7fbf69677d-jqspt 1/1 Running 0
+payments-546bbfb4bb-26w65 1/1 Running 0
+payments-546bbfb4bb-vhzmb 1/1 Running 0
+payments-8597648b7b-2htj6 0/1 Error 1
+postgres-inventory-0 1/1 Running
+postgres-monolito-0 1/1 Running
+postgres-payments-0 1/1 Running
+redis-0 1/1 Running
+ticketera-dual-0 1/1 Running
+ticketera-dual-1 1/1 Running
+ticketera-dual-2 1/1 Running
+aplicacion           17s         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/payments                           invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+aplicacion           17s         Warning   FailedGetResourceMetric        horizontalpodautoscaler/payments                           failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+aplicacion           5s          Warning   BackOff                        pod/payments-8597648b7b-2htj6                              Back-off restarting failed container payments in pod payments-8597648b7b-2htj6_aplicacion(b1a039ff-a0e3-4302-b3e5-b2744dc51d76)
+aplicacion           4s          Warning   Unhealthy                      pod/payments-8597648b7b-2htj6                              Startup probe failed: timeout: failed to connect service "10.244.2.24:50054" within 1s: context deadline exceeded
+--- restaurando ---
+
+[1;36m[21:00:27][0m Restaurando el Secret
+secret/payments-secrets patched
+deployment.apps/payments restarted
+Waiting for deployment "payments" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "payments" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "payments" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "payments" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "payments" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "payments" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "payments" rollout to finish: 1 old replicas are pending termination...
+deployment "payments" successfully rolled out
+deployment "payments" successfully rolled out
+deployment "inventory" successfully rolled out
+deployment "monolito" successfully rolled out
+--- sistema sano ---
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+inventory   5/5     5            5           23m
+monolito    2/2     2            2           22m
+payments    2/2     2            2           23m

@@ -1,0 +1,18 @@
+# helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack -n observabilidad -f prometheus-values.yaml
+# Memoria acotada. Descubre ServiceMonitors de TODOS los namespaces (inventory, payments, envoy, kafka-exporter).
+prometheus:
+  prometheusSpec:
+    retention: 3d
+    resources: { requests: { cpu: 200m, memory: 512Mi }, limits: { cpu: "1", memory: 1Gi } }
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    scrapeInterval: 15s
+    storageSpec:
+      volumeClaimTemplate: { spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 8Gi } } } }
+alertmanager: { enabled: false }
+grafana:
+  adminPassword: ""            # definir con --set grafana.adminPassword=... (no se versiona)
+  service: { type: NodePort, nodePort: 32001 }
+  resources: { requests: { cpu: 100m, memory: 192Mi }, limits: { cpu: 500m, memory: 384Mi } }
+  sidecar: { dashboards: { enabled: true, label: grafana_dashboard, searchNamespace: ALL } }
+kube-state-metrics: { resources: { limits: { memory: 128Mi } } }

@@ -13,90 +13,234 @@
   "uid": "ticketera-f2-negocio",
   "schemaVersion": 39,
   "version": 1,
-  "tags": ["ticketera", "fase2", "negocio"],
+  "tags": [
+    "ticketera",
+    "fase2",
+    "negocio"
+  ],
   "timezone": "browser",
   "refresh": "5s",
-  "time": { "from": "now-15m", "to": "now" },
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
   "panels": [
     {
       "id": 1,
       "type": "stat",
       "title": "Asientos LIBRES",
-      "gridPos": { "h": 5, "w": 4, "x": 0, "y": 0 },
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "targets": [{ "refId": "A", "expr": "max(inventory_seats{state=\"LIBRE\"})" }]
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(inventory_seats{state=\"LIBRE\"})"
+        }
+      ]
     },
     {
       "id": 2,
       "type": "stat",
       "title": "Asientos RESERVADOS",
-      "gridPos": { "h": 5, "w": 4, "x": 4, "y": 0 },
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "targets": [{ "refId": "A", "expr": "max(inventory_seats{state=\"RESERVADO\"})" }]
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 4,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(inventory_seats{state=\"RESERVADO\"})"
+        }
+      ]
     },
     {
       "id": 3,
       "type": "stat",
       "title": "Asientos VENDIDOS (máx 1000 en flash)",
-      "gridPos": { "h": 5, "w": 4, "x": 8, "y": 0 },
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "targets": [{ "refId": "A", "expr": "max(inventory_seats{state=\"VENDIDO\"})" }]
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 8,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(inventory_seats{state=\"VENDIDO\"})"
+        }
+      ]
     },
     {
       "id": 4,
       "type": "stat",
       "title": "Pagos APROBADOS",
-      "gridPos": { "h": 5, "w": 4, "x": 12, "y": 0 },
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "targets": [{ "refId": "A", "expr": "max(payments_count{state=\"APROBADO\"})" }]
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(payments_count{state=\"APROBADO\"})"
+        }
+      ]
     },
     {
       "id": 5,
       "type": "stat",
       "title": "Pagos RECHAZADOS",
-      "gridPos": { "h": 5, "w": 4, "x": 16, "y": 0 },
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "targets": [{ "refId": "A", "expr": "max(payments_count{state=\"RECHAZADO\"})" }]
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 16,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(payments_count{state=\"RECHAZADO\"})"
+        }
+      ]
     },
     {
       "id": 6,
       "type": "stat",
       "title": "Dedup Hits Redis",
-      "gridPos": { "h": 5, "w": 4, "x": 20, "y": 0 },
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
-      "targets": [{ "refId": "A", "expr": "sum(payments_dedup_hits_total) or vector(0)" }]
+      "gridPos": {
+        "h": 5,
+        "w": 4,
+        "x": 20,
+        "y": 0
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(payments_dedup_hits_total) or vector(0)"
+        }
+      ]
     },
     {
       "id": 7,
       "type": "timeseries",
       "title": "Ventas y pagos por minuto",
-      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 5 },
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
       "targets": [
-        { "refId": "A", "legendFormat": "ReservarAsiento OK / min", "expr": "sum(rate(inventory_grpc_server_requests_total{method=~\".*ReservarAsiento.*\",code=\"OK\"}[1m])) * 60" },
-        { "refId": "B", "legendFormat": "ConfirmarReserva OK / min", "expr": "sum(rate(inventory_grpc_server_requests_total{method=~\".*ConfirmarReserva.*\",code=\"OK\"}[1m])) * 60" },
-        { "refId": "C", "legendFormat": "Pagos {{status}} / min", "expr": "sum by (status) (rate(payments_processed_total[1m])) * 60" }
+        {
+          "refId": "A",
+          "legendFormat": "ReservarAsiento OK / min",
+          "expr": "sum(rate(inventory_grpc_server_requests_total{method=~\".*ReservarAsiento.*\",code=\"OK\"}[1m])) * 60"
+        },
+        {
+          "refId": "B",
+          "legendFormat": "ConfirmarReserva OK / min",
+          "expr": "sum(rate(inventory_grpc_server_requests_total{method=~\".*ConfirmarReserva.*\",code=\"OK\"}[1m])) * 60"
+        },
+        {
+          "refId": "C",
+          "legendFormat": "Pagos {{status}} / min",
+          "expr": "sum by (status) (rate(payments_processed_total[1m])) * 60"
+        }
       ]
     },
     {
       "id": 8,
       "type": "timeseries",
       "title": "Disponibilidad de asientos en el tiempo",
-      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 5 },
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
       "targets": [
-        { "refId": "A", "legendFormat": "{{state}}", "expr": "max by (state) (inventory_seats)" }
+        {
+          "refId": "A",
+          "legendFormat": "{{state}}",
+          "expr": "max by (state) (inventory_seats)"
+        }
       ]
     },
     {
       "id": 9,
       "type": "barchart",
       "title": "Pagos procesados por estado y motivo",
-      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 14 },
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 14
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
       "targets": [
-        { "refId": "A", "legendFormat": "{{status}} / {{motivo}}", "expr": "sum by (status, motivo) (payments_processed_total)" }
+        {
+          "refId": "A",
+          "legendFormat": "{{status}} / {{motivo}}",
+          "expr": "sum by (status, motivo) (payments_processed_total)"
+        }
       ]
     }
-  ]
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "DS_PROMETHEUS",
+        "label": "Prometheus",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {},
+        "hide": 2,
+        "refresh": 1,
+        "options": [],
+        "regex": ""
+      }
+    ]
+  }
 }

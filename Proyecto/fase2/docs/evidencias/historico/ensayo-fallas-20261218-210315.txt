@@ -1,0 +1,118 @@
+
+################ CASO: latencia ################
+
+[1;36m[21:03:15][0m Agregando 400ms de latencia de red a inventory-5d9b478758-b25vk (tc netem, contenedor efímero)
+Esperado: sube p95/p99 en Grafana; el CB/bulkhead/deadline reacciona. Ver ./diagnostico.sh inventory
+--- síntoma ---
+inventory-5d9b478758-b25vk 1/1 Running 0
+inventory-5d9b478758-j4h5l 1/1 Running 0
+monolito-7fbf69677d-9mfp6 1/1 Running 0
+monolito-7fbf69677d-jqspt 1/1 Running 0
+payments-565f55cf65-gxzf9 1/1 Running 0
+payments-565f55cf65-jmcbl 1/1 Running 0
+postgres-inventory-0 1/1 Running
+postgres-monolito-0 1/1 Running
+postgres-payments-0 1/1 Running
+redis-0 1/1 Running
+ticketera-dual-0 1/1 Running
+ticketera-dual-1 1/1 Running
+ticketera-dual-2 1/1 Running
+aplicacion           2m19s       Warning   Unhealthy                      pod/inventory-7cb595d767-nj5lh                             Readiness probe failed: timeout: failed to connect service "10.244.2.26:59999" within 2s: context deadline exceeded
+aplicacion           97s         Warning   Failed                         pod/payments-6bf7cd7467-jmqtk                              Failed to pull image "docker.io/franciscoj04/ticketera-payments:version-rota": failed to pull and unpack image "docker.io/franciscoj04/ticketera-payments:version-rota": failed to resolve reference "docker.io/franciscoj04/ticketera-payments:version-rota": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+aplicacion           97s         Warning   Failed                         pod/payments-6bf7cd7467-jmqtk                              Error: ErrImagePull
+aplicacion           70s         Warning   Failed                         pod/payments-6bf7cd7467-jmqtk                              Error: ImagePullBackOff
+--- restaurando ---
+
+[1;36m[21:03:39][0m Recreando inventory-5d9b478758-b25vk (elimina la regla netem)
+pod "inventory-5d9b478758-b25vk" deleted from aplicacion namespace
+Waiting for deployment "inventory" rollout to finish: 1 of 2 updated replicas are available...
+Waiting for deployment "inventory" rollout to finish: 1 of 2 updated replicas are available...
+deployment "inventory" successfully rolled out
+deployment "payments" successfully rolled out
+deployment "inventory" successfully rolled out
+deployment "monolito" successfully rolled out
+--- sistema sano ---
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+inventory   2/2     2            2           26m
+monolito    2/2     2            2           25m
+payments    2/2     2            2           26m
+
+################ CASO: drenar-nodo ################
+
+[1;36m[21:03:43][0m Drenando ticketera-fase2-worker2 (los PDB respetan minAvailable=1)
+node/ticketera-fase2-worker2 cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-clhqx, kube-system/kube-proxy-g4vfs, observabilidad/kube-prometheus-stack-prometheus-node-exporter-z4kvr
+evicting pod aplicacion/monolito-7fbf69677d-jqspt
+evicting pod aplicacion/inventory-5d9b478758-j4h5l
+evicting pod plataforma/schema-registry-ff8cb78cd-mdr2j
+evicting pod datos/strimzi-cluster-operator-6b9fcbc7b-mcspk
+evicting pod datos/ticketera-kafka-exporter-545cdbcf85-cfv8p
+evicting pod observabilidad/kube-prometheus-stack-grafana-867947c4c-wlmhj
+evicting pod plataforma/envoy-557b5c6888-qjtmx
+evicting pod datos/ticketera-entity-operator-687d59f87-gmm7k
+evicting pod plataforma/jenkins-0
+evicting pod datos/ticketera-dual-1
+evicting pod datos/postgres-monolito-0
+evicting pod aplicacion/payments-565f55cf65-jmcbl
+evicting pod datos/postgres-inventory-0
+pod/postgres-monolito-0 evicted
+pod/jenkins-0 evicted
+pod/ticketera-kafka-exporter-545cdbcf85-cfv8p evicted
+I1218 21:03:46.241039   64284 request.go:752] "Waited before sending request" delay="1.1478082s" reason="client-side throttling, not priority and fairness" verb="GET" URL="https://127.0.0.1:59742/api/v1/namespaces/aplicacion/pods/monolito-7fbf69677d-jqspt"
+pod/monolito-7fbf69677d-jqspt evicted
+pod/envoy-557b5c6888-qjtmx evicted
+pod/payments-565f55cf65-jmcbl evicted
+pod/inventory-5d9b478758-j4h5l evicted
+pod/schema-registry-ff8cb78cd-mdr2j evicted
+pod/kube-prometheus-stack-grafana-867947c4c-wlmhj evicted
+pod/postgres-inventory-0 evicted
+pod/strimzi-cluster-operator-6b9fcbc7b-mcspk evicted
+pod/ticketera-entity-operator-687d59f87-gmm7k evicted
+pod/ticketera-dual-1 evicted
+node/ticketera-fase2-worker2 drained
+aplicacion  inventory-5d9b478758-g5gxp                 Running            ticketera-fase2-worker
+aplicacion  inventory-5d9b478758-rxbtc                 CrashLoopBackOff   4s
+aplicacion  monolito-7fbf69677d-9mfp6                  Running            ticketera-fase2-worker
+aplicacion  monolito-7fbf69677d-sd7gt                  CrashLoopBackOff   4s
+aplicacion  payments-565f55cf65-crk4k                  Running            ticketera-fase2-worker
+aplicacion  payments-565f55cf65-gxzf9                  Running            ticketera-fase2-worker
+datos       postgres-inventory-0                       Pending            <none>
+datos       postgres-monolito-0                        Pending            <none>
+datos       postgres-payments-0                        Running            ticketera-fase2-worker
+datos       redis-0                                    Running            ticketera-fase2-worker
+datos       strimzi-cluster-operator-6b9fcbc7b-zbwcm   ContainerCreating  ticketera-fase2-worker
+datos       ticketera-dual-0                           Running            ticketera-fase2-worker
+datos       ticketera-dual-2                           Running            ticketera-fase2-worker
+datos       ticketera-entity-operator-687d59f87-g8fnc  ContainerCreating  ticketera-fase2-worker
+datos       ticketera-kafka-exporter-545cdbcf85-fr7vd  ContainerCreating  ticketera-fase2-worker
+--- síntoma ---
+inventory-5d9b478758-g5gxp 1/1 Running 0
+inventory-5d9b478758-rxbtc 0/1 CrashLoopBackOff 2
+monolito-7fbf69677d-9mfp6 1/1 Running 0
+monolito-7fbf69677d-sd7gt 0/1 CrashLoopBackOff 2
+payments-565f55cf65-crk4k 1/1 Running 0
+payments-565f55cf65-gxzf9 1/1 Running 0
+postgres-inventory-0 0/1 Pending
+postgres-monolito-0 0/1 Pending
+postgres-payments-0 1/1 Running
+redis-0 1/1 Running
+ticketera-dual-0 1/1 Running
+ticketera-dual-1 0/1 Pending
+ticketera-dual-2 1/1 Running
+aplicacion           12s         Warning   FailedGetResourceMetric        horizontalpodautoscaler/inventory                          failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+datos                9s          Warning   FailedScheduling               pod/ticketera-dual-1                                       0/3 nodes are available: 1 node(s) didn't match PersistentVolume's node affinity, 1 node(s) had untolerated taint(s), 1 node(s) were unschedulable. preemption: 0/3 nodes are available: 3 Preemption is not helpful for scheduling.
+aplicacion           4s          Warning   BackOff                        pod/monolito-7fbf69677d-sd7gt                              Back-off restarting failed container monolito in pod monolito-7fbf69677d-sd7gt_aplicacion(2a9f13dc-9ce6-4773-b512-3d46b68615fd)
+aplicacion           4s          Warning   BackOff                        pod/inventory-5d9b478758-rxbtc                             Back-off restarting failed container inventory in pod inventory-5d9b478758-rxbtc_aplicacion(2f0927f4-f020-41f8-8adb-9881c74cca34)
+--- restaurando ---
+
+[1;36m[21:04:03][0m uncordon ticketera-fase2-worker2
+node/ticketera-fase2-worker2 uncordoned
+deployment "payments" successfully rolled out
+Waiting for deployment "inventory" rollout to finish: 1 of 2 updated replicas are available...
+deployment "inventory" successfully rolled out
+deployment "monolito" successfully rolled out
+--- sistema sano ---
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+inventory   2/2     2            2           28m
+monolito    2/2     2            2           28m
+payments    2/2     2            2           28m

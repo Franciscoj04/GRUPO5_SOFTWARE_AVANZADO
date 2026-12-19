@@ -1,0 +1,53 @@
+
+[1;36m[21:57:56][0m Drenando ticketera-fase2-worker2 (sin estado local; los PDB respetan minAvailable=1). NO drenar el nodo rol=datos: aloja las BD (instancia única)
+node/ticketera-fase2-worker2 cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-clhqx, kube-system/kube-proxy-g4vfs, observabilidad/kube-prometheus-stack-prometheus-node-exporter-z4kvr
+evicting pod aplicacion/inventory-7dfdf676c7-2zjdr
+evicting pod aplicacion/inventory-7dfdf676c7-t262z
+evicting pod datos/ticketera-dual-1
+evicting pod aplicacion/monolito-56ffbb44b9-8z9zg
+evicting pod observabilidad/kube-prometheus-stack-grafana-5bb9565fd-tcw68
+evicting pod plataforma/jenkins-0
+evicting pod aplicacion/monolito-56ffbb44b9-pjxn8
+evicting pod plataforma/envoy-557b5c6888-xwn8l
+evicting pod aplicacion/inventory-7dfdf676c7-4jz27
+evicting pod aplicacion/inventory-7dfdf676c7-9vtt2
+evicting pod plataforma/registry-0
+pod/registry-0 evicted
+I1218 21:57:59.239191   29936 request.go:752] "Waited before sending request" delay="1.0178625s" reason="client-side throttling, not priority and fairness" verb="GET" URL="https://127.0.0.1:59742/api/v1/namespaces/aplicacion/pods/inventory-7dfdf676c7-4jz27"
+pod/envoy-557b5c6888-xwn8l evicted
+pod/kube-prometheus-stack-grafana-5bb9565fd-tcw68 evicted
+pod/jenkins-0 evicted
+pod/ticketera-dual-1 evicted
+pod/inventory-7dfdf676c7-2zjdr evicted
+pod/monolito-56ffbb44b9-pjxn8 evicted
+pod/monolito-56ffbb44b9-8z9zg evicted
+pod/inventory-7dfdf676c7-t262z evicted
+pod/inventory-7dfdf676c7-4jz27 evicted
+pod/inventory-7dfdf676c7-9vtt2 evicted
+node/ticketera-fase2-worker2 drained
+aplicacion  inventory-7dfdf676c7-f466h                 Running           ticketera-fase2-worker
+aplicacion  inventory-7dfdf676c7-gbvkm                 Running           ticketera-fase2-worker
+aplicacion  inventory-7dfdf676c7-hj89w                 Running           ticketera-fase2-worker
+aplicacion  inventory-7dfdf676c7-lhxcq                 Running           ticketera-fase2-worker
+aplicacion  inventory-7dfdf676c7-rk6z7                 Running           ticketera-fase2-worker
+aplicacion  inventory-7dfdf676c7-sd4b9                 Running           ticketera-fase2-worker
+aplicacion  inventory-7dfdf676c7-sg5p5                 Running           ticketera-fase2-worker
+aplicacion  inventory-7dfdf676c7-w7qr8                 Running           ticketera-fase2-worker
+aplicacion  monolito-56ffbb44b9-26d6f                  CrashLoopBackOff  10s
+aplicacion  monolito-56ffbb44b9-29bgw                  Running           ticketera-fase2-worker
+aplicacion  monolito-56ffbb44b9-4bc9n                  Running           ticketera-fase2-worker
+aplicacion  monolito-56ffbb44b9-7z26d                  CrashLoopBackOff  10s
+aplicacion  payments-75665fb7b9-kphz9                  Running           ticketera-fase2-worker
+aplicacion  payments-75665fb7b9-vq5mk                  Running           ticketera-fase2-worker
+datos       migrar-datos-n7g7f                         Error             ticketera-fase2-worker
+datos       postgres-inventory-0                       Running           ticketera-fase2-worker
+datos       postgres-monolito-0                        Running           ticketera-fase2-worker
+datos       postgres-payments-0                        Running           ticketera-fase2-worker
+datos       redis-0                                    Running           ticketera-fase2-worker
+datos       strimzi-cluster-operator-6b9fcbc7b-zbwcm   Running           ticketera-fase2-worker
+datos       ticketera-dual-0                           Running           ticketera-fase2-worker
+datos       ticketera-dual-1                           Pending           <none>
+datos       ticketera-dual-2                           Running           ticketera-fase2-worker
+datos       ticketera-entity-operator-687d59f87-g8fnc  Running           ticketera-fase2-worker
+datos       ticketera-kafka-exporter-545cdbcf85-fr7vd  Running           ticketera-fase2-worker

@@ -1,0 +1,18 @@
+NAME                                            REFERENCE              TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/inventory   Deployment/inventory   cpu: 55%/60%   2         8         8          60m
+horizontalpodautoscaler.autoscaling/monolito    Deployment/monolito    cpu: 4%/70%    2         6         2          59m
+horizontalpodautoscaler.autoscaling/payments    Deployment/payments    cpu: 5%/70%    2         6         2          60m
+
+NAME                             READY   STATUS    RESTARTS   AGE     IP            NODE                      NOMINATED NODE   READINESS GATES
+pod/inventory-7cddccf6b9-6klgh   1/1     Running   0          8m48s   10.244.1.72   ticketera-fase2-worker    <none>           <none>
+pod/inventory-7cddccf6b9-7p5qs   1/1     Running   0          8m47s   10.244.1.73   ticketera-fase2-worker    <none>           <none>
+pod/inventory-7cddccf6b9-7z8l6   1/1     Running   0          2m1s    10.244.2.59   ticketera-fase2-worker2   <none>           <none>
+pod/inventory-7cddccf6b9-8jrbr   1/1     Running   0          8m17s   10.244.1.74   ticketera-fase2-worker    <none>           <none>
+pod/inventory-7cddccf6b9-9ps56   1/1     Running   0          2m1s    10.244.2.58   ticketera-fase2-worker2   <none>           <none>
+pod/inventory-7cddccf6b9-kxb9v   1/1     Running   0          8m17s   10.244.1.75   ticketera-fase2-worker    <none>           <none>
+pod/inventory-7cddccf6b9-n2r65   1/1     Running   0          9m2s    10.244.1.71   ticketera-fase2-worker    <none>           <none>
+pod/inventory-7cddccf6b9-nsxrr   1/1     Running   0          10m     10.244.1.66   ticketera-fase2-worker    <none>           <none>
+pod/monolito-f9d9749b9-87p2w     1/1     Running   0          10m     10.244.1.69   ticketera-fase2-worker    <none>           <none>
+pod/monolito-f9d9749b9-cmkff     1/1     Running   0          9m56s   10.244.1.70   ticketera-fase2-worker    <none>           <none>
+pod/payments-75665fb7b9-kphz9    1/1     Running   0          10m     10.244.1.68   ticketera-fase2-worker    <none>           <none>
+pod/payments-75665fb7b9-vq5mk    1/1     Running   0          10m     10.244.1.67   ticketera-fase2-worker    <none>           <none>
