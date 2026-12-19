@@ -5,7 +5,7 @@
 #   RF=3 y min.insync.replicas=2 -> con producer acks=all (payments y outbox lo usan) no se pierde
 #   ningún evento si cae 1 broker (drenado de nodo / kill de pod) y las escrituras siguen aceptándose.
 #   Con 2 workers, antiafinidad *preferida* (no requerida) reparte los 3 brokers 2+1.
-apiVersion: kafka.strimzi.io/v1beta2
+apiVersion: kafka.strimzi.io/v1
 kind: KafkaNodePool
 metadata:
   name: dual
@@ -33,18 +33,15 @@ spec:
                 labelSelector:
                   matchLabels: { strimzi.io/cluster: ticketera, strimzi.io/kind: Kafka }
 ---
-apiVersion: kafka.strimzi.io/v1beta2
+apiVersion: kafka.strimzi.io/v1
 kind: Kafka
 metadata:
   name: ticketera
   namespace: datos
-  annotations:
-    strimzi.io/node-pools: enabled
-    strimzi.io/kraft: enabled
 spec:
   kafka:
-    version: 3.9.0
-    metadataVersion: 3.9-IV0
+    version: 4.3.0
+    metadataVersion: 4.3-IV0
     listeners:
       - { name: plain, port: 9092, type: internal, tls: false }
       - { name: tls,   port: 9093, type: internal, tls: true }
@@ -91,32 +88,32 @@ data:
 ---
 # Tópicos de Fase 1 (mismos nombres que usan monolito, inventory y payments)
 # 6 particiones: permite hasta 6 consumidores concurrentes por grupo (réplicas de payments x concurrency 4).
-apiVersion: kafka.strimzi.io/v1beta2
+apiVersion: kafka.strimzi.io/v1
 kind: KafkaTopic
 metadata: { name: reservacreada, namespace: datos, labels: { strimzi.io/cluster: ticketera } }
 spec: { topicName: ReservaCreada, partitions: 6, replicas: 3, config: { min.insync.replicas: "2", retention.ms: "604800000" } }
 ---
-apiVersion: kafka.strimzi.io/v1beta2
+apiVersion: kafka.strimzi.io/v1
 kind: KafkaTopic
 metadata: { name: reservaexpirada, namespace: datos, labels: { strimzi.io/cluster: ticketera } }
 spec: { topicName: ReservaExpirada, partitions: 6, replicas: 3, config: { min.insync.replicas: "2", retention.ms: "604800000" } }
 ---
-apiVersion: kafka.strimzi.io/v1beta2
+apiVersion: kafka.strimzi.io/v1
 kind: KafkaTopic
 metadata: { name: ordencreada, namespace: datos, labels: { strimzi.io/cluster: ticketera } }
 spec: { topicName: OrdenCreada, partitions: 6, replicas: 3, config: { min.insync.replicas: "2", retention.ms: "604800000" } }
 ---
-apiVersion: kafka.strimzi.io/v1beta2
+apiVersion: kafka.strimzi.io/v1
 kind: KafkaTopic
 metadata: { name: pagoaprobado, namespace: datos, labels: { strimzi.io/cluster: ticketera } }
 spec: { topicName: PagoAprobado, partitions: 6, replicas: 3, config: { min.insync.replicas: "2", retention.ms: "604800000" } }
 ---
-apiVersion: kafka.strimzi.io/v1beta2
+apiVersion: kafka.strimzi.io/v1
 kind: KafkaTopic
 metadata: { name: pagorechazado, namespace: datos, labels: { strimzi.io/cluster: ticketera } }
 spec: { topicName: PagoRechazado, partitions: 6, replicas: 3, config: { min.insync.replicas: "2", retention.ms: "604800000" } }
 ---
-apiVersion: kafka.strimzi.io/v1beta2
+apiVersion: kafka.strimzi.io/v1
 kind: KafkaTopic
 metadata: { name: boletoemitido, namespace: datos, labels: { strimzi.io/cluster: ticketera } }
 spec: { topicName: BoletoEmitido, partitions: 6, replicas: 3, config: { min.insync.replicas: "2", retention.ms: "604800000" } }

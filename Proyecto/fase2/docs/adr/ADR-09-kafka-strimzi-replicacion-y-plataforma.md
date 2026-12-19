@@ -1,4 +1,4 @@
-# ADR-09 — Kafka con Strimzi (KRaft), factor de replicación y topología del clúster
+# ADR-09 — Kafka con Strimzi 1.4 (KRaft, Kafka 4.3.0, API kafka.strimzi.io/v1), factor de replicación y topología del clúster
 
 **Estado:** propuesto (Plataforma) · **Fase 2**
 

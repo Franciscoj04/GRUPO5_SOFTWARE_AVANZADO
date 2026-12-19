@@ -32,7 +32,7 @@ spec:
               podAffinityTerm:
                 topologyKey: kubernetes.io/hostname
                 labelSelector:
-                  matchLabels: {{- include "svc.selector" . | nindent 18 }}
+                  matchLabels: {{- include "svc.selector" . | nindent 20 }}
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
