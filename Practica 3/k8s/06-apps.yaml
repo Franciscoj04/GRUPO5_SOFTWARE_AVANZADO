@@ -1,0 +1,141 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: productor
+  namespace: ticketera
+  labels:
+    app: productor
+    componente: ordenes
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: productor
+  template:
+    metadata:
+      labels:
+        app: productor
+        componente: ordenes
+    spec:
+      containers:
+        - name: productor
+          image: ticketera-productor:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: grpc
+              containerPort: 8080
+          env:
+            - name: GRPC_PORT
+              value: "8080"
+            - name: KAFKA_BROKERS
+              value: "ticketera-kafka-kafka-bootstrap:9092"
+            - name: KAFKA_TOPIC
+              value: "ordenes.creadas"
+            - name: REGISTRY_URL
+              value: "http://apicurio-registry:8080/apis/ccompat/v7"
+            - name: SCHEMA_VERSION
+              value: "1"
+            - name: SCHEMA_DIR
+              value: "/app/schemas"
+          readinessProbe:
+            grpc:
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            grpc:
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: productor
+  namespace: ticketera
+  labels:
+    app: productor
+spec:
+  selector:
+    app: productor
+  ports:
+    - name: grpc
+      port: 8080
+      targetPort: grpc
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: consumidor
+  namespace: ticketera
+  labels:
+    app: consumidor
+    componente: pagos
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: consumidor
+  template:
+    metadata:
+      labels:
+        app: consumidor
+        componente: pagos
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: consumidor
+          image: ticketera-consumidor:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8081
+          env:
+            - name: KAFKA_BROKERS
+              value: "ticketera-kafka-kafka-bootstrap:9092"
+            - name: REGISTRY_URL
+              value: "http://apicurio-registry:8080/apis/ccompat/v7"
+            - name: REDIS_HOST
+              value: "redis"
+            - name: REDIS_PORT
+              value: "6379"
+            - name: GROUP_ID
+              value: "pagos"
+            - name: TOPIC_ENTRADA
+              value: "ordenes.creadas"
+            - name: TOPIC_SALIDA
+              value: "pagos.procesados"
+            - name: TOPIC_DLQ
+              value: "ordenes.dlq"
+            - name: MAX_INTENTOS
+              value: "3"
+            # Retardo del cobro simulado: ensancha la ventana para reiniciar el pod a mitad de proceso.
+            - name: COBRO_DELAY_MS
+              value: "200"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            initialDelaySeconds: 45
+            periodSeconds: 10
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

@@ -1,0 +1,60 @@
+{
+  "realm": "ticketera",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      { "name": "comprador" },
+      { "name": "organizador-staff" },
+      { "name": "administrador" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "ticketera-client",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true
+    }
+  ],
+  "users": [
+    {
+      "username": "comprador1",
+      "email": "comprador1@ticketera.local",
+      "emailVerified": true,
+      "firstName": "Comprador",
+      "lastName": "Uno",
+      "enabled": true,
+      "requiredActions": [],
+      "credentials": [
+        { "type": "password", "value": "1234", "temporary": false }
+      ],
+      "realmRoles": ["comprador"]
+    },
+    {
+      "username": "staff1",
+      "email": "staff1@ticketera.local",
+      "emailVerified": true,
+      "firstName": "Staff",
+      "lastName": "Uno",
+      "enabled": true,
+      "requiredActions": [],
+      "credentials": [
+        { "type": "password", "value": "1234", "temporary": false }
+      ],
+      "realmRoles": ["organizador-staff"]
+    },
+    {
+      "username": "admin1",
+      "email": "admin1@ticketera.local",
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "Uno",
+      "enabled": true,
+      "requiredActions": [],
+      "credentials": [
+        { "type": "password", "value": "1234", "temporary": false }
+      ],
+      "realmRoles": ["administrador"]
+    }
+  ]
+}

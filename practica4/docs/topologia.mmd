@@ -1,0 +1,13 @@
+flowchart TB
+  internet((Internet)) --- host
+  subgraph host["Anfitrión Linux · QEMU/KVM + libvirt"]
+    gw["Red NAT k8s-net 172.16.10.0/24<br/>Gateway y DNS 172.16.10.1 (virbr10)"]
+    subgraph cp["cp · 172.16.10.10 · 2 vCPU · 4 GB · 20 GB"]
+      cps["systemd: kubelet, containerd<br/>Pods estáticos: etcd, kube-apiserver,<br/>kube-scheduler, kube-controller-manager<br/>DaemonSet: Cilium; Deployment: CoreDNS"]
+    end
+    subgraph w1["worker1 · 172.16.10.11 · 2 vCPU · 2 GB · 20 GB"]
+      w1s["systemd: kubelet, containerd<br/>DaemonSet: Cilium"]
+    end
+    gw --- cp
+    gw --- w1
+  end

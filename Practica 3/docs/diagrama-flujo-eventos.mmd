@@ -1,0 +1,16 @@
+flowchart LR
+    CLI([Cliente gRPC]) -->|CrearOrden| PROD[Productor de Órdenes<br/>Go · idempotente · acks=all]
+    PROD -->|registra / consulta esquemas| REG[(Apicurio Registry<br/>BACKWARD)]
+    PROD -->|key=ordenId · Avro OrdenCreada| T1
+
+    subgraph KAFKA[Kafka · Strimzi KRaft · namespace ticketera]
+        T1[[ordenes.creadas<br/>3 particiones: P0 P1 P2]]
+        T2[[pagos.procesados<br/>1 partición]]
+        T3[[ordenes.dlq<br/>1 partición]]
+    end
+
+    T1 -->|consumer group: pagos<br/>P0, P1, P2| CONS[Consumidor de Pagos<br/>Spring Boot · commit manual]
+    CONS -->|SET NX EX 86400<br/>idem:idempotencyKey| REDIS[(Redis<br/>AOF + PVC)]
+    CONS -->|lee esquema escritor por id| REG
+    CONS -->|PagoProcesado · Avro| T2
+    CONS -->|3 fallos: bytes originales + headers| T3

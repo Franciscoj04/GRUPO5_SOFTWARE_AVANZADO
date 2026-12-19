@@ -1,0 +1,103 @@
+
+### hostname; date; uptime -s
+cp
+Thu Dec 17 02:34:23 UTC 2026
+2026-12-17 02:01:07
+
+### ip -br -4 addr; ip -br link
+lo               UNKNOWN        127.0.0.1/8 
+enp1s0           UP             172.16.10.10/24 
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+enp1s0           UP             52:54:00:e4:af:07 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+
+### sudo cat /sys/class/dmi/id/product_uuid
+0413731e-0992-48af-b6d4-10365e7f165c
+
+### cat /etc/machine-id
+0413731e099248afb6d410365e7f165c
+
+### sudo cat /etc/netplan/*.yaml
+network:
+  version: 2
+  ethernets:
+    lan:
+      match:
+        macaddress: "52:54:00:e4:af:07"
+      addresses:
+      - "172.16.10.10/24"
+      nameservers:
+        addresses:
+        - 172.16.10.1
+      dhcp4: false
+      routes:
+      - to: "default"
+        via: "172.16.10.1"
+
+### grep -E 'k8scp|worker1' /etc/hosts
+172.16.10.10 cp k8scp # k8s-lab
+172.16.10.11 worker1 # k8s-lab
+
+### swapon --show; free -h; grep -i swap /etc/fstab || echo 'fstab sin entradas de swap activas'
+               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       440Mi       2.5Gi       1.1Mi       1.2Gi       3.4Gi
+Swap:             0B          0B          0B
+fstab sin entradas de swap activas
+
+### cat /etc/modules-load.d/k8s.conf; lsmod | grep -E '^(overlay|br_netfilter)'
+overlay
+br_netfilter
+br_netfilter           32768  0
+overlay               212992  0
+
+### cat /etc/sysctl.d/kubernetes.conf
+net.bridge.bridge-nf-call-iptables  = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward                 = 1
+
+### sysctl net.ipv4.ip_forward net.bridge.bridge-nf-call-iptables net.bridge.bridge-nf-call-ip6tables
+net.ipv4.ip_forward = 1
+net.bridge.bridge-nf-call-iptables = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+
+### containerd --version; grep -n SystemdCgroup /etc/containerd/config.toml
+containerd github.com/containerd/containerd/v2 2.2.1 
+109:            SystemdCgroup = true
+
+### systemctl is-enabled containerd kubelet; systemctl is-active containerd kubelet
+enabled
+enabled
+active
+inactive
+
+### kubeadm version -o short; kubelet --version; kubectl version --client; apt-mark showhold
+v1.34.13
+Kubernetes v1.34.13
+Client Version: v1.34.13
+Kustomize Version: v5.7.1
+kubeadm
+kubectl
+kubelet
+
+### ping -c2 cp; ping -c2 worker1; ping -c2 8.8.8.8; getent hosts pkgs.k8s.io
+PING cp (127.0.1.1) 56(84) bytes of data.
+64 bytes from cp (127.0.1.1): icmp_seq=1 ttl=64 time=0.019 ms
+64 bytes from cp (127.0.1.1): icmp_seq=2 ttl=64 time=0.078 ms
+
+--- cp ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1053ms
+rtt min/avg/max/mdev = 0.019/0.048/0.078/0.029 ms
+PING worker1 (172.16.10.11) 56(84) bytes of data.
+64 bytes from worker1 (172.16.10.11): icmp_seq=1 ttl=64 time=1.43 ms
+64 bytes from worker1 (172.16.10.11): icmp_seq=2 ttl=64 time=1.03 ms
+
+--- worker1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 1.028/1.228/1.429/0.200 ms
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=113 time=233 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=113 time=152 ms
+
+--- 8.8.8.8 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 151.816/192.470/233.124/40.654 ms
+2600:1901:0:26f3:: redirect.k8s.io pkgs.k8s.io
