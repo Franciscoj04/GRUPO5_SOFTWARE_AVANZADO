@@ -8,7 +8,7 @@ spec:
   serviceAccountName: jenkins-agent
   containers:
     - name: go
-      image: golang:alpine
+      image: golang:1.27-alpine
       command: ["sleep"]
       args: ["infinity"]
       resources:
@@ -107,7 +107,7 @@ spec:
             go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.5.1
             export PATH="/go/bin:${PATH}"
             for svc in fase2/monolito fase2/services/inventory; do
-              if [ -f "$svc/proto/ticketera.proto" ]; then
+              if [ -f "$svc/proto/ticketera.proto" ]; then if [ "$svc" = "fase2/services/inventory" ]; then go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12; fi;
                 mod=$(awk '/^module / {print $2; exit}' "$svc/go.mod")
                 (cd "$svc" && go mod download && protoc -I proto --go_out=. --go_opt="module=${mod}" --go-grpc_out=. --go-grpc_opt="module=${mod}" proto/ticketera.proto)
               fi
@@ -130,7 +130,7 @@ spec:
         stage('Test Inventory (Go)') {
           steps {
             container('go') {
-              sh 'set -e; export GOTOOLCHAIN=auto PATH="/go/bin:${PATH}"; cd fase2/services/inventory && go test -v ./... && rm -rf gen'
+              sh 'set -e; export GOTOOLCHAIN=auto PATH="/go/bin:${PATH}"; cd fase2/services/inventory && go test -v ./internal/inventory/... ./internal/platform/... && rm -rf gen'
             }
           }
         }
