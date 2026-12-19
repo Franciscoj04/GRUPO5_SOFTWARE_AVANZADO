@@ -1,0 +1,15 @@
+{
+  "type": "record",
+  "name": "PagoAprobado",
+  "namespace": "ticketera.events",
+  "doc": "Pagos aprobó el cobro de la orden.",
+  "fields": [
+    {"name": "event_id", "type": "string"},
+    {"name": "correlation_id", "type": "string"},
+    {"name": "occurred_at", "type": {"type": "long", "logicalType": "timestamp-millis"}},
+    {"name": "pago_id", "type": "string"},
+    {"name": "orden_id", "type": "string"},
+    {"name": "monto_centavos", "type": "long"},
+    {"name": "moneda", "type": "string"}
+  ]
+}

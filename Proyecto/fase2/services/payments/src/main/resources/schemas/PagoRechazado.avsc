@@ -1,0 +1,15 @@
+{
+  "type": "record",
+  "name": "PagoRechazado",
+  "namespace": "ticketera.events",
+  "doc": "Pagos rechazó el cobro; dispara la compensación (liberar asiento, cancelar orden).",
+  "fields": [
+    {"name": "event_id", "type": "string"},
+    {"name": "correlation_id", "type": "string"},
+    {"name": "occurred_at", "type": {"type": "long", "logicalType": "timestamp-millis"}},
+    {"name": "pago_id", "type": "string"},
+    {"name": "orden_id", "type": "string"},
+    {"name": "motivo", "type": {"type": "enum", "name": "MotivoRechazo", "symbols": ["TARJETA_RECHAZADA", "FONDOS_INSUFICIENTES", "ERROR_TECNICO"]}},
+    {"name": "detalle", "type": ["null", "string"], "default": null}
+  ]
+}

@@ -1,0 +1,18 @@
+flowchart LR
+  DEV["GitHub Repo<br/>PR aprobado -> develop/main"] --> TRG["Jenkins Controller<br/>(Webhook / Build)"]
+
+  subgraph K8S["Kubernetes (kubeadm) - Agente Pod efimero"]
+    direction LR
+    S1["1. Checkout<br/>commit SHA corto"] --> S2["2. Build & Unit Tests<br/>Go (monolito/inventory)<br/>Maven + Java 21 (payments)"]
+    S2 --> S3["3. Validacion Contratos<br/>proto / avsc"]
+    S3 --> S4["4. Docker Build & Push<br/>Tag: :&lt;git-sha&gt; (no-root)"]
+    S4 --> S5["5. Deploy Helm<br/>helm upgrade --install<br/>--atomic / --wait"]
+    S5 --> S6["6. Smoke Check<br/>readiness / gRPC Health"]
+  end
+
+  TRG --> S1
+  S4 --> REG[("Container Registry<br/>imagenes :&lt;git-sha&gt;")]
+  S5 --> APP["Namespace aplicacion<br/>monolito | inventory | payments"]
+  S6 -->|OK| OK["Release exitoso<br/>Tag v2.0.0 en cierre"]
+  S6 -->|Falla| RB["helm rollback &lt;release&gt; &lt;rev&gt;<br/>Evidencia en Jenkins"]
+  RB --> APP
