@@ -16,6 +16,7 @@ spec:
   template:
     metadata: { labels: { app: redis } }
     spec:
+      nodeSelector: { rol: datos }   # estado local (PVC) fijo a un nodo; el drenaje se prueba en el otro worker
       containers:
         - name: redis
           image: redis:7-alpine

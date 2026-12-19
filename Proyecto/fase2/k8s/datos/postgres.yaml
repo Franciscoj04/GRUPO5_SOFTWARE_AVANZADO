@@ -18,6 +18,7 @@ spec:
   template:
     metadata: { labels: { app: postgres-monolito } }
     spec:
+      nodeSelector: { rol: datos }   # estado local (PVC) fijo a un nodo; el drenaje se prueba en el otro worker
       containers:
         - name: postgres
           image: postgres:16-alpine
@@ -55,6 +56,7 @@ spec:
   template:
     metadata: { labels: { app: postgres-inventory } }
     spec:
+      nodeSelector: { rol: datos }   # estado local (PVC) fijo a un nodo; el drenaje se prueba en el otro worker
       containers:
         - name: postgres
           image: postgres:16-alpine
@@ -88,6 +90,7 @@ spec:
   template:
     metadata: { labels: { app: postgres-payments } }
     spec:
+      nodeSelector: { rol: datos }   # estado local (PVC) fijo a un nodo; el drenaje se prueba en el otro worker
       containers:
         - name: postgres
           image: postgres:16-alpine

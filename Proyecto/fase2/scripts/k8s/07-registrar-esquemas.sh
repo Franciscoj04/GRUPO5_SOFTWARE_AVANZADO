@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Registra los .avsc de Fase 1 (sin cambios) en el Schema Registry del clúster. Subject = <Topic>-value.
 set -euo pipefail
-PY=$(command -v python3 || command -v python)
+PY=""; for c in python3 python py; do if "$c" -c 'import sys' >/dev/null 2>&1; then PY=$c; break; fi; done
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 kubectl -n plataforma port-forward svc/schema-registry 18081:8081 >/dev/null & PF=$!
 trap 'kill $PF 2>/dev/null || true' EXIT

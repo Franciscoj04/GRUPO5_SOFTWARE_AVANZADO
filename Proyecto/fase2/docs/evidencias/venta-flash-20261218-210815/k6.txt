@@ -1,0 +1,440 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: venta_flash.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 500 max VUs, 2m30s max duration (incl. graceful stop):
+              * venta_flash: 500 looping VUs for 2m0s (gracefulStop: 30s)
+
+time="2026-12-18T21:08:19-06:00" level=info msg="Cargados 1000 asientos libres para evento 76741c1c-ea1c-4132-94bc-4596c78b0a3f" source=console
+
+running (0m00.8s), 500/500 VUs, 0 complete and 0 interrupted iterations
+venta_flash   [   0% ] 500 VUs  0m00.2s/2m0s
+
+running (0m01.8s), 500/500 VUs, 378 complete and 0 interrupted iterations
+venta_flash   [   1% ] 500 VUs  0m01.2s/2m0s
+
+running (0m02.8s), 500/500 VUs, 1304 complete and 0 interrupted iterations
+venta_flash   [   2% ] 500 VUs  0m02.2s/2m0s
+
+running (0m03.8s), 500/500 VUs, 2253 complete and 0 interrupted iterations
+venta_flash   [   3% ] 500 VUs  0m03.2s/2m0s
+
+running (0m04.8s), 500/500 VUs, 3479 complete and 0 interrupted iterations
+venta_flash   [   3% ] 500 VUs  0m04.2s/2m0s
+time="2026-12-18T21:08:24-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:08:24-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:08:24-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:08:24-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:08:24-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:08:24-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:08:24-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+
+running (0m05.8s), 500/500 VUs, 4666 complete and 0 interrupted iterations
+venta_flash   [   4% ] 500 VUs  0m05.2s/2m0s
+
+running (0m06.8s), 500/500 VUs, 5889 complete and 0 interrupted iterations
+venta_flash   [   5% ] 500 VUs  0m06.2s/2m0s
+
+running (0m07.8s), 500/500 VUs, 7173 complete and 0 interrupted iterations
+venta_flash   [   6% ] 500 VUs  0m07.2s/2m0s
+
+running (0m08.8s), 500/500 VUs, 8535 complete and 0 interrupted iterations
+venta_flash   [   7% ] 500 VUs  0m08.2s/2m0s
+
+running (0m09.8s), 500/500 VUs, 9864 complete and 0 interrupted iterations
+venta_flash   [   8% ] 500 VUs  0m09.2s/2m0s
+
+running (0m10.8s), 500/500 VUs, 11136 complete and 0 interrupted iterations
+venta_flash   [   8% ] 500 VUs  0m10.2s/2m0s
+
+running (0m11.8s), 500/500 VUs, 12464 complete and 0 interrupted iterations
+venta_flash   [   9% ] 500 VUs  0m11.2s/2m0s
+
+running (0m12.8s), 500/500 VUs, 13769 complete and 0 interrupted iterations
+venta_flash   [  10% ] 500 VUs  0m12.2s/2m0s
+
+running (0m13.8s), 500/500 VUs, 15064 complete and 0 interrupted iterations
+venta_flash   [  11% ] 500 VUs  0m13.2s/2m0s
+
+running (0m14.8s), 500/500 VUs, 16344 complete and 0 interrupted iterations
+venta_flash   [  12% ] 500 VUs  0m14.2s/2m0s
+
+running (0m15.8s), 500/500 VUs, 17663 complete and 0 interrupted iterations
+venta_flash   [  13% ] 500 VUs  0m15.2s/2m0s
+
+running (0m16.8s), 500/500 VUs, 18909 complete and 0 interrupted iterations
+venta_flash   [  13% ] 500 VUs  0m16.2s/2m0s
+
+running (0m17.8s), 500/500 VUs, 20133 complete and 0 interrupted iterations
+venta_flash   [  14% ] 500 VUs  0m17.2s/2m0s
+
+running (0m18.8s), 500/500 VUs, 21446 complete and 0 interrupted iterations
+venta_flash   [  15% ] 500 VUs  0m18.2s/2m0s
+
+running (0m19.8s), 500/500 VUs, 22721 complete and 0 interrupted iterations
+venta_flash   [  16% ] 500 VUs  0m19.2s/2m0s
+
+running (0m20.8s), 500/500 VUs, 24000 complete and 0 interrupted iterations
+venta_flash   [  17% ] 500 VUs  0m20.2s/2m0s
+
+running (0m21.8s), 500/500 VUs, 25333 complete and 0 interrupted iterations
+venta_flash   [  18% ] 500 VUs  0m21.2s/2m0s
+
+running (0m22.8s), 500/500 VUs, 26605 complete and 0 interrupted iterations
+venta_flash   [  18% ] 500 VUs  0m22.2s/2m0s
+
+running (0m23.8s), 500/500 VUs, 27918 complete and 0 interrupted iterations
+venta_flash   [  19% ] 500 VUs  0m23.2s/2m0s
+
+running (0m24.8s), 500/500 VUs, 29204 complete and 0 interrupted iterations
+venta_flash   [  20% ] 500 VUs  0m24.2s/2m0s
+
+running (0m25.8s), 500/500 VUs, 30537 complete and 0 interrupted iterations
+venta_flash   [  21% ] 500 VUs  0m25.2s/2m0s
+
+running (0m26.8s), 500/500 VUs, 31831 complete and 0 interrupted iterations
+venta_flash   [  22% ] 500 VUs  0m26.2s/2m0s
+
+running (0m27.8s), 500/500 VUs, 33152 complete and 0 interrupted iterations
+venta_flash   [  23% ] 500 VUs  0m27.2s/2m0s
+
+running (0m28.8s), 500/500 VUs, 34406 complete and 0 interrupted iterations
+venta_flash   [  23% ] 500 VUs  0m28.2s/2m0s
+
+running (0m29.8s), 500/500 VUs, 35711 complete and 0 interrupted iterations
+venta_flash   [  24% ] 500 VUs  0m29.2s/2m0s
+
+running (0m30.8s), 500/500 VUs, 37072 complete and 0 interrupted iterations
+venta_flash   [  25% ] 500 VUs  0m30.2s/2m0s
+
+running (0m31.8s), 500/500 VUs, 38371 complete and 0 interrupted iterations
+venta_flash   [  26% ] 500 VUs  0m31.2s/2m0s
+
+running (0m32.8s), 500/500 VUs, 39661 complete and 0 interrupted iterations
+venta_flash   [  27% ] 500 VUs  0m32.2s/2m0s
+
+running (0m33.8s), 500/500 VUs, 40947 complete and 0 interrupted iterations
+venta_flash   [  28% ] 500 VUs  0m33.2s/2m0s
+
+running (0m34.8s), 500/500 VUs, 42232 complete and 0 interrupted iterations
+venta_flash   [  28% ] 500 VUs  0m34.2s/2m0s
+
+running (0m35.8s), 500/500 VUs, 43488 complete and 0 interrupted iterations
+venta_flash   [  29% ] 500 VUs  0m35.2s/2m0s
+
+running (0m36.8s), 500/500 VUs, 44775 complete and 0 interrupted iterations
+venta_flash   [  30% ] 500 VUs  0m36.2s/2m0s
+
+running (0m37.8s), 500/500 VUs, 46041 complete and 0 interrupted iterations
+venta_flash   [  31% ] 500 VUs  0m37.2s/2m0s
+
+running (0m38.8s), 500/500 VUs, 47347 complete and 0 interrupted iterations
+venta_flash   [  32% ] 500 VUs  0m38.2s/2m0s
+
+running (0m39.8s), 500/500 VUs, 48647 complete and 0 interrupted iterations
+venta_flash   [  33% ] 500 VUs  0m39.2s/2m0s
+
+running (0m40.8s), 500/500 VUs, 50055 complete and 0 interrupted iterations
+venta_flash   [  33% ] 500 VUs  0m40.2s/2m0s
+
+running (0m41.8s), 500/500 VUs, 52355 complete and 0 interrupted iterations
+venta_flash   [  34% ] 500 VUs  0m41.2s/2m0s
+
+running (0m42.8s), 500/500 VUs, 55016 complete and 0 interrupted iterations
+venta_flash   [  35% ] 500 VUs  0m42.2s/2m0s
+
+running (0m43.8s), 500/500 VUs, 57613 complete and 0 interrupted iterations
+venta_flash   [  36% ] 500 VUs  0m43.2s/2m0s
+
+running (0m44.8s), 500/500 VUs, 60187 complete and 0 interrupted iterations
+venta_flash   [  37% ] 500 VUs  0m44.2s/2m0s
+
+running (0m45.8s), 500/500 VUs, 62802 complete and 0 interrupted iterations
+venta_flash   [  38% ] 500 VUs  0m45.2s/2m0s
+
+running (0m46.8s), 500/500 VUs, 65394 complete and 0 interrupted iterations
+venta_flash   [  38% ] 500 VUs  0m46.2s/2m0s
+
+running (0m47.8s), 500/500 VUs, 68004 complete and 0 interrupted iterations
+venta_flash   [  39% ] 500 VUs  0m47.2s/2m0s
+
+running (0m48.8s), 500/500 VUs, 70635 complete and 0 interrupted iterations
+venta_flash   [  40% ] 500 VUs  0m48.2s/2m0s
+
+running (0m49.8s), 500/500 VUs, 73277 complete and 0 interrupted iterations
+venta_flash   [  41% ] 500 VUs  0m49.2s/2m0s
+
+running (0m50.8s), 500/500 VUs, 75937 complete and 0 interrupted iterations
+venta_flash   [  42% ] 500 VUs  0m50.2s/2m0s
+
+running (0m51.8s), 500/500 VUs, 78553 complete and 0 interrupted iterations
+venta_flash   [  43% ] 500 VUs  0m51.2s/2m0s
+
+running (0m52.8s), 500/500 VUs, 81252 complete and 0 interrupted iterations
+venta_flash   [  43% ] 500 VUs  0m52.2s/2m0s
+
+running (0m53.8s), 500/500 VUs, 82964 complete and 0 interrupted iterations
+venta_flash   [  44% ] 500 VUs  0m53.2s/2m0s
+
+running (0m54.8s), 500/500 VUs, 84336 complete and 0 interrupted iterations
+venta_flash   [  45% ] 500 VUs  0m54.2s/2m0s
+
+running (0m55.8s), 500/500 VUs, 85728 complete and 0 interrupted iterations
+venta_flash   [  46% ] 500 VUs  0m55.2s/2m0s
+
+running (0m56.8s), 500/500 VUs, 87061 complete and 0 interrupted iterations
+venta_flash   [  47% ] 500 VUs  0m56.2s/2m0s
+
+running (0m57.8s), 500/500 VUs, 88321 complete and 0 interrupted iterations
+venta_flash   [  48% ] 500 VUs  0m57.2s/2m0s
+
+running (0m58.8s), 500/500 VUs, 89570 complete and 0 interrupted iterations
+venta_flash   [  48% ] 500 VUs  0m58.2s/2m0s
+
+running (0m59.8s), 500/500 VUs, 90774 complete and 0 interrupted iterations
+venta_flash   [  49% ] 500 VUs  0m59.2s/2m0s
+
+running (1m00.8s), 500/500 VUs, 92034 complete and 0 interrupted iterations
+venta_flash   [  50% ] 500 VUs  1m00.2s/2m0s
+
+running (1m01.8s), 500/500 VUs, 93221 complete and 0 interrupted iterations
+venta_flash   [  51% ] 500 VUs  1m01.2s/2m0s
+
+running (1m02.8s), 500/500 VUs, 94452 complete and 0 interrupted iterations
+venta_flash   [  52% ] 500 VUs  1m02.2s/2m0s
+
+running (1m03.8s), 500/500 VUs, 95675 complete and 0 interrupted iterations
+venta_flash   [  53% ] 500 VUs  1m03.2s/2m0s
+
+running (1m04.8s), 500/500 VUs, 96902 complete and 0 interrupted iterations
+venta_flash   [  53% ] 500 VUs  1m04.2s/2m0s
+
+running (1m05.8s), 500/500 VUs, 98178 complete and 0 interrupted iterations
+venta_flash   [  54% ] 500 VUs  1m05.2s/2m0s
+
+running (1m06.8s), 500/500 VUs, 99394 complete and 0 interrupted iterations
+venta_flash   [  55% ] 500 VUs  1m06.2s/2m0s
+
+running (1m07.8s), 500/500 VUs, 100675 complete and 0 interrupted iterations
+venta_flash   [  56% ] 500 VUs  1m07.2s/2m0s
+
+running (1m08.8s), 500/500 VUs, 101946 complete and 0 interrupted iterations
+venta_flash   [  57% ] 500 VUs  1m08.2s/2m0s
+
+running (1m09.8s), 500/500 VUs, 103225 complete and 0 interrupted iterations
+venta_flash   [  58% ] 500 VUs  1m09.2s/2m0s
+
+running (1m10.8s), 500/500 VUs, 104524 complete and 0 interrupted iterations
+venta_flash   [  58% ] 500 VUs  1m10.2s/2m0s
+
+running (1m11.8s), 500/500 VUs, 105782 complete and 0 interrupted iterations
+venta_flash   [  59% ] 500 VUs  1m11.2s/2m0s
+
+running (1m12.8s), 500/500 VUs, 107110 complete and 0 interrupted iterations
+venta_flash   [  60% ] 500 VUs  1m12.2s/2m0s
+
+running (1m13.8s), 500/500 VUs, 108429 complete and 0 interrupted iterations
+venta_flash   [  61% ] 500 VUs  1m13.2s/2m0s
+
+running (1m14.8s), 500/500 VUs, 109673 complete and 0 interrupted iterations
+venta_flash   [  62% ] 500 VUs  1m14.2s/2m0s
+
+running (1m15.8s), 500/500 VUs, 110976 complete and 0 interrupted iterations
+venta_flash   [  63% ] 500 VUs  1m15.2s/2m0s
+
+running (1m16.8s), 500/500 VUs, 112275 complete and 0 interrupted iterations
+venta_flash   [  63% ] 500 VUs  1m16.2s/2m0s
+
+running (1m17.8s), 500/500 VUs, 113556 complete and 0 interrupted iterations
+venta_flash   [  64% ] 500 VUs  1m17.2s/2m0s
+
+running (1m18.8s), 500/500 VUs, 114752 complete and 0 interrupted iterations
+venta_flash   [  65% ] 500 VUs  1m18.2s/2m0s
+
+running (1m19.8s), 500/500 VUs, 116034 complete and 0 interrupted iterations
+venta_flash   [  66% ] 500 VUs  1m19.2s/2m0s
+
+running (1m20.8s), 500/500 VUs, 117309 complete and 0 interrupted iterations
+venta_flash   [  67% ] 500 VUs  1m20.2s/2m0s
+
+running (1m21.8s), 500/500 VUs, 118580 complete and 0 interrupted iterations
+venta_flash   [  68% ] 500 VUs  1m21.2s/2m0s
+
+running (1m22.8s), 500/500 VUs, 119852 complete and 0 interrupted iterations
+venta_flash   [  68% ] 500 VUs  1m22.2s/2m0s
+
+running (1m23.8s), 500/500 VUs, 121151 complete and 0 interrupted iterations
+venta_flash   [  69% ] 500 VUs  1m23.2s/2m0s
+
+running (1m24.8s), 500/500 VUs, 122364 complete and 0 interrupted iterations
+venta_flash   [  70% ] 500 VUs  1m24.2s/2m0s
+
+running (1m25.8s), 500/500 VUs, 123659 complete and 0 interrupted iterations
+venta_flash   [  71% ] 500 VUs  1m25.2s/2m0s
+
+running (1m26.8s), 500/500 VUs, 124932 complete and 0 interrupted iterations
+venta_flash   [  72% ] 500 VUs  1m26.2s/2m0s
+
+running (1m27.8s), 500/500 VUs, 126164 complete and 0 interrupted iterations
+venta_flash   [  73% ] 500 VUs  1m27.2s/2m0s
+
+running (1m28.8s), 500/500 VUs, 127484 complete and 0 interrupted iterations
+venta_flash   [  73% ] 500 VUs  1m28.2s/2m0s
+
+running (1m29.8s), 500/500 VUs, 128773 complete and 0 interrupted iterations
+venta_flash   [  74% ] 500 VUs  1m29.2s/2m0s
+
+running (1m30.8s), 500/500 VUs, 130076 complete and 0 interrupted iterations
+venta_flash   [  75% ] 500 VUs  1m30.2s/2m0s
+
+running (1m31.8s), 500/500 VUs, 131349 complete and 0 interrupted iterations
+venta_flash   [  76% ] 500 VUs  1m31.2s/2m0s
+
+running (1m32.8s), 500/500 VUs, 132647 complete and 0 interrupted iterations
+venta_flash   [  77% ] 500 VUs  1m32.2s/2m0s
+
+running (1m33.8s), 500/500 VUs, 133948 complete and 0 interrupted iterations
+venta_flash   [  78% ] 500 VUs  1m33.2s/2m0s
+
+running (1m34.8s), 500/500 VUs, 135237 complete and 0 interrupted iterations
+venta_flash   [  78% ] 500 VUs  1m34.2s/2m0s
+
+running (1m35.8s), 500/500 VUs, 136534 complete and 0 interrupted iterations
+venta_flash   [  79% ] 500 VUs  1m35.2s/2m0s
+
+running (1m36.8s), 500/500 VUs, 137762 complete and 0 interrupted iterations
+venta_flash   [  80% ] 500 VUs  1m36.2s/2m0s
+
+running (1m37.8s), 500/500 VUs, 139046 complete and 0 interrupted iterations
+venta_flash   [  81% ] 500 VUs  1m37.2s/2m0s
+
+running (1m38.8s), 500/500 VUs, 140342 complete and 0 interrupted iterations
+venta_flash   [  82% ] 500 VUs  1m38.2s/2m0s
+
+running (1m39.8s), 500/500 VUs, 141623 complete and 0 interrupted iterations
+venta_flash   [  83% ] 500 VUs  1m39.2s/2m0s
+
+running (1m40.8s), 500/500 VUs, 142856 complete and 0 interrupted iterations
+venta_flash   [  83% ] 500 VUs  1m40.2s/2m0s
+
+running (1m41.8s), 500/500 VUs, 143994 complete and 0 interrupted iterations
+venta_flash   [  84% ] 500 VUs  1m41.2s/2m0s
+
+running (1m42.8s), 500/500 VUs, 145238 complete and 0 interrupted iterations
+venta_flash   [  85% ] 500 VUs  1m42.2s/2m0s
+
+running (1m43.8s), 500/500 VUs, 146490 complete and 0 interrupted iterations
+venta_flash   [  86% ] 500 VUs  1m43.2s/2m0s
+
+running (1m44.8s), 500/500 VUs, 147720 complete and 0 interrupted iterations
+venta_flash   [  87% ] 500 VUs  1m44.2s/2m0s
+
+running (1m45.8s), 500/500 VUs, 148960 complete and 0 interrupted iterations
+venta_flash   [  88% ] 500 VUs  1m45.2s/2m0s
+
+running (1m46.8s), 500/500 VUs, 150219 complete and 0 interrupted iterations
+venta_flash   [  88% ] 500 VUs  1m46.2s/2m0s
+
+running (1m47.8s), 500/500 VUs, 151491 complete and 0 interrupted iterations
+venta_flash   [  89% ] 500 VUs  1m47.2s/2m0s
+
+running (1m48.8s), 500/500 VUs, 152744 complete and 0 interrupted iterations
+venta_flash   [  90% ] 500 VUs  1m48.2s/2m0s
+
+running (1m49.8s), 500/500 VUs, 154024 complete and 0 interrupted iterations
+venta_flash   [  91% ] 500 VUs  1m49.2s/2m0s
+
+running (1m50.8s), 500/500 VUs, 155334 complete and 0 interrupted iterations
+venta_flash   [  92% ] 500 VUs  1m50.2s/2m0s
+
+running (1m51.8s), 500/500 VUs, 156597 complete and 0 interrupted iterations
+venta_flash   [  93% ] 500 VUs  1m51.2s/2m0s
+
+running (1m52.8s), 500/500 VUs, 157893 complete and 0 interrupted iterations
+venta_flash   [  93% ] 500 VUs  1m52.2s/2m0s
+
+running (1m53.8s), 500/500 VUs, 159171 complete and 0 interrupted iterations
+venta_flash   [  94% ] 500 VUs  1m53.2s/2m0s
+
+running (1m54.8s), 500/500 VUs, 160410 complete and 0 interrupted iterations
+venta_flash   [  95% ] 500 VUs  1m54.2s/2m0s
+
+running (1m55.8s), 500/500 VUs, 161561 complete and 0 interrupted iterations
+venta_flash   [  96% ] 500 VUs  1m55.2s/2m0s
+
+running (1m56.8s), 500/500 VUs, 162770 complete and 0 interrupted iterations
+venta_flash   [  97% ] 500 VUs  1m56.2s/2m0s
+
+running (1m57.8s), 500/500 VUs, 164022 complete and 0 interrupted iterations
+venta_flash   [  98% ] 500 VUs  1m57.2s/2m0s
+
+running (1m58.8s), 500/500 VUs, 165257 complete and 0 interrupted iterations
+venta_flash   [  98% ] 500 VUs  1m58.2s/2m0s
+
+running (1m59.8s), 500/500 VUs, 166501 complete and 0 interrupted iterations
+venta_flash   [  99% ] 500 VUs  1m59.2s/2m0s
+
+running (2m00.8s), 301/500 VUs, 167784 complete and 0 interrupted iterations
+venta_flash ↓ [ 100% ] 500 VUs  2m0s
+
+
+  █ THRESHOLDS 
+
+    reservar_asiento_duration
+    ✗ 'p(95)<=300' p(95)=794ms
+
+    technical_error_rate
+    ✗ 'rate<0.01' rate=9.71%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 169104 1396.913795/s
+    checks_succeeded...: 90.26% 152641 out of 169104
+    checks_failed......: 9.73%  16463 out of 169104
+
+    ✗ CrearOrden OK o conflicto
+      ↳  86% — ✓ 892 / ✗ 134
+    ✗ ReservarAsiento OK o conflicto de negocio
+      ↳  90% — ✓ 151749 / ✗ 16329
+
+    CUSTOM
+    ordenes_ok.....................: 892    7.368525/s
+    reservar_asiento_duration......: avg=253.13ms min=0s       med=165ms    max=3s       p(90)=590ms    p(95)=794ms   
+    reservas_ok....................: 1026   8.475456/s
+    seat_conflicts.................: 150723 1245.074262/s
+    technical_error_rate...........: 9.71%  16329 out of 168078
+
+    HTTP
+    http_req_duration..............: avg=561.36ms min=561.36ms med=561.36ms max=561.36ms p(90)=561.36ms p(95)=561.36ms
+      { expected_response:true }...: avg=561.36ms min=561.36ms med=561.36ms max=561.36ms p(90)=561.36ms p(95)=561.36ms
+    http_req_failed................: 0.00%  0 out of 1
+    http_reqs......................: 1      0.008261/s
+
+    EXECUTION
+    iteration_duration.............: avg=357.48ms min=100ms    med=267.31ms max=5s       p(90)=695.62ms p(95)=899.5ms 
+    iterations.....................: 168085 1388.496164/s
+    vus............................: 301    min=301             max=500
+    vus_max........................: 500    min=500             max=500
+
+    NETWORK
+    data_received..................: 5.0 MB 42 kB/s
+    data_sent......................: 20 MB  164 kB/s
+
+    GRPC
+    grpc_req_duration..............: avg=252.51ms min=0s       med=163.96ms max=3s       p(90)=589.78ms p(95)=794.08ms
+
+
+
+
+running (2m01.1s), 000/500 VUs, 168085 complete and 0 interrupted iterations
+venta_flash ✓ [ 100% ] 500 VUs  2m0s
+time="2026-12-18T21:10:20-06:00" level=error msg="thresholds on metrics 'reservar_asiento_duration, technical_error_rate' have been crossed"

@@ -5,8 +5,14 @@ name: ticketera-fase2
 nodes:
   - role: control-plane
     image: kindest/node:v1.37.0
-  - role: worker
+  - role: worker                      # worker "de datos": aloja PostgreSQL/Redis/Keycloak (volúmenes locales)
     image: kindest/node:v1.37.0
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "rol=datos"
     extraPortMappings:
       - { containerPort: 30080, hostPort: 30080 }   # fachada Envoy (gRPC)
       - { containerPort: 32001, hostPort: 32001 }   # Grafana

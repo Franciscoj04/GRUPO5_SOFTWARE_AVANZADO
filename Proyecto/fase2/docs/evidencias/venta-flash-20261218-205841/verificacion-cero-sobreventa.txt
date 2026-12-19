@@ -1,0 +1,1 @@
+./venta-flash.sh: line 23: ./verificar-cero-sobreventa.sh: No such file or directory

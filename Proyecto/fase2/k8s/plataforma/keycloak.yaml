@@ -17,6 +17,7 @@ spec:
   template:
     metadata: { labels: { app: keycloak } }
     spec:
+      nodeSelector: { rol: datos }   # estado local (PVC) fijo a un nodo; el drenaje se prueba en el otro worker
       containers:
         - name: keycloak
           image: quay.io/keycloak/keycloak:26.0
