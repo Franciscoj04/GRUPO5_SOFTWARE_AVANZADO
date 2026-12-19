@@ -1,6 +1,7 @@
 replicaCount: 2
 image: { repository: docker.io/franciscoj04/ticketera-inventory, tag: latest, pullPolicy: IfNotPresent }
 imagePullSecrets: []
+preStopSeconds: 8
 terminationGracePeriodSeconds: 30
 service: { grpcPort: 50052 }
 probes:

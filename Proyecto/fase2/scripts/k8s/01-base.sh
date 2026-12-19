@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 kubectl apply -f "$ROOT/k8s/base/00-namespaces.yaml"
 
-# Nodo "de datos": si ningún nodo tiene la etiqueta rol=datos (clúster no creado con kind-config), etiqueta el primer worker.
+# Nodo "de datos": si ningÃºn nodo tiene la etiqueta rol=datos (clÃºster no creado con kind-config), etiqueta el primer worker.
 if ! kubectl get nodes -l rol=datos --no-headers 2>/dev/null | grep -q .; then
   W=$(kubectl get nodes --no-headers -l '!node-role.kubernetes.io/control-plane' | awk 'NR==1{print $1}'); kubectl label node "$W" rol=datos --overwrite
 fi

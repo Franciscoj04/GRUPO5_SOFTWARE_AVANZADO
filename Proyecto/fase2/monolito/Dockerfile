@@ -11,7 +11,7 @@ RUN go mod download
 COPY . .
 RUN protoc -I proto --go_out=. --go_opt=module=ticketera \
     --go-grpc_out=. --go-grpc_opt=module=ticketera proto/ticketera.proto
-RUN go test ./internal/platform/resilience ./internal/orders/... ./internal/bootstrap \
+RUN go test ./internal/platform/resilience ./internal/platform/metrics ./internal/orders/... ./internal/bootstrap \
  && CGO_ENABLED=0 GOOS=linux go build -o /monolito ./cmd/server \
  && go build -o /bin/publicar-evento ./cmd/publicar-evento \
  && go build -o /bin/prueba-concurrencia ./cmd/prueba-concurrencia

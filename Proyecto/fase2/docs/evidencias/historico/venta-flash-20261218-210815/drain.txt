@@ -1,5 +1,5 @@
 
-[1;36m[21:08:58][0m Drenando ticketera-fase2-worker2 (sin estado local; los PDB respetan minAvailable=1). NO drenar el nodo rol=datos: aloja las BD (instancia única)
+[1;36m[21:08:58][0m Drenando ticketera-fase2-worker2 (sin estado local; los PDB respetan minAvailable=1). NO drenar el nodo rol=datos: aloja las BD (instancia Ãºnica)
 node/ticketera-fase2-worker2 cordoned
 Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-clhqx, kube-system/kube-proxy-g4vfs, observabilidad/kube-prometheus-stack-prometheus-node-exporter-z4kvr
 evicting pod aplicacion/monolito-5595dd849d-jpwkm

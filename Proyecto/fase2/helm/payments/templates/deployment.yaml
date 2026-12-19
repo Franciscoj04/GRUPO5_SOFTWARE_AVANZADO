@@ -49,6 +49,8 @@ spec:
             {{- if .Values.metrics.enabled }}
             - { name: metrics, containerPort: {{ .Values.metrics.port }} }
             {{- end }}
+          lifecycle:
+            preStop: { exec: { command: ["sleep", "{{ .Values.preStopSeconds }}"] } }   # deja de recibir tráfico antes de morir (drenaje/rolling update sin errores)
           envFrom:
             - configMapRef: { name: {{ include "svc.name" . }}-config }
             - secretRef: { name: {{ .Values.secretName }} }

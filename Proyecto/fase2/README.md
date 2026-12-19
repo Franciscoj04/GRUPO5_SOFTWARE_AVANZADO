@@ -27,3 +27,9 @@ Las migraciones y validaciones están en
 La integración final requiere coordinar con los otros integrantes los nombres de servicios, puertos,
 Secrets, PostgreSQL, tópicos, rutas de fachada y despliegues Kubernetes/Helm. No contiene claves
 reales ni presupone que infraestructura compartida ya esté desplegada.
+
+## Despliegue en Kubernetes y calificación (Plataforma / Operación)
+- **Levantar y probar todo:** [`docs/manual-calificacion.md`](docs/manual-calificacion.md) (un comando: `scripts/k8s/00-levantar-todo.sh`).
+- Infraestructura: `k8s/` (namespaces, datos, Strimzi, plataforma, observabilidad), `helm/{monolito,inventory,payments}`, `Jenkinsfile`, `observability/grafana/*.json`.
+- Plataforma y decisiones: [`docs/plataforma.md`](docs/plataforma.md), ADR-09 (Kafka/KRaft/RF) y ADR-10 (Outbox por lotes). Resultados: [`docs/reporte-venta-flash.md`](docs/reporte-venta-flash.md). Fallas: [`docs/runbook.md`](docs/runbook.md).
+- Diagrama de despliegue: [`docs/diagrams/k8s-despliegue.mmd`](docs/diagrams/k8s-despliegue.mmd). Evidencias: `docs/evidencias/`.

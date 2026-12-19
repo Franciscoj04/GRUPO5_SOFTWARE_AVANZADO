@@ -27,6 +27,7 @@ step "3. Secrets (aleatorios, no van a git)";  ./04-secrets.sh
 step "4. Kafka (Strimzi KRaft)";               ./02-strimzi.sh
 step "5. Datos: PostgreSQL x3, Redis, Keycloak"; ./05-datos.sh
 step "6. Plataforma: Schema Registry, Envoy, Jenkins"; ./06-plataforma.sh
+step "6b. Registry interno de imágenes"; ./13-registry.sh
 step "7. Esquemas Avro";                        ./07-registrar-esquemas.sh
 step "8. Prometheus + Grafana";                 ./08-observabilidad.sh
 
@@ -39,8 +40,9 @@ if [ -z "${SKIP_BUILD:-}" ]; then
   for n in inventory payments monolito; do kind load docker-image "$REGISTRY/ticketera-$n:$TAG" --name "$CLUSTER"; done
 fi
 step "10. Aplicaciones (helm upgrade --install)"; REGISTRY="$REGISTRY" TAG="$TAG" ./09-apps.sh
-step "11. Evento de la venta flash (1,000 asientos)"; "$FASE2/scripts/calificacion/reset-evento.sh"
-step "12. Credencial kubeconfig-sa en Jenkins"; ./11-jenkins-credenciales.sh || echo "(Jenkins aún no listo; reintentar ./11-jenkins-credenciales.sh)"
+step "11. Migración de datos Fase 1 -> BD propias (Inventario y Pagos)"; ./12-migrar-datos.sh
+step "11b. Evento de la venta flash (1,000 asientos)"; "$FASE2/scripts/calificacion/reset-evento.sh"
+step "12. Credenciales y job en Jenkins"; { ./11-jenkins-credenciales.sh && ./14-jenkins-job.sh; } || echo "(Jenkins aún no listo; reintentar 11-jenkins-credenciales.sh y 14-jenkins-job.sh)"
 step "13. Verificación"; ./99-verificar.sh | tail -n 60
 
 cat <<MSG

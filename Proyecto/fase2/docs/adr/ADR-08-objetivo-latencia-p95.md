@@ -42,3 +42,7 @@ Se establecen los siguientes objetivos de rendimiento **antes de medir**:
 | Corrida | VUs / Duración | p50 | p95 | p99 | Errores técnicos | Asientos vendidos | Duplicados | HPA (min→max) | ¿Cumple objetivo? |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | 500 VUs / 2 min | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente | Pendiente |
+
+## Resultado de la medición (añadido después de medir; la decisión anterior no se modificó)
+Corrida oficial 500 VUs × 2 min con un worker drenado a los 40 s (entorno `kind` local, k6 en la misma máquina): **p95 = 145 ms** (objetivo ≤ 300 ms, cumplido),
+p50 = 69 ms, error técnico 0.05 %, 0 sobreventa, HPA 2 → 8 réplicas. Detalle y hallazgos previos (corridas con p95 de 0.8–1.1 s por CPU limitada en la BD) en `docs/reporte-venta-flash.md`.

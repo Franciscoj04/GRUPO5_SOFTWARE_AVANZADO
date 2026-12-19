@@ -47,10 +47,10 @@ Kafka: `ticketera-kafka-bootstrap.datos.svc.cluster.local:9092`. Redis: `redis.d
 ## Pendiente de validar en un clúster real
 Nada de esto se probó contra un clúster (solo `helm lint`/`template` y validación sintáctica de YAML). Verificar en vivo: versión de Kafka soportada por la versión de Strimzi instalada (`spec.kafka.version`), nombre del puerto de métricas de los pods (`tcp-prometheus`), StorageClass, y que `kubectl top` responda para el HPA.
 
-## Validado en kind local (2026-12-18)
-Clúster `ticketera-fase2` (`k8s/kind-config.yaml`): 1 control-plane + 2 workers. Instalados y en Running: metrics-server, Strimzi 1.4.0
-(Kafka 4.3.0 KRaft, 3 brokers repartidos 2+1, 6 KafkaTopic RF=3), PostgreSQL ×3, Redis, Keycloak, Schema Registry (6 esquemas), Envoy ×2, Jenkins,
-y los 3 charts (2 réplicas, HPA leyendo CPU). Humo con k6 (20 VUs, 20 s) por la fachada Envoy: 0 % de errores técnicos, p95 ReservarAsiento ≈ 5 ms.
-Cambios hechos al validar: API `kafka.strimzi.io/v1` y Kafka 4.3.0 (Strimzi 1.4 ya no acepta `v1beta2`), `ServiceMonitor` condicionado a que exista el CRD,
-selector de antiafinidad corregido. Pendiente: `08-observabilidad.sh` (Prometheus/Grafana) y `kind load` de imágenes con tag `local`.
-**La prueba de humo consumió asientos**: antes de la venta flash oficial, recargar el seed (ver `tests/sql/seed_flash_sale_1000.sql`).
+## Estado y validación (kind local, 2026-12-18)
+Detalle operativo y de calificación: [`manual-calificacion.md`](manual-calificacion.md). Resultados de carga: [`reporte-venta-flash.md`](reporte-venta-flash.md).
+- Clúster `ticketera-fase2` (1 control-plane + 2 workers; worker 1 con etiqueta `rol=datos`). Strimzi 1.4 (Kafka 4.3, API `kafka.strimzi.io/v1`), PostgreSQL×3, Redis, Keycloak, Schema Registry (6 esquemas), Envoy×2, Jenkins, registry interno, Prometheus/Grafana.
+- Los 3 servicios con 2 réplicas, probes gRPC, PDB, antiafinidad, `preStop` y HPA (CPU). El monolito ahora expone `/metrics` (puerto 9091).
+- Migración Strangler Fig real ejecutada como Job (`12-migrar-datos.sh`): Inventario 420 asientos + 420 eventos del event store, con validación.
+- Persistencia comprobada (`prueba-persistencia.sh`), drenaje en pleno ataque, rollback con Helm y 7 fallas ensayadas.
+- Cambios de código/diseño surgidos de las pruebas: Outbox por lotes (ADR-10), CPU de `postgres-inventory`, reconexión en k6, `preStop`, métrica del monolito, permisos de Jenkins (`get namespaces`), selector de antiafinidad corregido, dashboards con variable de datasource.

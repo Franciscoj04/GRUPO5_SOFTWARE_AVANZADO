@@ -1,0 +1,26 @@
+
+[1;36m[21:42:08][0m PostgreSQL (inventory, monolito, payments): contar filas, matar pod, recontar
+  OK   postgres-inventory-0 filas (select count(*) from inventory.asientos): antes=6420 después=6420
+  OK   postgres-inventory-0 marca escrita antes del kill: antes=1 después=1
+  OK   postgres-monolito-0 filas (select count(*) from orders.ordenes): antes=5381 después=5381
+  OK   postgres-monolito-0 marca escrita antes del kill: antes=1 después=1
+  OK   postgres-payments-0 filas (select count(*) from payments.pagos): antes=836 después=836
+  OK   postgres-payments-0 marca escrita antes del kill: antes=1 después=1
+
+[1;36m[21:42:14][0m Redis (AOF + PVC)
+  OK   redis clave marca:persistencia: antes=ok-1797651734 después=ok-1797651734
+
+[1;36m[21:42:15][0m Kafka (3 brokers con PVC): mensajes del tópico PagoAprobado antes/después de matar un broker
+  OK   PagoAprobado offsets totales: antes=1972 después=1972
+
+[1;36m[21:42:29][0m PVC
+NAME                        STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+data-0-ticketera-dual-0     Bound    pvc-5d2e8e55-b622-4594-ae4b-f9cb56177d9c   5Gi        RWO            standard       <unset>                 73m
+data-0-ticketera-dual-1     Bound    pvc-752357b7-4916-4679-b35f-e7c7767132b1   5Gi        RWO            standard       <unset>                 73m
+data-0-ticketera-dual-2     Bound    pvc-7c70c012-c6bf-49b7-9903-be6284167c90   5Gi        RWO            standard       <unset>                 73m
+data-postgres-inventory-0   Bound    pvc-022940f5-33ef-41c1-9814-ae8f4c4c8ac9   5Gi        RWO            standard       <unset>                 21m
+data-postgres-monolito-0    Bound    pvc-a9c775c0-4912-4f0c-be65-46cf3c222d23   5Gi        RWO            standard       <unset>                 35m
+data-postgres-payments-0    Bound    pvc-b7ea4c7d-5fc8-4a17-872d-8782635ac35f   5Gi        RWO            standard       <unset>                 21m
+data-redis-0                Bound    pvc-128e4b44-4560-4dc0-a6c5-0733f693e449   1Gi        RWO            standard       <unset>                 71m
+
+[1;36m[21:42:29][0m RESULTADO: persistencia OK

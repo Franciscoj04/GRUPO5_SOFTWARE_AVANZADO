@@ -1,46 +1,44 @@
-%% Diagrama de despliegue en Kubernetes (nodos, namespaces y réplicas)
-flowchart TB
-  client([Cliente gRPC / k6]) -->|NodePort 30080| envoy
-  subgraph cp["Nodo control-plane (kubeadm)"]
-    api[kube-apiserver / etcd / scheduler]
+%% Diagrama de despliegue en Kubernetes: namespaces, réplicas y nodos (kind: 1 control-plane + 2 workers)
+%% Nodos: CP = control-plane | W1 = worker con etiqueta rol=datos (estado local) | W2 = worker sin estado crítico (el que se drena)
+flowchart LR
+  client(["Cliente gRPC / k6"]) -->|"NodePort 30080"| envoy
+  subgraph plataforma["ns plataforma"]
+    envoy["Envoy fachada x2 (W1+W2, antiafinidad, PDB)"]
+    kc["Keycloak STS (W1)"]
+    sr["Schema Registry (W1)"]
+    jk["Jenkins STS + agentes efímeros (W2)"]
+    reg["Registry interno STS (W2)"]
   end
-  subgraph w1["Worker 1"]
-    direction TB
-    subgraph plat1["ns plataforma"]
-      envoy["envoy x2 (antiafinidad)"]
-      sr[schema-registry]
-      kc[keycloak STS]
-      jk[jenkins + agentes efímeros]
-    end
-    subgraph app1["ns aplicacion"]
-      inv["inventory x2..8 (HPA)"]
-      pay["payments x2..6 (HPA)"]
-      mon["monolito x2..6 (HPA)"]
-    end
-    subgraph dat1["ns datos"]
-      k0[kafka-dual-0..2 (KRaft, RF=3)]
-      pgm[postgres-monolito]
-      pgi[postgres-inventory]
-      pgp[postgres-payments]
-      rd[redis]
-    end
+  subgraph aplicacion["ns aplicacion (réplicas repartidas en W1 y W2)"]
+    inv["inventory x2..8 (HPA 60% CPU)"]
+    mon["monolito x2..6 (HPA 70% CPU)"]
+    pay["payments x2..6 (HPA 70% CPU)"]
   end
-  subgraph w2["Worker 2 (réplicas repartidas por antiafinidad / topologySpread)"]
-    app2["inventory, payments, monolito, envoy (otra réplica de cada uno)"]
-    k2["kafka-dual (2+1 brokers)"]
+  subgraph datos["ns datos"]
+    kafka["Kafka Strimzi KRaft: ticketera-dual-0..2 (RF=3, minISR=2; W1 x2 + W2 x1)"]
+    pgi["postgres-inventory STS+PVC (W1)"]
+    pgm["postgres-monolito STS+PVC (W1)"]
+    pgp["postgres-payments STS+PVC (W1)"]
+    rd["redis STS+PVC AOF (W1)"]
   end
-  subgraph obs["ns observabilidad"]
-    prom[Prometheus] --> graf[Grafana]
+  subgraph observabilidad["ns observabilidad"]
+    prom["Prometheus"] --> graf["Grafana"]
   end
-  envoy -->|ReservarAsiento, ObtenerDisponibilidad| inv
-  envoy -->|resto de métodos| mon
-  mon -->|gRPC + token interno| inv
-  mon -->|OrdenCreada| k0
-  k0 -->|OrdenCreada| pay
-  pay -->|PagoAprobado / PagoRechazado| k0
+  cp["Control-plane (CP): apiserver, etcd, scheduler"]
+  envoy -->|"ReservarAsiento / ObtenerDisponibilidad"| inv
+  envoy -->|"resto de métodos"| mon
+  mon -->|"gRPC + token interno"| inv
+  mon -->|"Outbox: OrdenCreada"| kafka
+  kafka -->|"OrdenCreada"| pay
+  pay -->|"PagoAprobado / PagoRechazado"| kafka
   inv --> pgi
-  pay --> pgp
   mon --> pgm
+  pay --> pgp
   pay --> rd
   mon --> rd
-  prom -.scrape.-> inv & pay & envoy & k0
+  mon --> kc
+  prom -.->|"scrape /metrics"| inv
+  prom -.-> mon
+  prom -.-> pay
+  prom -.-> envoy
+  prom -.-> kafka

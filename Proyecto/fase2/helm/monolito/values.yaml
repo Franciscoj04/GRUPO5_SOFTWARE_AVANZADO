@@ -1,15 +1,17 @@
 replicaCount: 2
 image: { repository: docker.io/franciscoj04/ticketera-monolito, tag: latest, pullPolicy: IfNotPresent }
 imagePullSecrets: []
+preStopSeconds: 8
 terminationGracePeriodSeconds: 30
 service: { grpcPort: 50051 }
 probes:
   grpcPort: 50051
   startup: { periodSeconds: 3, failureThreshold: 40 }
-metrics: { enabled: false, port: 0, path: /metrics, serviceMonitor: false }   # el monolito solo expone :50051
+metrics: { enabled: true, port: 9091, path: /metrics, serviceMonitor: true }   # RED + órdenes por estado (METRICS_ADDR)
 secretName: monolito-secrets    # POSTGRES_PASSWORD, INVENTORY_INTERNAL_TOKEN, QR_SIGNING_SECRET
 config:
   GRPC_PORT: "50051"
+  METRICS_ADDR: ":9091"
   POSTGRES_HOST: postgres-monolito.datos.svc.cluster.local
   POSTGRES_USER: ticketera
   POSTGRES_DB: ticketera_db

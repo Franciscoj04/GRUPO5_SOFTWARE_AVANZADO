@@ -18,7 +18,7 @@ borrar-pods-pagos)
 drenar-nodo)
   if [ "$ACC" = inyectar ]; then
     NODE="${ARG:-$(kubectl get nodes --no-headers -l '!node-role.kubernetes.io/control-plane,rol!=datos' | awk 'NR==1{print $1}')}"
-    echo "$NODE" > "$STATE/nodo_drenado"; log "Drenando $NODE (sin estado local; los PDB respetan minAvailable=1). NO drenar el nodo rol=datos: aloja las BD (instancia única)"
+    echo "$NODE" > "$STATE/nodo_drenado"; log "Drenando $NODE (sin estado local; los PDB respetan minAvailable=1). NO drenar el nodo rol=datos: aloja las BD (instancia Ãºnica)"
     kubectl drain "$NODE" --ignore-daemonsets --delete-emptydir-data --force --timeout=300s
     kubectl get pods -A -o wide --no-headers | grep -E "aplicacion|datos" | awk '{print $1,$2,$4,$8}' | column -t
   else
@@ -81,7 +81,7 @@ latencia)
     sleep 8; echo "$POD" > "$STATE/pod_latencia"
     echo "Esperado: sube p95/p99 en Grafana; el CB/bulkhead/deadline reacciona. Ver ./diagnostico.sh $SVC"
   else
-    POD=$(cat "$STATE/pod_latencia" 2>/dev/null); log "Recreando $POD (elimina la regla netem)"; kubectl -n $NS_APP delete pod "$POD" --wait=false
+    POD=$(cat "$STATE/pod_latencia" 2>/dev/null); log "Recreando $POD (elimina la regla netem)"; kubectl -n $NS_APP delete pod "$POD" --wait=false --ignore-not-found
     kubectl -n $NS_APP rollout status deploy/$SVC --timeout=240s
   fi ;;
 *) echo "Caso desconocido: $CASO"; sed -n '2,7p' "$0"; exit 1 ;;

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"log/slog"
+	"net/http"
 	"net"
 	"os"
 
@@ -12,6 +13,7 @@ import (
 	"ticketera/internal/platform/db"
 	"ticketera/internal/platform/events"
 	"ticketera/internal/platform/logger"
+	"ticketera/internal/platform/metrics"
 	"ticketera/internal/platform/outbox"
 
 	"github.com/coreos/go-oidc/v3/oidc"
@@ -80,9 +82,23 @@ func main() {
 		os.Exit(1)
 	}
 
+	// Métricas RED en HTTP aparte (el puerto gRPC no sirve /metrics). El interceptor de métricas va primero
+	// para medir también las llamadas rechazadas por autenticación.
+	registry := metrics.NewRegistry()
 	grpcServer := grpc.NewServer(
-		grpc.UnaryInterceptor(auth.UnaryAuthInterceptor(verifier)),
+		grpc.ChainUnaryInterceptor(registry.UnaryServerInterceptor(), auth.UnaryAuthInterceptor(verifier)),
 	)
+	metricsAddr := os.Getenv("METRICS_ADDR")
+	if metricsAddr == "" {
+		metricsAddr = ":9091"
+	}
+	go func() {
+		mux := http.NewServeMux()
+		mux.Handle("/metrics", registry.Handler(pgDB))
+		if err := http.ListenAndServe(metricsAddr, mux); err != nil {
+			slog.Error("servidor de métricas detenido", "error", err)
+		}
+	}()
 
 	// Health check estándar gRPC del monolito
 	healthServer := health.NewServer()

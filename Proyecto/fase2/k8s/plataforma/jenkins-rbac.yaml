@@ -39,3 +39,15 @@ kind: RoleBinding
 metadata: { name: jenkins-agent-pods, namespace: plataforma }
 subjects: [{ kind: ServiceAccount, name: jenkins-agent, namespace: plataforma }]
 roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: jenkins-agent-pods }
+---
+# helm upgrade --install --create-namespace consulta el Namespace (recurso de clúster). Solo lectura de namespaces.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: { name: jenkins-namespace-reader }
+rules: [{ apiGroups: [""], resources: ["namespaces"], verbs: ["get","list"] }]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: { name: jenkins-namespace-reader }
+subjects: [{ kind: ServiceAccount, name: jenkins-agent, namespace: plataforma }]
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: jenkins-namespace-reader }

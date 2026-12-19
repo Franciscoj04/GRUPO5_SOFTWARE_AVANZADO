@@ -1,6 +1,8 @@
 # Runbook de Operación — Ticketera Fase 2 (Grupo 5)
 
 Comandos de diagnóstico y remediación rápida para los escenarios clave de calificación (namespaces por defecto: `aplicacion`, `datos`, `plataforma`, `observabilidad`).
+> Para reproducir y practicar estas fallas: `scripts/calificacion/falla.sh` (inyectar/restaurar), `diagnostico.sh` y `ensayo.sh`; ver `docs/manual-calificacion.md` sección 5.
+
 
 ---
 
@@ -10,9 +12,9 @@ Comandos de diagnóstico y remediación rápida para los escenarios clave de cal
 
 **Diagnóstico:**
 ```bash
-kubectl get pods -n aplicacion -l app=payments -o wide
+kubectl get pods -n aplicacion -l app.kubernetes.io/name=payments -o wide
 kubectl describe deployment payments -n aplicacion | tail -n 25
-kubectl logs -n aplicacion -l app=payments --tail=80
+kubectl logs -n aplicacion -l app.kubernetes.io/name=payments --tail=80
 ```
 
 **Acción / Validación:**
@@ -58,8 +60,8 @@ kubectl rollout status deployment/payments -n aplicacion
 ```bash
 kubectl top pods -n aplicacion
 kubectl get hpa -n aplicacion
-kubectl logs -n aplicacion -l app=monolito --tail=100 | grep -E "circuit breaker|DEADLINE|ResourceExhausted"
-kubectl logs -n aplicacion -l app=inventory --tail=100
+kubectl logs -n aplicacion -l app.kubernetes.io/name=monolito --tail=100 | grep -E "circuit breaker|DEADLINE|ResourceExhausted"
+kubectl logs -n aplicacion -l app.kubernetes.io/name=inventory --tail=100
 ```
 
 **Remediación:**
@@ -77,7 +79,7 @@ kubectl logs -n aplicacion -l app=inventory --tail=100
 ```bash
 kubectl get kafka,kafkanodepool,kafkatopic -n datos
 kubectl get pods -n datos -l strimzi.io/cluster
-kubectl logs -n aplicacion -l app=payments --tail=60 | grep -i "kafka"
+kubectl logs -n aplicacion -l app.kubernetes.io/name=payments --tail=60 | grep -i "kafka"
 ```
 
 **Remediación:**

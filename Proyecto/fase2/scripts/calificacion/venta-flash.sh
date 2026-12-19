@@ -23,6 +23,7 @@ kill $WATCH 2>/dev/null || true
 log "Estado final (¿escaló el HPA?)"; kubectl -n $NS_APP get hpa,pods -o wide | tee "$OUT/99-despues.txt"
 MAXREP=$(grep -E "^[a-z]+ +Deployment" "$OUT/hpa-timeline.txt" | awk '{print $6}' | sort -n | tail -n 1)
 log "Máximo de réplicas observado en algún HPA: ${MAXREP:-?}"
+log "Esperando ${ESPERA_SAGA:-45}s a que la Saga (pagos -> confirmación) termine de procesar"; sleep "${ESPERA_SAGA:-45}"
 "$HERE/verificar-cero-sobreventa.sh" "$EV" 2>&1 | tee "$OUT/verificacion-cero-sobreventa.txt"
 log "k6 terminó con código $K6RC (0 = umbrales p95/errores cumplidos). Evidencia en $OUT"
 echo "Para Grafana: capturar ahora los dashboards (rango: últimos 15 min)."

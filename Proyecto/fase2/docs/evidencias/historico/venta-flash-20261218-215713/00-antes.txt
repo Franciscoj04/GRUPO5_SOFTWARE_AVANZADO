@@ -1,0 +1,20 @@
+NAME                                            REFERENCE              TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/inventory   Deployment/inventory   cpu: 0%/60%   2         8         8          79m
+horizontalpodautoscaler.autoscaling/monolito    Deployment/monolito    cpu: 3%/70%   2         6         4          79m
+horizontalpodautoscaler.autoscaling/payments    Deployment/payments    cpu: 3%/70%   2         6         2          79m
+
+NAME                             READY   STATUS    RESTARTS   AGE     IP            NODE                      NOMINATED NODE   READINESS GATES
+pod/inventory-7dfdf676c7-4jz27   1/1     Running   0          3m8s    10.244.2.77   ticketera-fase2-worker2   <none>           <none>
+pod/inventory-7dfdf676c7-9vtt2   1/1     Running   0          5m21s   10.244.2.75   ticketera-fase2-worker2   <none>           <none>
+pod/inventory-7dfdf676c7-df25f   1/1     Running   0          2m53s   10.244.2.78   ticketera-fase2-worker2   <none>           <none>
+pod/inventory-7dfdf676c7-f466h   1/1     Running   0          3m8s    10.244.1.94   ticketera-fase2-worker    <none>           <none>
+pod/inventory-7dfdf676c7-gbvkm   1/1     Running   0          3m23s   10.244.1.93   ticketera-fase2-worker    <none>           <none>
+pod/inventory-7dfdf676c7-lhxcq   1/1     Running   0          2m53s   10.244.1.95   ticketera-fase2-worker    <none>           <none>
+pod/inventory-7dfdf676c7-sd4b9   1/1     Running   0          3m23s   10.244.1.92   ticketera-fase2-worker    <none>           <none>
+pod/inventory-7dfdf676c7-t262z   1/1     Running   0          5m25s   10.244.2.73   ticketera-fase2-worker2   <none>           <none>
+pod/monolito-56ffbb44b9-29bgw    1/1     Running   0          4m47s   10.244.1.90   ticketera-fase2-worker    <none>           <none>
+pod/monolito-56ffbb44b9-4bc9n    1/1     Running   0          4m32s   10.244.1.91   ticketera-fase2-worker    <none>           <none>
+pod/monolito-56ffbb44b9-8z9zg    1/1     Running   0          4m32s   10.244.2.76   ticketera-fase2-worker2   <none>           <none>
+pod/monolito-56ffbb44b9-pjxn8    1/1     Running   0          5m21s   10.244.2.74   ticketera-fase2-worker2   <none>           <none>
+pod/payments-75665fb7b9-kphz9    1/1     Running   0          29m     10.244.1.68   ticketera-fase2-worker    <none>           <none>
+pod/payments-75665fb7b9-vq5mk    1/1     Running   0          29m     10.244.1.67   ticketera-fase2-worker    <none>           <none>
