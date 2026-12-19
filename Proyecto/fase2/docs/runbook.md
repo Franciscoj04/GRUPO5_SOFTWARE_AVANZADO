@@ -75,8 +75,8 @@ kubectl logs -n aplicacion -l app=inventory --tail=100
 
 **Diagnóstico:**
 ```bash
-kubectl get kafka,kafkanodepool,kafkatopic -n plataforma
-kubectl get pods -n plataforma -l strimzi.io/cluster
+kubectl get kafka,kafkanodepool,kafkatopic -n datos
+kubectl get pods -n datos -l strimzi.io/cluster
 kubectl logs -n aplicacion -l app=payments --tail=60 | grep -i "kafka"
 ```
 
