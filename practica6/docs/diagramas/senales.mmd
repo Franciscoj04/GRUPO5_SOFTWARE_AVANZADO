@@ -1,0 +1,11 @@
+flowchart LR
+  k6 -->|HTTP| O[Órdenes]
+  O -->|gRPC + traceparent| I[Inventario]
+  O -->|Kafka + traceparent| K[(ordenes.creadas)] --> P[Pagos]
+  O & I & P -.->|/metrics| PR[Prometheus]
+  KE[kafka-exporter] -.->|lag| PR
+  KSM[kube-state-metrics] -.->|reinicios| PR
+  O & I & P -.->|OTLP| C[OTel Collector] --> J[Jaeger]
+  O & I & P -.->|stdout JSON| AL[Alloy] --> L[Loki]
+  PR --> AM[Alertmanager] --> D[Discord]
+  PR & L & J --> G[Grafana]

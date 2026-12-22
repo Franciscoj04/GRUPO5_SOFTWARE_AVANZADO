@@ -1,0 +1,33 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata: {name: ticketera-alertas, namespace: ticketera}
+spec:
+  groups:
+    - name: ticketera
+      rules:
+        - alert: TasaDeErroresAlta
+          expr: |
+            sum by (service) (rate(ticketera_request_errors_total[1m]))
+              / sum by (service) (rate(ticketera_requests_total[1m])) > 0.05
+          for: 5m
+          labels: {severity: critical, team: ticketera}
+          annotations:
+            summary: "Errores sobre 5% en {{ $labels.service }}"
+            description: "Tasa actual: {{ $value | humanizePercentage }}"
+            dashboard_url: http://localhost:3000/d/p6-negocio
+        - alert: LatenciaP95Alta
+          expr: |
+            histogram_quantile(0.95, sum by (service, le) (rate(ticketera_request_duration_seconds_bucket[2m]))) > 1
+          for: 2m
+          labels: {severity: warning, team: ticketera}
+          annotations:
+            summary: "p95 sobre 1 s en {{ $labels.service }}"
+            description: "p95 actual: {{ $value | humanizeDuration }}"
+            dashboard_url: http://localhost:3000/d/p6-negocio
+        - alert: PodReiniciando
+          expr: increase(kube_pod_container_status_restarts_total{namespace="ticketera"}[10m]) > 0
+          labels: {severity: warning, team: ticketera}
+          annotations:
+            summary: "El pod {{ $labels.pod }} se está reiniciando"
+            description: "Contenedor {{ $labels.container }}"
+            dashboard_url: http://localhost:3000/d/p6-negocio

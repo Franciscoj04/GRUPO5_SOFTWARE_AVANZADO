@@ -1,0 +1,37 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: {name: ordenes, namespace: ticketera}
+spec:
+  selector:
+    matchLabels: {app: ordenes, observability: enabled}
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      honorLabels: true
+---
+# Inventario (Integrante 2): se activa solo cuando exista su Service
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: {name: inventario, namespace: ticketera}
+spec:
+  selector:
+    matchLabels: {app: inventario, observability: enabled}
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      honorLabels: true
+---
+# Pagos (Integrante 3, Spring Boot)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: {name: pagos, namespace: ticketera}
+spec:
+  selector:
+    matchLabels: {app: pagos, observability: enabled}
+  endpoints:
+    - port: http
+      path: /actuator/prometheus
+      interval: 15s
+      honorLabels: true

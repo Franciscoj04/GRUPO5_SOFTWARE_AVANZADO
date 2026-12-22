@@ -1,0 +1,30 @@
+# Igual que Practica 3 más kafkaExporter (expone kafka_consumergroup_lag)
+apiVersion: kafka.strimzi.io/v1
+kind: Kafka
+metadata: {name: ticketera-kafka, namespace: ticketera}
+spec:
+  kafka:
+    version: 4.3.2
+    listeners:
+      - {name: plain, port: 9092, type: internal, tls: false}
+    config:
+      offsets.topic.replication.factor: 1
+      transaction.state.log.replication.factor: 1
+      transaction.state.log.min.isr: 1
+      default.replication.factor: 1
+      min.insync.replicas: 1
+  entityOperator:
+    topicOperator: {}
+    userOperator: {}
+  kafkaExporter:
+    topicRegex: ".*"
+    groupRegex: ".*"
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata: {name: kafka-exporter, namespace: ticketera}
+spec:
+  selector:
+    matchLabels: {strimzi.io/name: ticketera-kafka-kafka-exporter}
+  podMetricsEndpoints:
+    - {port: tcp-prometheus, path: /metrics, interval: 15s}
