@@ -1,0 +1,13 @@
+body { margin: 0; font-family: system-ui, sans-serif; background: #f4f4f7; color: #1c1c28; }
+main { max-width: 30rem; margin: 0 auto; padding: 1rem; }
+header { display: flex; justify-content: space-between; align-items: center; }
+section, label { display: grid; gap: .75rem; }
+button, select, input { font: inherit; padding: .75rem; border: 1px solid #bbb; border-radius: .5rem; background: #fff; color: inherit; }
+button[aria-pressed="true"] { background: #2546c7; color: #fff; }
+button:disabled { opacity: .5; }
+.seats { display: grid; grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr)); gap: .5rem; }
+.bar { position: sticky; bottom: 0; display: grid; gap: .5rem; padding: .5rem 0; background: #f4f4f7; }
+img { width: 100%; image-rendering: pixelated; }
+.good, .bad { padding: 1rem; border-radius: .5rem; font-weight: 600; }
+.good { background: #d7f5dd; }
+.bad { background: #fde0e0; }

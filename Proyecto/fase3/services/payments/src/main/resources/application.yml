@@ -1,0 +1,77 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: payments-service
+  main:
+    banner-mode: "off"
+  task:
+    scheduling:
+      pool:
+        size: 2
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/payments_db}
+    username: ${DB_USER:payments}
+    password: ${DB_PASSWORD:payments}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      connection-timeout: 3000
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/001_schema.sql
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 500ms
+      connect-timeout: 500ms
+  kafka:
+    bootstrap-servers: ${KAFKA_BROKERS:localhost:9092}
+    consumer:
+      group-id: pagos-operacion
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 20          # backpressure: lotes pequeños por poll
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+    listener:
+      ack-mode: manual_immediate
+      concurrency: ${KAFKA_CONCURRENCY:4}   # backpressure: máx. 4 mensajes en vuelo por réplica
+      missing-topics-fatal: false
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+      properties:
+        enable.idempotence: true
+        max.block.ms: 5000
+        request.timeout.ms: 5000
+        delivery.timeout.ms: 10000
+
+management:
+  endpoints:
+    web:
+      base-path: /
+      exposure:
+        include: prometheus
+      path-mapping:
+        prometheus: metrics
+
+payments:
+  schema-registry-url: ${SCHEMA_REGISTRY_URL:http://localhost:8085}
+  grpc:
+    port: 50054
+  dedup:
+    ttl-seconds: 86400
+    lease-seconds: 120
+  outbox:
+    interval-ms: 200
+    batch-size: 50
+
+logging:
+  level:
+    root: INFO
+    org.apache.kafka: WARN

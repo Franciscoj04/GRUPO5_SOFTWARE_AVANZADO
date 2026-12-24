@@ -1,0 +1,55 @@
+# Se combina con monolito/docker-compose.yml. Las rutas relativas parten de monolito/.
+services:
+  keycloak:
+    environment:
+      APP_URL: ${APP_URL:-http://localhost:5173}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?defina DEMO_PASSWORD en fase3/.env}
+    volumes:
+      - ../identity/realm-ticketera.json:/opt/keycloak/data/import/realm-ticketera.json:ro
+
+  monolito:
+    environment:
+      QR_SIGNING_SECRET: ${QR_SIGNING_SECRET:?defina QR_SIGNING_SECRET en fase3/.env}
+
+  envoy:
+    image: envoyproxy/envoy:v1.32-latest
+    command: ["-c", "/etc/envoy/envoy.yaml"]
+    ports:
+      - "8000:8000"
+      - "127.0.0.1:9901:9901"
+    volumes:
+      - ../local/envoy.yaml:/etc/envoy/envoy.yaml:ro
+    depends_on:
+      - monolito
+      - inventory
+
+  payments-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: payments
+      POSTGRES_PASSWORD: ${PAYMENTS_DB_PASSWORD:?defina PAYMENTS_DB_PASSWORD en fase3/.env}
+      POSTGRES_DB: payments_db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payments -d payments_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  payments:
+    build: ../services/payments
+    environment:
+      DB_URL: jdbc:postgresql://payments-postgres:5432/payments_db
+      DB_USER: payments
+      DB_PASSWORD: ${PAYMENTS_DB_PASSWORD}
+      REDIS_HOST: redis
+      KAFKA_BROKERS: kafka:9092
+      SCHEMA_REGISTRY_URL: http://schema-registry:8081
+    depends_on:
+      payments-postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+      schema-registry:
+        condition: service_healthy

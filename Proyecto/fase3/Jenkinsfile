@@ -1,0 +1,217 @@
+pipeline {
+  agent {
+    kubernetes {
+      yaml '''
+apiVersion: v1
+kind: Pod
+spec:
+  serviceAccountName: jenkins-agent
+  containers:
+    - name: go
+      image: golang:1.27-alpine
+      command: ["sleep"]
+      args: ["infinity"]
+      resources:
+        requests: { cpu: "250m", memory: "512Mi" }
+        limits:   { cpu: "1",    memory: "1Gi" }
+    - name: maven
+      image: maven:3.9-eclipse-temurin-21
+      command: ["sleep"]
+      args: ["infinity"]
+      resources:
+        requests: { cpu: "250m", memory: "512Mi" }
+        limits:   { cpu: "1",    memory: "1536Mi" }
+    - name: kaniko
+      image: gcr.io/kaniko-project/executor:debug
+      command: ["sleep"]
+      args: ["infinity"]
+      resources:
+        requests: { cpu: "250m", memory: "512Mi" }
+        limits:   { cpu: "1",    memory: "1536Mi" }
+    - name: helm
+      image: alpine/helm:3
+      command: ["sleep"]
+      args: ["infinity"]
+      resources:
+        requests: { cpu: "100m", memory: "128Mi" }
+        limits:   { cpu: "500m", memory: "256Mi" }
+'''
+    }
+  }
+
+  parameters {
+    string(name: 'REGISTRY', defaultValue: 'docker.io/franciscoj04', description: 'Registro de imágenes (Docker Hub / GHCR / Artifact Registry)')
+    string(name: 'NAMESPACE', defaultValue: 'aplicacion', description: 'Namespace de Kubernetes')
+    string(name: 'MONOLITO_CHART', defaultValue: 'Proyecto/fase2/helm/monolito', description: 'Ruta al chart Helm del monolito')
+    string(name: 'INVENTORY_CHART', defaultValue: 'Proyecto/fase2/helm/inventory', description: 'Ruta al chart Helm de inventory')
+    string(name: 'PAYMENTS_CHART', defaultValue: 'Proyecto/fase2/helm/payments', description: 'Ruta al chart Helm de payments')
+    booleanParam(name: 'REGISTRY_INSECURE', defaultValue: false, description: 'true para el registry interno del clúster (HTTP): Kaniko usa --insecure')
+    booleanParam(name: 'PUSH_AND_DEPLOY', defaultValue: true, description: 'Publicar imágenes y desplegar con Helm')
+    string(name: 'ROLLBACK_RELEASE', defaultValue: '', description: 'Opcional: si se indica (ej. payments), ejecuta helm rollback')
+    string(name: 'ROLLBACK_REVISION', defaultValue: '0', description: 'Revisión destino para helm rollback (0 = anterior)')
+  }
+
+  options {
+    disableConcurrentBuilds()
+    timeout(time: 30, unit: 'MINUTES')
+  }
+
+  environment {
+    REGISTRY_CREDS = credentials('registry-creds')
+    KUBECONFIG_FILE = credentials('kubeconfig-sa')
+  }
+
+  stages {
+    stage('Rollback manual (opcional)') {
+      when { expression { return params.ROLLBACK_RELEASE?.trim() } }
+      steps {
+        container('helm') {
+          sh '''
+            export KUBECONFIG="$KUBECONFIG_FILE"
+            helm history "${ROLLBACK_RELEASE}" -n "${NAMESPACE}"
+            helm rollback "${ROLLBACK_RELEASE}" "${ROLLBACK_REVISION}" -n "${NAMESPACE}" --wait --timeout 5m
+            helm history "${ROLLBACK_RELEASE}" -n "${NAMESPACE}"
+          '''
+        }
+      }
+    }
+
+    stage('Checkout & Tag SHA') {
+      when { expression { return !params.ROLLBACK_RELEASE?.trim() } }
+      steps {
+        checkout scm
+        script {
+          env.SHORT_SHA = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
+          env.MONOLITO_IMAGE  = "${params.REGISTRY}/ticketera-monolito"
+          env.INVENTORY_IMAGE = "${params.REGISTRY}/ticketera-inventory"
+          env.PAYMENTS_IMAGE  = "${params.REGISTRY}/ticketera-payments"
+          echo "Construyendo commit SHA: ${env.SHORT_SHA}"
+        }
+      }
+    }
+
+    stage('Validar contratos proto y avsc') {
+      when { expression { return !params.ROLLBACK_RELEASE?.trim() } }
+      steps {
+        container('go') {
+          sh '''
+            set -e
+            test -f Proyecto/fase2/monolito/proto/ticketera.proto
+            for s in OrdenCreada.avsc PagoAprobado.avsc PagoRechazado.avsc; do
+              cmp -s "Proyecto/fase2/monolito/schemas/$s" "Proyecto/fase2/services/payments/src/main/resources/schemas/$s"
+              cmp -s "Proyecto/fase2/monolito/schemas/$s" "Proyecto/fase2/services/inventory/schemas/$s"
+            done
+            echo "Contratos Avro sincronizados entre monolito, inventory y payments."
+            export GOTOOLCHAIN=auto
+            apk add --no-cache protobuf protobuf-dev
+            go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.6
+            go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.5.1
+            export PATH="/go/bin:${PATH}"
+            for svc in Proyecto/fase2/monolito Proyecto/fase2/services/inventory; do
+              if [ -f "$svc/proto/ticketera.proto" ]; then if [ "$svc" = "Proyecto/fase2/services/inventory" ]; then go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12; fi;
+                mod=$(awk '/^module / {print $2; exit}' "$svc/go.mod")
+                (cd "$svc" && go mod download && protoc -I proto --go_out=. --go_opt="module=${mod}" --go-grpc_out=. --go-grpc_opt="module=${mod}" proto/ticketera.proto)
+              fi
+            done
+          '''
+        }
+      }
+    }
+
+    stage('Pruebas unitarias (Go + Java 21)') {
+      when { expression { return !params.ROLLBACK_RELEASE?.trim() } }
+      parallel {
+        stage('Test Monolito (Go)') {
+          steps {
+            container('go') {
+              sh 'set -e; export GOTOOLCHAIN=auto PATH="/go/bin:${PATH}"; cd Proyecto/fase2/monolito && go test -v ./... && rm -rf gen'
+            }
+          }
+        }
+        stage('Test Inventory (Go)') {
+          steps {
+            container('go') {
+              sh 'set -e; export GOTOOLCHAIN=auto PATH="/go/bin:${PATH}"; cd Proyecto/fase2/services/inventory && go test -v ./internal/inventory/... ./internal/platform/... && rm -rf gen'
+            }
+          }
+        }
+        stage('Test Payments (Java 21)') {
+          steps {
+            container('maven') {
+              sh 'cd Proyecto/fase2/services/payments && mvn -B test'
+            }
+          }
+        }
+      }
+    }
+
+    stage('Build & Push imágenes (:SHA)') {
+      when { expression { return !params.ROLLBACK_RELEASE?.trim() && params.PUSH_AND_DEPLOY } }
+      steps {
+        container('kaniko') {
+          sh '''
+            set -e
+            mkdir -p /kaniko/.docker
+            KFLAGS=""; [ "${REGISTRY_INSECURE}" = "true" ] && KFLAGS="--insecure --skip-tls-verify"
+            AUTH=$(printf "%s:%s" "$REGISTRY_CREDS_USR" "$REGISTRY_CREDS_PSW" | base64 | tr -d '\\n')
+            echo "{\"auths\":{\"https://index.docker.io/v1/\":{\"auth\":\"$AUTH\"},\"ghcr.io\":{\"auth\":\"$AUTH\"}}}" > /kaniko/.docker/config.json
+
+            /kaniko/executor --context="${WORKSPACE}/Proyecto/fase2/monolito" \
+              --dockerfile="${WORKSPACE}/Proyecto/fase2/monolito/Dockerfile" \
+              --destination="${MONOLITO_IMAGE}:${SHORT_SHA}" \
+              --cache=false $KFLAGS
+
+            /kaniko/executor --context="${WORKSPACE}/Proyecto/fase2/services/inventory" \
+              --dockerfile="${WORKSPACE}/Proyecto/fase2/services/inventory/Dockerfile" \
+              --destination="${INVENTORY_IMAGE}:${SHORT_SHA}" \
+              --cache=false $KFLAGS
+
+            /kaniko/executor --context="${WORKSPACE}/Proyecto/fase2/services/payments" \
+              --dockerfile="${WORKSPACE}/Proyecto/fase2/services/payments/Dockerfile" \
+              --build-arg SKIP_TESTS=true \
+              --destination="${PAYMENTS_IMAGE}:${SHORT_SHA}" \
+              --cache=false $KFLAGS
+          '''
+        }
+      }
+    }
+
+    stage('Deploy con Helm') {
+      when { expression { return !params.ROLLBACK_RELEASE?.trim() && params.PUSH_AND_DEPLOY } }
+      steps {
+        container('helm') {
+          sh '''
+            set -e
+            export KUBECONFIG="$KUBECONFIG_FILE"
+
+            helm upgrade --install monolito "${MONOLITO_CHART}" -n "${NAMESPACE}" --create-namespace \
+              --set image.repository="${MONOLITO_IMAGE}" \
+              --set image.tag="${SHORT_SHA}" \
+              --atomic --wait --timeout 5m
+
+            helm upgrade --install inventory "${INVENTORY_CHART}" -n "${NAMESPACE}" \
+              --set image.repository="${INVENTORY_IMAGE}" \
+              --set image.tag="${SHORT_SHA}" \
+              --atomic --wait --timeout 5m
+
+            helm upgrade --install payments "${PAYMENTS_CHART}" -n "${NAMESPACE}" \
+              --set image.repository="${PAYMENTS_IMAGE}" \
+              --set image.tag="${SHORT_SHA}" \
+              --atomic --wait --timeout 5m
+
+            helm list -n "${NAMESPACE}"
+          '''
+        }
+      }
+    }
+  }
+
+  post {
+    success {
+      echo "Pipeline completado correctamente (SHA=${env.SHORT_SHA ?: 'rollback'})."
+    }
+    failure {
+      echo "Pipeline falló. Si el release quedó degradado, ejecuta: helm rollback <release> 0 -n ${params.NAMESPACE}"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+# Se combina despues de compose.fase3.yml. Las rutas relativas parten de monolito/.
+services:
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports: ["127.0.0.1:9095:9090"]
+    volumes: ["../local/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.6.0
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db --artifacts-destination /mlflow/artifacts
+      --allowed-hosts "mlflow:5000,localhost:5000,127.0.0.1:5000"
+    ports: ["127.0.0.1:5000:5000"]
+    volumes: ["mlflow_data:/mlflow"]
+
+  detector:
+    build: ../services/anomaly-detector
+    volumes: ["detector_data:/data"]
+    depends_on: [prometheus, mlflow]
+
+volumes:
+  mlflow_data:
+  detector_data:

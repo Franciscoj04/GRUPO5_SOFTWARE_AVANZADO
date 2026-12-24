@@ -1,0 +1,6 @@
+.calificacion/
+.env
+
+node_modules/
+dist/
+target/

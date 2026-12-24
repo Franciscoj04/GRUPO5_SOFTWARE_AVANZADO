@@ -1,0 +1,961 @@
+{
+  "info": {
+    "_postman_id": "bebd4c42-64a9-4f3b-b707-52922583c6a7",
+    "name": "Ticketera Fase 1 - Calificación (Aplicación)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Parte HTTP de la calificación (Keycloak y Schema Registry). Las llamadas gRPC del monolito (puerto 50051) se hacen con solicitudes gRPC de Postman usando proto/ticketera.proto y los tokens que guarda esta colección, o con tests/calificacion.sh. Ver docs/guia-calificacion.md."
+  },
+  "item": [
+    {
+      "name": "00 - Setup: tokens por rol",
+      "description": "Ejecutar primero. Guarda token_comprador1, token_comprador2, token_staff, token_admin en el ambiente.",
+      "item": [
+        {
+          "name": "01 Token comprador1 (rol comprador)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"01 Token comprador1 (rol comprador): 200 y access_token\", function(){ pm.response.to.have.status(200); pm.expect(pm.response.json().access_token).to.be.a(\"string\"); });",
+                  "if (pm.response.code === 200) { const t = pm.response.json().access_token; pm.environment.set(\"token_comprador1\", t);",
+                  "  const p = JSON.parse(atob(t.split(\".\")[1].replace(/-/g,\"+\").replace(/_/g,\"/\")));",
+                  "  pm.environment.set(\"token_comprador1_sub\", p.sub);",
+                  "  pm.test(\"01 Token comprador1 (rol comprador): tiene roles de realm\", function(){ pm.expect(p.realm_access.roles.length).to.be.above(0); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Flujo Password (solo pruebas). Guarda el JWT en {{token_comprador1}} para pegarlo en Postman gRPC como metadata `authorization: Bearer {{token_comprador1}}`.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}"
+                },
+                {
+                  "key": "username",
+                  "value": "comprador1"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{token_url}}",
+              "host": [
+                "{{token_url}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "02 Token staff1 (rol organizador-staff)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"02 Token staff1 (rol organizador-staff): 200 y access_token\", function(){ pm.response.to.have.status(200); pm.expect(pm.response.json().access_token).to.be.a(\"string\"); });",
+                  "if (pm.response.code === 200) { const t = pm.response.json().access_token; pm.environment.set(\"token_staff\", t);",
+                  "  const p = JSON.parse(atob(t.split(\".\")[1].replace(/-/g,\"+\").replace(/_/g,\"/\")));",
+                  "  pm.environment.set(\"token_staff_sub\", p.sub);",
+                  "  pm.test(\"02 Token staff1 (rol organizador-staff): tiene roles de realm\", function(){ pm.expect(p.realm_access.roles.length).to.be.above(0); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Flujo Password (solo pruebas). Guarda el JWT en {{token_staff}} para pegarlo en Postman gRPC como metadata `authorization: Bearer {{token_staff}}`.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}"
+                },
+                {
+                  "key": "username",
+                  "value": "staff1"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{token_url}}",
+              "host": [
+                "{{token_url}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "03 Token admin1 (rol administrador)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"03 Token admin1 (rol administrador): 200 y access_token\", function(){ pm.response.to.have.status(200); pm.expect(pm.response.json().access_token).to.be.a(\"string\"); });",
+                  "if (pm.response.code === 200) { const t = pm.response.json().access_token; pm.environment.set(\"token_admin\", t);",
+                  "  const p = JSON.parse(atob(t.split(\".\")[1].replace(/-/g,\"+\").replace(/_/g,\"/\")));",
+                  "  pm.environment.set(\"token_admin_sub\", p.sub);",
+                  "  pm.test(\"03 Token admin1 (rol administrador): tiene roles de realm\", function(){ pm.expect(p.realm_access.roles.length).to.be.above(0); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Flujo Password (solo pruebas). Guarda el JWT en {{token_admin}} para pegarlo en Postman gRPC como metadata `authorization: Bearer {{token_admin}}`.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}"
+                },
+                {
+                  "key": "username",
+                  "value": "admin1"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{token_url}}",
+              "host": [
+                "{{token_url}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "04a Admin de Keycloak: token master (para crear comprador2)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"token master\", function(){ pm.response.to.have.status(200); });",
+                  "pm.environment.set(\"kc_master_token\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Solo para crear al segundo comprador. admin/admin son las credenciales del docker-compose.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "admin-cli"
+                },
+                {
+                  "key": "username",
+                  "value": "admin"
+                },
+                {
+                  "key": "password",
+                  "value": "admin"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{kc_url}}/realms/master/protocol/openid-connect/token",
+              "host": [
+                "{{kc_url}}/realms/master/protocol/openid-connect/token"
+              ]
+            }
+          }
+        },
+        {
+          "name": "04b Crear usuario comprador2 (201 la 1a vez, 409 si ya existe)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"creado o ya existía\", function(){ pm.expect([201,409]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kc_master_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Segundo comprador para probar 'usar el token de otra persona'.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"comprador2\",\n  \"enabled\": true,\n  \"email\": \"comprador2@ticketera.local\",\n  \"emailVerified\": true,\n  \"firstName\": \"Comprador\",\n  \"lastName\": \"Dos\",\n  \"credentials\": [\n    {\n      \"type\": \"password\",\n      \"value\": \"1234\",\n      \"temporary\": false\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{kc_url}}/admin/realms/ticketera/users",
+              "host": [
+                "{{kc_url}}/admin/realms/ticketera/users"
+              ]
+            }
+          }
+        },
+        {
+          "name": "04c Buscar id de comprador2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"encontrado\", function(){ pm.expect(pm.response.json().length).to.eql(1); });",
+                  "pm.environment.set(\"comprador2_id\", pm.response.json()[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kc_master_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{kc_url}}/admin/realms/ticketera/users?username=comprador2&exact=true",
+              "host": [
+                "{{kc_url}}/admin/realms/ticketera/users?username=comprador2&exact=true"
+              ]
+            }
+          }
+        },
+        {
+          "name": "04d Obtener rol 'comprador'",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"rol\", function(){ pm.response.to.have.status(200); });",
+                  "pm.environment.set(\"rol_comprador\", JSON.stringify(pm.response.json()));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kc_master_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{kc_url}}/admin/realms/ticketera/roles/comprador",
+              "host": [
+                "{{kc_url}}/admin/realms/ticketera/roles/comprador"
+              ]
+            }
+          }
+        },
+        {
+          "name": "04e Asignar rol comprador a comprador2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"204\", function(){ pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{kc_master_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "[{{rol_comprador}}]"
+            },
+            "url": {
+              "raw": "{{kc_url}}/admin/realms/ticketera/users/{{comprador2_id}}/role-mappings/realm",
+              "host": [
+                "{{kc_url}}/admin/realms/ticketera/users/{{comprador2_id}}/role-mappings/realm"
+              ]
+            }
+          }
+        },
+        {
+          "name": "05 Token comprador2 (rol comprador)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"05 Token comprador2 (rol comprador): 200 y access_token\", function(){ pm.response.to.have.status(200); pm.expect(pm.response.json().access_token).to.be.a(\"string\"); });",
+                  "if (pm.response.code === 200) { const t = pm.response.json().access_token; pm.environment.set(\"token_comprador2\", t);",
+                  "  const p = JSON.parse(atob(t.split(\".\")[1].replace(/-/g,\"+\").replace(/_/g,\"/\")));",
+                  "  pm.environment.set(\"token_comprador2_sub\", p.sub);",
+                  "  pm.test(\"05 Token comprador2 (rol comprador): tiene roles de realm\", function(){ pm.expect(p.realm_access.roles.length).to.be.above(0); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "Flujo Password (solo pruebas). Guarda el JWT en {{token_comprador2}} para pegarlo en Postman gRPC como metadata `authorization: Bearer {{token_comprador2}}`.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}"
+                },
+                {
+                  "key": "username",
+                  "value": "comprador2"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{token_url}}",
+              "host": [
+                "{{token_url}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Seguridad: no obtener token",
+      "description": "Casos donde Keycloak debe negar el token.",
+      "item": [
+        {
+          "name": "Contraseña incorrecta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Contraseña incorrecta: HTTP 401\", function(){ pm.response.to.have.status(401); });",
+                  "pm.test(\"no se entregó token\", function(){ pm.expect(pm.response.json().access_token).to.be.undefined; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}"
+                },
+                {
+                  "key": "username",
+                  "value": "comprador1"
+                },
+                {
+                  "key": "password",
+                  "value": "incorrecta"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{token_url}}",
+              "host": [
+                "{{token_url}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Usuario inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Usuario inexistente: HTTP 401\", function(){ pm.response.to.have.status(401); });",
+                  "pm.test(\"no se entregó token\", function(){ pm.expect(pm.response.json().access_token).to.be.undefined; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}"
+                },
+                {
+                  "key": "username",
+                  "value": "fantasma"
+                },
+                {
+                  "key": "password",
+                  "value": "1234"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{token_url}}",
+              "host": [
+                "{{token_url}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Client inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Client inexistente: HTTP 401\", function(){ pm.response.to.have.status(401); });",
+                  "pm.test(\"no se entregó token\", function(){ pm.expect(pm.response.json().access_token).to.be.undefined; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "no-existe"
+                },
+                {
+                  "key": "username",
+                  "value": "comprador1"
+                },
+                {
+                  "key": "password",
+                  "value": "1234"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{token_url}}",
+              "host": [
+                "{{token_url}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Grant type no soportado (client_credentials sin secreto)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Grant type no soportado (client_credentials sin secreto): HTTP 401\", function(){ pm.response.to.have.status(401); });",
+                  "pm.test(\"no se entregó token\", function(){ pm.expect(pm.response.json().access_token).to.be.undefined; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{token_url}}",
+              "host": [
+                "{{token_url}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Sin credenciales",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sin credenciales: HTTP 401\", function(){ pm.response.to.have.status(401); });",
+                  "pm.test(\"no se entregó token\", function(){ pm.expect(pm.response.json().access_token).to.be.undefined; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "{{client_id}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{token_url}}",
+              "host": [
+                "{{token_url}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Inspección de tokens (qué demostrar al calificador)",
+      "description": "Verifica el contenido del JWT: emisor, sub y roles. El monolito toma comprador_id del claim sub.",
+      "item": [
+        {
+          "name": "Userinfo SIN token -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401 sin token\", function(){ pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{kc_url}}/realms/ticketera/protocol/openid-connect/userinfo",
+              "host": [
+                "{{kc_url}}/realms/ticketera/protocol/openid-connect/userinfo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Userinfo con token manipulado -> 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401 token alterado\", function(){ pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_comprador1}}X"
+              }
+            ],
+            "description": "Se le cambia el último carácter a la firma.",
+            "url": {
+              "raw": "{{kc_url}}/realms/ticketera/protocol/openid-connect/userinfo",
+              "host": [
+                "{{kc_url}}/realms/ticketera/protocol/openid-connect/userinfo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "JWKS (llaves públicas con las que el monolito valida)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"hay llaves\", function(){ pm.expect(pm.response.json().keys.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{kc_url}}/realms/ticketera/protocol/openid-connect/certs",
+              "host": [
+                "{{kc_url}}/realms/ticketera/protocol/openid-connect/certs"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Discovery OIDC (issuer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"issuer del realm\", function(){ pm.expect(pm.response.json().issuer).to.include(\"/realms/ticketera\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{kc_url}}/realms/ticketera/.well-known/openid-configuration",
+              "host": [
+                "{{kc_url}}/realms/ticketera/.well-known/openid-configuration"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Evidencia de contratos Avro (Schema Registry)",
+      "description": "Los esquemas se registran solos al arrancar el monolito. Estos requests sirven como evidencia.",
+      "item": [
+        {
+          "name": "Subjects registrados (6 eventos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const s = pm.response.json();",
+                  "pm.test(\"subject ReservaCreada-value\", function(){ pm.expect(s).to.include(\"ReservaCreada-value\"); });",
+                  "pm.test(\"subject ReservaExpirada-value\", function(){ pm.expect(s).to.include(\"ReservaExpirada-value\"); });",
+                  "pm.test(\"subject OrdenCreada-value\", function(){ pm.expect(s).to.include(\"OrdenCreada-value\"); });",
+                  "pm.test(\"subject PagoAprobado-value\", function(){ pm.expect(s).to.include(\"PagoAprobado-value\"); });",
+                  "pm.test(\"subject PagoRechazado-value\", function(){ pm.expect(s).to.include(\"PagoRechazado-value\"); });",
+                  "pm.test(\"subject BoletoEmitido-value\", function(){ pm.expect(s).to.include(\"BoletoEmitido-value\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{registry_url}}/subjects",
+              "host": [
+                "{{registry_url}}/subjects"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Esquema ReservaCreada (última versión)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"trae event_id y correlation_id\", function(){ const sc = pm.response.json().schema; pm.expect(sc).to.include(\"event_id\"); pm.expect(sc).to.include(\"correlation_id\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{registry_url}}/subjects/ReservaCreada-value/versions/latest",
+              "host": [
+                "{{registry_url}}/subjects/ReservaCreada-value/versions/latest"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Esquema ReservaExpirada (última versión)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"trae event_id y correlation_id\", function(){ const sc = pm.response.json().schema; pm.expect(sc).to.include(\"event_id\"); pm.expect(sc).to.include(\"correlation_id\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{registry_url}}/subjects/ReservaExpirada-value/versions/latest",
+              "host": [
+                "{{registry_url}}/subjects/ReservaExpirada-value/versions/latest"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Esquema OrdenCreada (última versión)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"trae event_id y correlation_id\", function(){ const sc = pm.response.json().schema; pm.expect(sc).to.include(\"event_id\"); pm.expect(sc).to.include(\"correlation_id\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{registry_url}}/subjects/OrdenCreada-value/versions/latest",
+              "host": [
+                "{{registry_url}}/subjects/OrdenCreada-value/versions/latest"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Esquema PagoAprobado (última versión)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"trae event_id y correlation_id\", function(){ const sc = pm.response.json().schema; pm.expect(sc).to.include(\"event_id\"); pm.expect(sc).to.include(\"correlation_id\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{registry_url}}/subjects/PagoAprobado-value/versions/latest",
+              "host": [
+                "{{registry_url}}/subjects/PagoAprobado-value/versions/latest"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Esquema PagoRechazado (última versión)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"trae event_id y correlation_id\", function(){ const sc = pm.response.json().schema; pm.expect(sc).to.include(\"event_id\"); pm.expect(sc).to.include(\"correlation_id\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{registry_url}}/subjects/PagoRechazado-value/versions/latest",
+              "host": [
+                "{{registry_url}}/subjects/PagoRechazado-value/versions/latest"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Esquema BoletoEmitido (última versión)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", function(){ pm.response.to.have.status(200); });",
+                  "pm.test(\"trae event_id y correlation_id\", function(){ const sc = pm.response.json().schema; pm.expect(sc).to.include(\"event_id\"); pm.expect(sc).to.include(\"correlation_id\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "description": "",
+            "url": {
+              "raw": "{{registry_url}}/subjects/BoletoEmitido-value/versions/latest",
+              "host": [
+                "{{registry_url}}/subjects/BoletoEmitido-value/versions/latest"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Rechazo de esquema incompatible/ inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"422 por esquema inválido\", function(){ pm.expect([409,422]).to.include(pm.response.code); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/vnd.schemaregistry.v1+json"
+              }
+            ],
+            "description": "Intenta registrar un esquema mal formado bajo un subject existente: el registro lo rechaza.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"schema\": \"{\\\"type\\\":\\\"record\\\",\\\"name\\\":\\\"Roto\\\",\\\"fields\\\":\\\"esto-no-es-una-lista\\\"}\"}"
+            },
+            "url": {
+              "raw": "{{registry_url}}/subjects/PagoAprobado-value/versions",
+              "host": [
+                "{{registry_url}}/subjects/PagoAprobado-value/versions"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
