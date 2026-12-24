@@ -8,6 +8,8 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import io.opentelemetry.api.OpenTelemetry;
+import io.opentelemetry.api.trace.Span;
 import org.apache.avro.AvroRuntimeException;
 import org.apache.avro.Schema;
 import org.apache.avro.generic.GenericData;
@@ -33,13 +35,14 @@ public class PagoProcessor {
     private final KafkaPublisher publisher;
     private final SchemaRegistryClient registry;
     private final ObservabilityMetrics observabilityMetrics;
+    private final OpenTelemetry telemetry;
 
     private Schema pagoSchema;
     private int pagoSchemaId;
 
     public PagoProcessor(AppProperties props, AvroCodec codec, IdempotencyStore store, CobroService cobro,
                          KafkaPublisher publisher, SchemaRegistryClient registry,
-                         ObservabilityMetrics observabilityMetrics) {
+                         ObservabilityMetrics observabilityMetrics, OpenTelemetry telemetry) {
         this.props = props;
         this.codec = codec;
         this.store = store;
@@ -47,6 +50,7 @@ public class PagoProcessor {
         this.publisher = publisher;
         this.registry = registry;
         this.observabilityMetrics = observabilityMetrics;
+        this.telemetry = telemetry;
     }
 
     /** Registra PagoProcesado en el registry; se llama antes de empezar a consumir. */
@@ -57,7 +61,7 @@ public class PagoProcessor {
         log.info("[SCHEMA] PagoProcesado registrado con id={}", pagoSchemaId);
     }
 
-    public void procesar(ConsumerRecord<byte[], byte[]> record) throws Exception {
+    public Resultado procesar(ConsumerRecord<byte[], byte[]> record) throws Exception {
         AvroCodec.Decoded decoded;
         try {
             decoded = codec.decode(record.value());
@@ -70,7 +74,7 @@ public class PagoProcessor {
             }
             log.error("[DLQ] mensaje ilegible en {}-{}@{}: {}", record.topic(), record.partition(), record.offset(), e.getMessage());
             enviarDlq(record, "mensaje no decodificable: " + e.getMessage(), 0);
-            return;
+            return Resultado.INVALID;
         }
         Orden orden = Orden.from(decoded.record());
         boolean escritoConV2 = decoded.writerSchema().getField("metodoPago") != null;
@@ -80,7 +84,7 @@ public class PagoProcessor {
 
         if (orden.idempotencyKey() == null || orden.idempotencyKey().isBlank()) {
             enviarDlq(record, "idempotencyKey vacia", 0);
-            return;
+            return Resultado.INVALID;
         }
 
         IdempotencyStore.Reserva reserva;
@@ -89,18 +93,19 @@ public class PagoProcessor {
         }
         if (reserva == IdempotencyStore.Reserva.DUPLICADO) {
             log.info("[IDEMPOTENCIA] duplicado ignorado idem={} (offset {} se confirma sin cobrar)", orden.idempotencyKey(), record.offset());
-            return;
+            return Resultado.DUPLICATE;
         }
 
         CobroService.CobroException ultimo = null;
+        boolean fallaInyectada = cobro.sortearFalla();
         try {
             for (int intento = 1; intento <= props.maxIntentos(); intento++) {
                 try {
-                    cobro.cobrar(orden);
+                    cobrarConTraza(orden, intento, fallaInyectada);
                     publicarPago(orden);
                     store.completar(orden.idempotencyKey());
                     log.info("[COBRO] orden={} idem={} cobrada y PagoProcesado publicado (intento {})", orden.ordenId(), orden.idempotencyKey(), intento);
-                    return;
+                    return Resultado.OK;
                 } catch (CobroService.CobroException e) {
                     ultimo = e;
                     log.warn("[COBRO] intento {}/{} fallo para orden={}: {}", intento, props.maxIntentos(), orden.ordenId(), e.getMessage());
@@ -113,10 +118,24 @@ public class PagoProcessor {
             observabilityMetrics.rejected();
             store.fallar(orden.idempotencyKey());
             log.error("[DLQ] orden={} enviada a {} tras {} intentos", orden.ordenId(), props.topicDlq(), props.maxIntentos());
+            return Resultado.REJECTED;
         } catch (Exception e) {
             store.liberar(orden.idempotencyKey());
             throw e;
         }
+    }
+
+    /** Span manual de negocio: un span por intento de cobro, hijo del span consumidor. */
+    private void cobrarConTraza(Orden orden, int intento, boolean fallaInyectada) throws Exception {
+        Span span = telemetry.getTracer("pagos").spanBuilder("pagos.cobrar")
+                .setAttribute("pago.intento", (long) intento)
+                .setAttribute("pago.monto", orden.monto())
+                .setAttribute("pago.moneda", String.valueOf(orden.moneda()))
+                .startSpan();
+        Trazas.enSpan(span, () -> {
+            cobro.cobrar(orden, fallaInyectada);
+            return null;
+        });
     }
 
     private void publicarPago(Orden orden) throws Exception {

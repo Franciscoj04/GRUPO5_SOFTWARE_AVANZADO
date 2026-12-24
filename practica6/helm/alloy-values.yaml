@@ -64,5 +64,11 @@ alloy:
         }
       }
 
+# loki.source.kubernetes lee los logs por la API de Kubernetes, así que basta una réplica.
+# Como DaemonSet, cada nodo leería todos los pods y duplicaría las líneas.
+controller:
+  type: deployment
+  replicas: 1
+
 rbac:
   create: true

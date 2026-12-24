@@ -14,6 +14,7 @@ Métricas RED (los tres): `ticketera_requests_total`, `ticketera_request_errors_
 `service` = `ordenes` | `inventario` | `pagos`.
 
 Negocio: `ticketera_ordenes_creadas_total{status}`, `ticketera_pagos_rechazados_total`.
+En Pagos, `code` es `OK`, `DUPLICATE`, `REJECTED`, `INVALID` o `ERROR`; los tres últimos cuentan como error.
 Nunca usar ids de usuario, orden o asiento como etiqueta.
 Inventario también publica `ticketera_inventario_reservas_total{status}` (`reserved`, `rejected`, `error`).
 

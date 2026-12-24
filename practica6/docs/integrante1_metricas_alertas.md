@@ -5,26 +5,33 @@ Fuente editable: `diagramas/senales.mmd`.
 
 ```mermaid
 flowchart LR
-  k6 -->|HTTP| O[Órdenes]
-  O -->|gRPC + traceparent| I[Inventario]
-  O -->|Kafka + traceparent| K[(ordenes.creadas)] --> P[Pagos]
-  O & I & P -.->|/metrics| PR[Prometheus]
-  KE[kafka-exporter] -.->|lag| PR
-  KSM[kube-state-metrics] -.->|reinicios| PR
-  O & I & P -.->|OTLP| C[OTel Collector] --> J[Jaeger]
-  O & I & P -.->|stdout JSON| AL[Alloy] --> L[Loki]
+  K6[k6] -->|HTTP| O[Órdenes · Go]
+  O -->|gRPC · traceparent| I[Inventario · Go]
+  O -->|Kafka · traceparent| K[(ordenes.creadas)] -->|extrae contexto| P[Pagos · Java]
+
+  O & I & P -.->|/metrics · métricas RED| PR[Prometheus]
+  KE[kafka-exporter] -.->|lag de consumer group| PR
+  KSM[kube-state-metrics] -.->|reinicios de pods| PR
   PR --> AM[Alertmanager] --> D[Discord]
+
+  O & I & P -.->|OTLP gRPC| C[OpenTelemetry Collector]
+  C -->|procesador batch| J[Jaeger All-in-One]
+  O & I & P -.->|stdout · JSON con trace_id| AL[Grafana Alloy] --> L[Loki]
+
   PR & L & J --> G[Grafana]
+  J -.->|trace → logs · Loki UID loki| G
+  L -.->|derived field · trace_id → Jaeger UID jaeger| G
 ```
 
 ## Catálogo de métricas
 | Nombre | Tipo | Etiquetas propias | Origen | Uso |
 |---|---|---|---|---|
 | ticketera_requests_total | counter | service, method, code | cada servicio | tasa de peticiones |
-| ticketera_request_errors_total | counter | service, method, code | cada servicio | errores 5xx y alerta |
+| ticketera_request_errors_total | counter | service, method, code | cada servicio | errores (5xx, gRPC o cobro rechazado) y alerta |
 | ticketera_request_duration_seconds | histogram | service, method, code | cada servicio | p50, p95, p99 |
 | ticketera_ordenes_creadas_total | counter | status | Órdenes | órdenes por minuto |
-| ticketera_pagos_rechazados_total | counter | (según Pagos) | Pagos, pendiente | rechazos |
+| ticketera_pagos_rechazados_total | counter | (ninguna) | Pagos | rechazos |
+| ticketera_inventario_reservas_total | counter | status | Inventario | resultado de las reservas |
 | kafka_consumergroup_lag | gauge | consumergroup, topic, partition | kafka-exporter | atraso de Pagos |
 | kube_pod_container_status_restarts_total | counter | namespace, pod, container | kube-state-metrics | reinicios |
 
@@ -52,9 +59,8 @@ Alertmanager agrupa por `alertname` y `service` (espera 30 s, intervalo 5 min, r
 4. Latencia: `kubectl set env deploy/ordenes -n ticketera FAULT_ENABLED=true FAULT_LATENCY_MS=1500`
 5. Revertir: `kubectl set env deploy/ordenes -n ticketera FAULT_ENABLED- FAULT_ERROR_RATE- FAULT_LATENCY_MS-`
 
-## Evidencia (agregar capturas)
-- [ ] Targets UP en Prometheus
-- [ ] Alerta en estado Firing
-- [ ] Mensaje en Discord
-- [ ] Dashboard de negocio con datos
-- [ ] Lag de Kafka
+## Evidencia
+- [Targets UP en Prometheus](evidencias/TargetsenUP.png)
+- [Mensaje en Discord con la alerta en Firing](evidencias/Alerta.png)
+- [Dashboard de negocio y lag de Kafka](evidencias/dashboard.png) (21 de diciembre, antes de integrar Pagos);
+  [versión con pagos rechazados](evidencias/integrante3/dashboard-negocio.png)

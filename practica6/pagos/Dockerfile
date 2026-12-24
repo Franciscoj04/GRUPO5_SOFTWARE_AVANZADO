@@ -3,7 +3,7 @@ FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /src
 COPY pagos/pom.xml ./pom.xml
 COPY pagos/src ./src
-RUN mvn -B -q package -DskipTests
+RUN mvn -B -q package
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app

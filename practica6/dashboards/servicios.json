@@ -109,6 +109,20 @@
         "expr": "sum by (service, method) (rate(ticketera_request_errors_total{service=~\"$service\",method=~\"$method\"}[$__rate_interval]))",
         "legendFormat": "{{service}} · {{method}}"
       }]
+    },
+    {
+      "id": 6,
+      "title": "Porcentaje de errores por servicio (umbral de alerta: 5 %)",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "${datasource}"},
+      "gridPos": {"x": 0, "y": 18, "w": 24, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "custom": {"thresholdsStyle": {"mode": "line"}}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 0.05}]}}, "overrides": []},
+      "options": {"legend": {"displayMode": "list", "placement": "bottom"}, "tooltip": {"mode": "multi"}},
+      "targets": [{
+        "refId": "A",
+        "expr": "sum by (service) (rate(ticketera_request_errors_total{service=~\"$service\",method=~\"$method\"}[$__rate_interval])) / sum by (service) (rate(ticketera_requests_total{service=~\"$service\",method=~\"$method\"}[$__rate_interval]))",
+        "legendFormat": "{{service}}"
+      }]
     }
   ]
 }

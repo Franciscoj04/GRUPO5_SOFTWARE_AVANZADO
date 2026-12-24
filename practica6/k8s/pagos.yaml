@@ -14,8 +14,9 @@ data:
   TOPIC_SALIDA: pagos.procesados
   TOPIC_DLQ: ordenes.dlq
   MAX_INTENTOS: "3"
-  COBRO_DELAY_MS: "0"
-  FAIL_RATE: "0"
+  FAULT_ENABLED: "false"
+  FAULT_LATENCY_MS: "0"
+  FAULT_ERROR_RATE: "0"
   SCHEMA_DIR: /app/schemas
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability.svc.cluster.local:4317
   OTEL_TRACES_SAMPLER: parentbased_traceidratio

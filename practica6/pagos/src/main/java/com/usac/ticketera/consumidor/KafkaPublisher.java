@@ -6,6 +6,10 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 
+import io.opentelemetry.api.OpenTelemetry;
+import io.opentelemetry.api.trace.Span;
+import io.opentelemetry.api.trace.SpanKind;
+import io.opentelemetry.context.Context;
 import jakarta.annotation.PreDestroy;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
@@ -19,7 +23,10 @@ public class KafkaPublisher {
 
     private final KafkaProducer<byte[], byte[]> producer;
 
-    public KafkaPublisher(AppProperties props) {
+    private final OpenTelemetry telemetry;
+
+    public KafkaPublisher(AppProperties props, OpenTelemetry telemetry) {
+        this.telemetry = telemetry;
         Properties p = new Properties();
         p.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, props.kafkaBrokers());
         p.put(ProducerConfig.CLIENT_ID_CONFIG, "ticketera-consumidor-pagos");
@@ -33,7 +40,17 @@ public class KafkaPublisher {
     public void send(String topic, byte[] key, byte[] value, Map<String, String> headers) throws Exception {
         ProducerRecord<byte[], byte[]> record = new ProducerRecord<>(topic, key, value);
         headers.forEach((k, v) -> record.headers().add(k, v.getBytes(StandardCharsets.UTF_8)));
-        producer.send(record).get(30, TimeUnit.SECONDS);
+        Span span = telemetry.getTracer("pagos").spanBuilder("publish " + topic)
+                .setSpanKind(SpanKind.PRODUCER)
+                .setAttribute("messaging.system", "kafka")
+                .setAttribute("messaging.destination.name", topic)
+                .startSpan();
+        Trazas.enSpan(span, () -> {
+            // La traza continúa en quien consuma pagos.procesados u ordenes.dlq.
+            telemetry.getPropagators().getTextMapPropagator().inject(Context.current(), record.headers(),
+                    (carrier, k, v) -> carrier.remove(k).add(k, v.getBytes(StandardCharsets.UTF_8)));
+            return producer.send(record).get(30, TimeUnit.SECONDS);
+        });
     }
 
     @PreDestroy
