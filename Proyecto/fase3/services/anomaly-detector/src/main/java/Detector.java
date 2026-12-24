@@ -99,11 +99,12 @@ public class Detector {
             double ms = latency();
             if (!Double.isNaN(ms)) {
                 lines.add(String.format(Locale.ROOT, "%.3f", ms));
-                Files.write(DATA, lines);
+                Files.write(Path.of(DATA + ".tmp"), lines);
             }
             log("INFO", "captura", "captura", ",\"muestras\":" + (lines.size() - 1));
             Thread.sleep(INTERVAL * 1000L);
         }
+        Files.move(Path.of(DATA + ".tmp"), DATA, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
     }
 
     static List<Double> read() throws IOException {
@@ -166,8 +167,12 @@ public class Detector {
     }
 
     static void detect() throws Exception {
-        Model model = train(read());
         serveMetrics();
+        while (!Files.exists(DATA)) {
+            log("INFO", "esperando calibracion", "inicio", "");
+            Thread.sleep(30_000);
+        }
+        Model model = train(read());
         log("INFO", "detector listo", "inicio", String.format(Locale.ROOT, ",\"umbral\":%.4f,\"piso_ms\":%.2f", model.threshold(), model.floorMs()));
         while (true) {
             String correlationId = UUID.randomUUID().toString();

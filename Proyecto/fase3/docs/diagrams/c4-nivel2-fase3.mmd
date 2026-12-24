@@ -1,0 +1,44 @@
+flowchart TB
+  comprador([Comprador con celular])
+  staff([Personal de entrada])
+  le[Let's Encrypt]
+  subgraph gcp [Ticketera en Kubernetes, Google Cloud]
+    ingress["Ingress + cert-manager<br/>TLS"]
+    web["Cliente web<br/>React, nginx"]
+    kc["Keycloak<br/>OIDC, PKCE"]
+    envoy["Envoy<br/>gRPC-Web a gRPC"]
+    mono["Monolito Go<br/>catalogo, ordenes, notificaciones"]
+    inv["Inventario Go<br/>Event Sourcing"]
+    pay["Pagos Java<br/>Spring Boot"]
+    kafka[["Kafka (Strimzi) + Schema Registry<br/>Avro"]]
+    dbm[(PostgreSQL monolito)]
+    dbi[(PostgreSQL inventario)]
+    dbp[(PostgreSQL pagos)]
+    redis[(Redis)]
+    prom["Prometheus"]
+    det["Detector Java<br/>Random Cut Forest"]
+    mlflow["MLflow"]
+  end
+  comprador -- HTTPS --> ingress
+  staff -- HTTPS --> ingress
+  ingress -- "/" --> web
+  ingress -- "/auth" --> kc
+  ingress -- "/ticketera.TicketeraService" --> envoy
+  le -. "HTTP-01" .-> ingress
+  envoy -- gRPC --> mono
+  envoy -- gRPC --> inv
+  mono -- gRPC --> inv
+  mono -. "claves JWT" .-> kc
+  inv -. "claves JWT" .-> kc
+  mono <--> kafka
+  inv <--> kafka
+  pay <--> kafka
+  mono --> dbm
+  inv --> dbi
+  pay --> dbp
+  mono --> redis
+  inv --> redis
+  pay --> redis
+  prom -- metricas --> inv
+  det -- consulta latencia --> prom
+  det -- calibracion --> mlflow

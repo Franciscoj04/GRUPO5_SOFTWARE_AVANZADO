@@ -22,11 +22,18 @@ spec:
         - name: keycloak
           image: quay.io/keycloak/keycloak:26.0
           args: ["start-dev","--import-realm","--health-enabled=true"]
-          envFrom: [{ secretRef: { name: keycloak-admin } }]
+          envFrom:
+            - secretRef: { name: keycloak-admin }      # credenciales de admin y DEMO_PASSWORD
+            - configMapRef: { name: borde-config }     # APP_URL y KC_HOSTNAME (chart helm/borde)
+          env:
+            - { name: KC_HTTP_RELATIVE_PATH, value: /auth }
+            - { name: KC_HOSTNAME_BACKCHANNEL_DYNAMIC, value: "true" }
+            - { name: KC_PROXY_HEADERS, value: xforwarded }
+            - { name: KC_HTTP_ENABLED, value: "true" }
           ports: [{ containerPort: 8080, name: http }, { containerPort: 9000, name: mgmt }]
-          startupProbe:   { httpGet: { path: /health/started, port: 9000 }, periodSeconds: 5, failureThreshold: 60 }
-          readinessProbe: { httpGet: { path: /health/ready,   port: 9000 }, periodSeconds: 10 }
-          livenessProbe:  { httpGet: { path: /health/live,    port: 9000 }, periodSeconds: 15, failureThreshold: 6 }
+          startupProbe:   { httpGet: { path: /auth/health/started, port: 9000 }, periodSeconds: 5, failureThreshold: 60 }
+          readinessProbe: { httpGet: { path: /auth/health/ready,   port: 9000 }, periodSeconds: 10 }
+          livenessProbe:  { httpGet: { path: /auth/health/live,    port: 9000 }, periodSeconds: 15, failureThreshold: 6 }
           resources: { requests: { cpu: 300m, memory: 768Mi }, limits: { cpu: "1500m", memory: 1280Mi } }
           volumeMounts:
             - { name: data,  mountPath: /opt/keycloak/data/h2 }

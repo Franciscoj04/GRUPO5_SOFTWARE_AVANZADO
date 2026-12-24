@@ -2,6 +2,7 @@
 services:
   keycloak:
     environment:
+      TEST_CLIENT_ENABLED: "true"
       APP_URL: ${APP_URL:-http://localhost:5173}
       DEMO_PASSWORD: ${DEMO_PASSWORD:?defina DEMO_PASSWORD en fase3/.env}
     volumes:

@@ -60,7 +60,13 @@ func main() {
 	if kcURL == "" {
 		kcURL = "http://keycloak:8080"
 	}
-	provider, err := oidc.NewProvider(ctx, kcURL+"/realms/ticketera")
+	// OIDC_ISSUER es el emisor publico; las claves se siguen descargando por la red interna.
+	issuer := os.Getenv("OIDC_ISSUER")
+	discovery := ctx
+	if issuer != "" {
+		discovery = oidc.InsecureIssuerURLContext(ctx, issuer)
+	}
+	provider, err := oidc.NewProvider(discovery, kcURL+"/realms/ticketera")
 	if err != nil {
 		slog.Error("Error conectando con Keycloak", "error", err)
 		os.Exit(1)
@@ -68,7 +74,7 @@ func main() {
 	// SkipClientIDCheck y SkipIssuerCheck evitan conflictos entre localhost:8080 y keycloak:8080
 	verifier := provider.Verifier(&oidc.Config{
 		SkipClientIDCheck: true,
-		SkipIssuerCheck:   true,
+		SkipIssuerCheck: issuer == "",
 	})
 
 	// 4. Iniciar servidor gRPC con interceptor de autenticación y roles

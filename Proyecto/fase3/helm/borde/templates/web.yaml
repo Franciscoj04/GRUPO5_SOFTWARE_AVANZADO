@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: borde-config }
+data:
+  TEST_CLIENT_ENABLED: "false"
+  APP_URL: "https://{{ .Values.host }}"
+  KC_HOSTNAME: "https://{{ .Values.host }}/auth"
+---
+apiVersion: v1
+kind: Service
+metadata: { name: web }
+spec:
+  selector: { app: web }
+  ports: [{ name: http, port: 8080 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: web }
+spec:
+  replicas: {{ .Values.web.replicas }}
+  selector: { matchLabels: { app: web } }
+  template:
+    metadata: { labels: { app: web } }
+    spec:
+      containers:
+        - name: web
+          image: "{{ required "web.image es obligatorio" .Values.web.image }}:{{ .Values.web.tag }}"
+          ports: [{ containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /healthz, port: 8080 } }
+          resources: { requests: { cpu: 20m, memory: 32Mi }, limits: { memory: 96Mi } }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: ["ALL"] } }

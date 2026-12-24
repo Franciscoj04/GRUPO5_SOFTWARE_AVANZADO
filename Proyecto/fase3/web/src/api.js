@@ -2,12 +2,13 @@ import Keycloak from 'keycloak-js'
 import protobuf from 'protobufjs'
 import proto from '../../monolito/proto/ticketera.proto?raw'
 
-const env = import.meta.env
-const API = env.VITE_API_URL ?? 'http://localhost:8000'
+// En produccion todo se sirve desde el mismo dominio; en desarrollo son puertos distintos.
+const dev = import.meta.env.DEV
+const API = dev ? 'http://localhost:8000' : ''
 const root = protobuf.parse(proto).root
 
 export const auth = new Keycloak({
-  url: env.VITE_KEYCLOAK_URL ?? 'http://localhost:8080',
+  url: dev ? 'http://localhost:8080' : `${location.origin}/auth`,
   realm: 'ticketera',
   clientId: 'ticketera-web',
 })

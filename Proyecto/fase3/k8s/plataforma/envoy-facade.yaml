@@ -33,6 +33,8 @@ data:
                             - match: { prefix: "/" }
                               route: { cluster: monolito, timeout: 10s }
                     http_filters:
+                      - name: envoy.filters.http.grpc_web
+                        typed_config: { "@type": type.googleapis.com/envoy.extensions.filters.http.grpc_web.v3.GrpcWeb }
                       - name: envoy.filters.http.router
                         typed_config: { "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router }
       clusters:

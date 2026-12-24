@@ -25,7 +25,7 @@
     },
     {
       "clientId": "ticketera-client",
-      "enabled": true,
+      "enabled": "${TEST_CLIENT_ENABLED}",
       "publicClient": true,
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": true

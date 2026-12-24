@@ -72,12 +72,18 @@ func main() {
 	go outbox.StartWorker(ctx, pgDB, kafkaBroker)
 
 	kcURL := envOr("KEYCLOAK_URL", "http://keycloak:8080")
-	provider, err := oidc.NewProvider(ctx, kcURL+"/realms/ticketera")
+	// OIDC_ISSUER es el emisor publico; las claves se siguen descargando por la red interna.
+	issuer := os.Getenv("OIDC_ISSUER")
+	discovery := ctx
+	if issuer != "" {
+		discovery = oidc.InsecureIssuerURLContext(ctx, issuer)
+	}
+	provider, err := oidc.NewProvider(discovery, kcURL+"/realms/ticketera")
 	if err != nil {
 		slog.Error("conectando con Keycloak", "error", err)
 		os.Exit(1)
 	}
-	verifier := provider.Verifier(&oidc.Config{SkipClientIDCheck: true, SkipIssuerCheck: true})
+	verifier := provider.Verifier(&oidc.Config{SkipClientIDCheck: true, SkipIssuerCheck: issuer == ""})
 
 	svc := invapp.NewService(invpg.NewLectura(pgDB), invpg.NewUnitOfWork(pgDB))
 	go invjob.Expirador(ctx, svc, 5*time.Second)

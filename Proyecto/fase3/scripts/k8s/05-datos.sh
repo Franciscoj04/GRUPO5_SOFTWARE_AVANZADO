@@ -6,7 +6,7 @@ kubectl -n datos create configmap postgres-monolito-init \
   --from-file=10-init.sql="$ROOT/monolito/infra/postgres/init.sql" \
   --from-file=20-aplicacion.sql="$ROOT/monolito/infra/postgres/20-aplicacion.sql" --dry-run=client -o yaml | kubectl apply -f -
 kubectl -n plataforma create configmap keycloak-realm \
-  --from-file=realm-ticketera.json="$ROOT/monolito/infra/keycloak/realm-ticketera.json" --dry-run=client -o yaml | kubectl apply -f -
+  --from-file=realm-ticketera.json="$ROOT/identity/realm-ticketera.json" --dry-run=client -o yaml | kubectl apply -f -
 kubectl apply -f "$ROOT/k8s/datos/"
 for s in postgres-monolito postgres-inventory postgres-payments redis; do kubectl -n datos rollout status statefulset/$s --timeout=300s; done
 kubectl apply -f "$ROOT/k8s/plataforma/keycloak.yaml"

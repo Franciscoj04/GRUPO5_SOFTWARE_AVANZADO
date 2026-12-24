@@ -20,7 +20,8 @@ config:
   REDIS_IDEMPOTENCY_TTL: 24h
   KAFKA_BROKERS: ticketera-kafka-bootstrap.datos.svc.cluster.local:9092
   SCHEMA_REGISTRY_URL: http://schema-registry.plataforma.svc.cluster.local:8081
-  KEYCLOAK_URL: http://keycloak.plataforma.svc.cluster.local:8080
+  KEYCLOAK_URL: http://keycloak.plataforma.svc.cluster.local:8080/auth
+  OIDC_ISSUER: ""    # https://HOST/auth/realms/ticketera
   INVENTORY_GRPC_TARGET: inventory.aplicacion.svc.cluster.local:50052
 resources:
   requests: { cpu: 200m, memory: 128Mi }
