@@ -1,0 +1,278 @@
+{
+  "meta": {
+    "type": "db",
+    "canSave": true,
+    "canEdit": true,
+    "canAdmin": true,
+    "canStar": true,
+    "canDelete": true,
+    "slug": "ticketera-servicios-red",
+    "url": "/d/p6-servicios-red/ticketera-servicios-red",
+    "expires": "0001-01-01T00:00:00Z",
+    "created": "2026-12-24T10:52:38Z",
+    "updated": "2026-12-24T10:52:38Z",
+    "updatedBy": "Anonymous",
+    "createdBy": "Anonymous",
+    "version": 1,
+    "hasAcl": false,
+    "isFolder": false,
+    "apiVersion": "v0alpha1",
+    "folderId": 0,
+    "folderUid": "",
+    "folderTitle": "General",
+    "folderUrl": "",
+    "provisioned": true,
+    "provisionedExternalId": "servicios.json",
+    "annotationsPermissions": {
+      "dashboard": {
+        "canAdd": true,
+        "canEdit": true,
+        "canDelete": true
+      }
+    }
+  },
+  "dashboard": {
+    "id": 1346202379427840,
+    "panels": [
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "min": 0,
+            "unit": "s"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 9,
+          "w": 8,
+          "x": 0,
+          "y": 0
+        },
+        "id": 1,
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "multi"
+          }
+        },
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.50, sum by (service, method, le) (rate(ticketera_request_duration_seconds_bucket{service=~\"$service\",method=~\"$method\"}[$__rate_interval])))",
+            "legendFormat": "{{service}} · {{method}}",
+            "refId": "A"
+          }
+        ],
+        "title": "Latencia p50 por método",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "min": 0,
+            "unit": "s"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 9,
+          "w": 8,
+          "x": 8,
+          "y": 0
+        },
+        "id": 2,
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "multi"
+          }
+        },
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, sum by (service, method, le) (rate(ticketera_request_duration_seconds_bucket{service=~\"$service\",method=~\"$method\"}[$__rate_interval])))",
+            "legendFormat": "{{service}} · {{method}}",
+            "refId": "A"
+          }
+        ],
+        "title": "Latencia p95 por método",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "min": 0,
+            "unit": "s"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 9,
+          "w": 8,
+          "x": 16,
+          "y": 0
+        },
+        "id": 3,
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "multi"
+          }
+        },
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.99, sum by (service, method, le) (rate(ticketera_request_duration_seconds_bucket{service=~\"$service\",method=~\"$method\"}[$__rate_interval])))",
+            "legendFormat": "{{service}} · {{method}}",
+            "refId": "A"
+          }
+        ],
+        "title": "Latencia p99 por método",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "min": 0,
+            "unit": "reqps"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 9,
+          "w": 12,
+          "x": 0,
+          "y": 9
+        },
+        "id": 4,
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "multi"
+          }
+        },
+        "targets": [
+          {
+            "expr": "sum by (service, method) (rate(ticketera_requests_total{service=~\"$service\",method=~\"$method\"}[$__rate_interval]))",
+            "legendFormat": "{{service}} · {{method}}",
+            "refId": "A"
+          }
+        ],
+        "title": "Tasa de peticiones por servicio y método",
+        "type": "timeseries"
+      },
+      {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "min": 0,
+            "unit": "reqps"
+          },
+          "overrides": []
+        },
+        "gridPos": {
+          "h": 9,
+          "w": 12,
+          "x": 12,
+          "y": 9
+        },
+        "id": 5,
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom"
+          },
+          "tooltip": {
+            "mode": "multi"
+          }
+        },
+        "targets": [
+          {
+            "expr": "sum by (service, method) (rate(ticketera_request_errors_total{service=~\"$service\",method=~\"$method\"}[$__rate_interval]))",
+            "legendFormat": "{{service}} · {{method}}",
+            "refId": "A"
+          }
+        ],
+        "title": "Tasa de errores por servicio y método",
+        "type": "timeseries"
+      }
+    ],
+    "refresh": "10s",
+    "schemaVersion": 39,
+    "templating": {
+      "list": [
+        {
+          "current": {},
+          "name": "datasource",
+          "query": "prometheus",
+          "type": "datasource"
+        },
+        {
+          "allValue": ".*",
+          "current": {},
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "definition": "label_values(ticketera_requests_total, service)",
+          "includeAll": true,
+          "multi": true,
+          "name": "service",
+          "query": "label_values(ticketera_requests_total, service)",
+          "refresh": 2,
+          "type": "query"
+        },
+        {
+          "allValue": ".*",
+          "current": {},
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "definition": "label_values(ticketera_requests_total{service=~\"$service\"}, method)",
+          "includeAll": true,
+          "multi": true,
+          "name": "method",
+          "query": "label_values(ticketera_requests_total{service=~\"$service\"}, method)",
+          "refresh": 2,
+          "type": "query"
+        }
+      ]
+    },
+    "time": {
+      "from": "now-30m",
+      "to": "now"
+    },
+    "title": "Ticketera - Servicios RED",
+    "uid": "p6-servicios-red",
+    "version": 1
+  }
+}

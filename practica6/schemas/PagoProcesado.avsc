@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "PagoProcesado",
+  "namespace": "com.usac.ticketera.eventos",
+  "fields": [
+    { "name": "ordenId", "type": "string" },
+    { "name": "eventoId", "type": "string" },
+    { "name": "estado", "type": "string" },
+    { "name": "monto", "type": "double" },
+    { "name": "moneda", "type": "string" },
+    { "name": "fechaProcesamiento", "type": "string" }
+  ]
+}
