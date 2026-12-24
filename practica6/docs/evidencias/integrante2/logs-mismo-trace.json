@@ -1,0 +1,308 @@
+{
+  "status": "success",
+  "data": {
+    "resultType": "streams",
+    "result": [
+      {
+        "stream": {
+          "app": "inventario",
+          "asiento": "A-4-48",
+          "detected_level": "info",
+          "level": "INFO",
+          "mensaje": "asiento reservado",
+          "namespace": "ticketera",
+          "nivel": "INFO",
+          "ordenId": "5ee607bc-23be-4afb-95a1-f8511dda8b13",
+          "reservaId": "379eb57f-0a92-4aa1-a89e-a92a101defd7",
+          "service_name": "inventario",
+          "servicio": "inventario",
+          "span_id": "a01d443ac8e57125",
+          "timestamp": "2026-12-24T10:58:36.336471627Z",
+          "trace_id": "3151334067a6d616cb55656436462be0"
+        },
+        "values": [
+          [
+            "1798109916336661107",
+            "{\"timestamp\":\"2026-12-24T10:58:36.336471627Z\",\"nivel\":\"INFO\",\"mensaje\":\"asiento reservado\",\"servicio\":\"inventario\",\"asiento\":\"A-4-48\",\"ordenId\":\"5ee607bc-23be-4afb-95a1-f8511dda8b13\",\"reservaId\":\"379eb57f-0a92-4aa1-a89e-a92a101defd7\",\"trace_id\":\"3151334067a6d616cb55656436462be0\",\"span_id\":\"a01d443ac8e57125\"}\n"
+          ]
+        ]
+      },
+      {
+        "stream": {
+          "app": "inventario",
+          "detected_level": "warn",
+          "latencia_ms": "1500",
+          "level": "WARN",
+          "mensaje": "falla controlada: latencia artificial",
+          "namespace": "ticketera",
+          "nivel": "WARN",
+          "service_name": "inventario",
+          "servicio": "inventario",
+          "span_id": "a01d443ac8e57125",
+          "timestamp": "2026-12-24T10:58:34.835361297Z",
+          "trace_id": "3151334067a6d616cb55656436462be0"
+        },
+        "values": [
+          [
+            "1798109914835465012",
+            "{\"timestamp\":\"2026-12-24T10:58:34.835361297Z\",\"nivel\":\"WARN\",\"mensaje\":\"falla controlada: latencia artificial\",\"servicio\":\"inventario\",\"latencia_ms\":1500,\"trace_id\":\"3151334067a6d616cb55656436462be0\",\"span_id\":\"a01d443ac8e57125\"}\n"
+          ]
+        ]
+      },
+      {
+        "stream": {
+          "app": "ordenes",
+          "detected_level": "info",
+          "duracion_ms": "1508",
+          "level": "INFO",
+          "mensaje": "orden creada",
+          "namespace": "ticketera",
+          "nivel": "INFO",
+          "ordenId": "5ee607bc-23be-4afb-95a1-f8511dda8b13",
+          "service_name": "ordenes",
+          "servicio": "ordenes",
+          "span_id": "94278ad2abfb796e",
+          "timestamp": "2026-12-24T10:58:36.343828455Z",
+          "trace_id": "3151334067a6d616cb55656436462be0"
+        },
+        "values": [
+          [
+            "1798109916343933985",
+            "{\"timestamp\":\"2026-12-24T10:58:36.343828455Z\",\"nivel\":\"INFO\",\"mensaje\":\"orden creada\",\"servicio\":\"ordenes\",\"ordenId\":\"5ee607bc-23be-4afb-95a1-f8511dda8b13\",\"duracion_ms\":1508,\"trace_id\":\"3151334067a6d616cb55656436462be0\",\"span_id\":\"94278ad2abfb796e\"}\n"
+          ]
+        ]
+      },
+      {
+        "stream": {
+          "app": "pagos",
+          "detected_level": "info",
+          "level": "INFO",
+          "mensaje": "[COBRO] orden=5ee607bc-23be-4afb-95a1-f8511dda8b13 idem=orden:5ee607bc-23be-4afb-95a1-f8511dda8b13 cobrada y PagoProcesado publicado (intento 1)",
+          "namespace": "ticketera",
+          "nivel": "INFO",
+          "service_name": "pagos",
+          "servicio": "pagos",
+          "span_id": "e16ced33820b7aec",
+          "timestamp": "2026-12-24T10:58:36.350999994Z",
+          "trace_id": "3151334067a6d616cb55656436462be0"
+        },
+        "values": [
+          [
+            "1798109916351129899",
+            "{\"timestamp\":\"2026-12-24T10:58:36.350999994Z\",\"nivel\":\"INFO\",\"mensaje\":\"[COBRO] orden=5ee607bc-23be-4afb-95a1-f8511dda8b13 idem=orden:5ee607bc-23be-4afb-95a1-f8511dda8b13 cobrada y PagoProcesado publicado (intento 1)\",\"span_id\":\"e16ced33820b7aec\",\"trace_id\":\"3151334067a6d616cb55656436462be0\",\"servicio\":\"pagos\"}\n"
+          ]
+        ]
+      },
+      {
+        "stream": {
+          "app": "pagos",
+          "detected_level": "info",
+          "level": "INFO",
+          "mensaje": "[RECIBIDO] orden=5ee607bc-23be-4afb-95a1-f8511dda8b13 idem=orden:5ee607bc-23be-4afb-95a1-f8511dda8b13 particion=2 offset=83 schemaId=1",
+          "namespace": "ticketera",
+          "nivel": "INFO",
+          "service_name": "pagos",
+          "servicio": "pagos",
+          "span_id": "e16ced33820b7aec",
+          "timestamp": "2026-12-24T10:58:36.349122444Z",
+          "trace_id": "3151334067a6d616cb55656436462be0"
+        },
+        "values": [
+          [
+            "1798109916349259822",
+            "{\"timestamp\":\"2026-12-24T10:58:36.349122444Z\",\"nivel\":\"INFO\",\"mensaje\":\"[RECIBIDO] orden=5ee607bc-23be-4afb-95a1-f8511dda8b13 idem=orden:5ee607bc-23be-4afb-95a1-f8511dda8b13 particion=2 offset=83 schemaId=1\",\"span_id\":\"e16ced33820b7aec\",\"trace_id\":\"3151334067a6d616cb55656436462be0\",\"servicio\":\"pagos\"}\n"
+          ]
+        ]
+      }
+    ],
+    "stats": {
+      "summary": {
+        "bytesProcessedPerSecond": 20667021,
+        "linesProcessedPerSecond": 72844,
+        "totalBytesProcessed": 432667,
+        "totalLinesProcessed": 1525,
+        "execTime": 0.020935,
+        "queueTime": 0.000418,
+        "subqueries": 0,
+        "totalEntriesReturned": 5,
+        "splits": 0,
+        "shards": 1,
+        "totalPostFilterLines": 5,
+        "totalStructuredMetadataBytesProcessed": 12200
+      },
+      "querier": {
+        "store": {
+          "totalChunksRef": 0,
+          "totalChunksDownloaded": 0,
+          "chunksDownloadTime": 0,
+          "queryReferencedStructuredMetadata": false,
+          "queryUsedV2Engine": false,
+          "chunk": {
+            "headChunkBytes": 0,
+            "headChunkLines": 0,
+            "decompressedBytes": 0,
+            "decompressedLines": 0,
+            "compressedBytes": 0,
+            "totalDuplicates": 0,
+            "postFilterLines": 0,
+            "headChunkStructuredMetadataBytes": 0,
+            "decompressedStructuredMetadataBytes": 0
+          },
+          "chunkRefsFetchTime": 0,
+          "congestionControlLatency": 0,
+          "pipelineWrapperFilteredLines": 0,
+          "dataobj": {
+            "prePredicateDecompressedRows": 0,
+            "prePredicateDecompressedBytes": 0,
+            "prePredicateDecompressedStructuredMetadataBytes": 0,
+            "postPredicateRows": 0,
+            "postPredicateDecompressedBytes": 0,
+            "postPredicateStructuredMetadataBytes": 0,
+            "postFilterRows": 0,
+            "pagesScanned": 0,
+            "pagesDownloaded": 0,
+            "pagesDownloadedBytes": 0,
+            "pageBatches": 0,
+            "totalRowsAvailable": 0,
+            "totalPageDownloadTime": 0
+          }
+        },
+        "querierExecTime": 0.016773
+      },
+      "ingester": {
+        "totalReached": 1,
+        "totalChunksMatched": 10,
+        "totalBatches": 2,
+        "totalLinesSent": 5,
+        "store": {
+          "totalChunksRef": 0,
+          "totalChunksDownloaded": 0,
+          "chunksDownloadTime": 0,
+          "queryReferencedStructuredMetadata": false,
+          "queryUsedV2Engine": false,
+          "chunk": {
+            "headChunkBytes": 432667,
+            "headChunkLines": 1525,
+            "decompressedBytes": 0,
+            "decompressedLines": 0,
+            "compressedBytes": 0,
+            "totalDuplicates": 0,
+            "postFilterLines": 5,
+            "headChunkStructuredMetadataBytes": 12200,
+            "decompressedStructuredMetadataBytes": 0
+          },
+          "chunkRefsFetchTime": 209315,
+          "congestionControlLatency": 0,
+          "pipelineWrapperFilteredLines": 0,
+          "dataobj": {
+            "prePredicateDecompressedRows": 0,
+            "prePredicateDecompressedBytes": 0,
+            "prePredicateDecompressedStructuredMetadataBytes": 0,
+            "postPredicateRows": 0,
+            "postPredicateDecompressedBytes": 0,
+            "postPredicateStructuredMetadataBytes": 0,
+            "postFilterRows": 0,
+            "pagesScanned": 0,
+            "pagesDownloaded": 0,
+            "pagesDownloadedBytes": 0,
+            "pageBatches": 0,
+            "totalRowsAvailable": 0,
+            "totalPageDownloadTime": 0
+          }
+        },
+        "recvWaitTime": 0.003287
+      },
+      "cache": {
+        "chunk": {
+          "entriesFound": 0,
+          "entriesRequested": 0,
+          "entriesStored": 0,
+          "bytesReceived": 0,
+          "bytesSent": 0,
+          "requests": 0,
+          "downloadTime": 0,
+          "queryLengthServed": 0
+        },
+        "index": {
+          "entriesFound": 0,
+          "entriesRequested": 0,
+          "entriesStored": 0,
+          "bytesReceived": 0,
+          "bytesSent": 0,
+          "requests": 0,
+          "downloadTime": 0,
+          "queryLengthServed": 0
+        },
+        "result": {
+          "entriesFound": 0,
+          "entriesRequested": 0,
+          "entriesStored": 0,
+          "bytesReceived": 0,
+          "bytesSent": 0,
+          "requests": 0,
+          "downloadTime": 0,
+          "queryLengthServed": 0
+        },
+        "statsResult": {
+          "entriesFound": 0,
+          "entriesRequested": 0,
+          "entriesStored": 0,
+          "bytesReceived": 0,
+          "bytesSent": 0,
+          "requests": 0,
+          "downloadTime": 0,
+          "queryLengthServed": 0
+        },
+        "volumeResult": {
+          "entriesFound": 0,
+          "entriesRequested": 0,
+          "entriesStored": 0,
+          "bytesReceived": 0,
+          "bytesSent": 0,
+          "requests": 0,
+          "downloadTime": 0,
+          "queryLengthServed": 0
+        },
+        "seriesResult": {
+          "entriesFound": 0,
+          "entriesRequested": 0,
+          "entriesStored": 0,
+          "bytesReceived": 0,
+          "bytesSent": 0,
+          "requests": 0,
+          "downloadTime": 0,
+          "queryLengthServed": 0
+        },
+        "labelResult": {
+          "entriesFound": 0,
+          "entriesRequested": 0,
+          "entriesStored": 0,
+          "bytesReceived": 0,
+          "bytesSent": 0,
+          "requests": 0,
+          "downloadTime": 0,
+          "queryLengthServed": 0
+        },
+        "instantMetricResult": {
+          "entriesFound": 0,
+          "entriesRequested": 0,
+          "entriesStored": 0,
+          "bytesReceived": 0,
+          "bytesSent": 0,
+          "requests": 0,
+          "downloadTime": 0,
+          "queryLengthServed": 0
+        }
+      },
+      "index": {
+        "totalChunks": 0,
+        "postFilterChunks": 0,
+        "shardsDuration": 0,
+        "usedBloomFilters": false,
+        "totalStreams": 0,
+        "chunkRefsLookupTime": 0,
+        "bloomFilterTime": 0
+      }
+    }
+  }
+}
