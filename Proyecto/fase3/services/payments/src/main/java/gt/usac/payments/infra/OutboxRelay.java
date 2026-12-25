@@ -1,6 +1,10 @@
 package gt.usac.payments.infra;
 
 import gt.usac.payments.app.OutboxRepository;
+import io.opentelemetry.api.trace.propagation.W3CTraceContextPropagator;
+import io.opentelemetry.context.Context;
+import io.opentelemetry.context.Scope;
+import io.opentelemetry.context.propagation.TextMapGetter;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,6 +18,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -51,6 +56,24 @@ public class OutboxRelay {
         }
     }
 
+    private static Context stored(String traceparent) {
+        if (traceparent == null) {
+            return Context.current();
+        }
+        return W3CTraceContextPropagator.getInstance().extract(Context.root(), Map.of("traceparent", traceparent),
+                new TextMapGetter<Map<String, String>>() {
+                    @Override
+                    public Iterable<String> keys(Map<String, String> carrier) {
+                        return carrier.keySet();
+                    }
+
+                    @Override
+                    public String get(Map<String, String> carrier, String key) {
+                        return carrier.get(key);
+                    }
+                });
+    }
+
     void relayOnce() {
         tx.executeWithoutResult(status -> {
             List<OutboxRepository.OutboxRow> rows = outbox.lockPending(batchSize);
@@ -63,7 +86,10 @@ public class OutboxRelay {
                 if (row.correlationId() != null) {
                     record.headers().add("correlation_id", row.correlationId().getBytes(StandardCharsets.UTF_8));
                 }
-                futures.add(kafka.send(record));
+                // El agente crea el span de publicacion como hijo del contexto guardado en el outbox.
+                try (Scope ignored = stored(row.traceparent()).makeCurrent()) {
+                    futures.add(kafka.send(record));
+                }
             }
             List<UUID> sent = new ArrayList<>();
             for (int i = 0; i < rows.size(); i++) {

@@ -59,3 +59,5 @@ CREATE TABLE IF NOT EXISTS platform.outbox (
 );
 CREATE INDEX IF NOT EXISTS idx_inventory_outbox_pending
     ON platform.outbox (status, created_at);
+
+ALTER TABLE platform.outbox ADD COLUMN IF NOT EXISTS traceparent VARCHAR(100);

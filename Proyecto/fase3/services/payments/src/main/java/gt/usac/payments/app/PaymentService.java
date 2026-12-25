@@ -7,6 +7,9 @@ import gt.usac.payments.domain.PermanentException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -20,6 +23,8 @@ import java.util.UUID;
  */
 @Service
 public class PaymentService {
+
+    private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
 
     public static final String TOPIC_APROBADO = "PagoAprobado";
     public static final String TOPIC_RECHAZADO = "PagoRechazado";
@@ -102,6 +107,9 @@ public class PaymentService {
         // Si el evento no cumple su esquema, la excepción revierte toda la transacción.
         byte[] payload = codec.encode(topic, doc);
         outbox.save(topic, e.ordenId(), correlation, payload);
+        try (MDC.MDCCloseable ignored = MDC.putCloseable("correlation_id", correlation)) {
+            log.info("pago procesado: orden_id={} resultado={}", e.ordenId(), estado);
+        }
         return Optional.of(pago);
     }
 

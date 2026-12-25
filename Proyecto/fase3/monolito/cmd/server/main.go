@@ -15,6 +15,8 @@ import (
 	"ticketera/internal/platform/logger"
 	"ticketera/internal/platform/metrics"
 	"ticketera/internal/platform/outbox"
+	"ticketera/internal/platform/tracing"
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 
 	"github.com/coreos/go-oidc/v3/oidc"
 	"google.golang.org/grpc"
@@ -24,6 +26,7 @@ import (
 
 func main() {
 	logger.Init()
+	defer tracing.Init(context.Background(), "monolito")()
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
@@ -92,7 +95,8 @@ func main() {
 	// para medir también las llamadas rechazadas por autenticación.
 	registry := metrics.NewRegistry()
 	grpcServer := grpc.NewServer(
-		grpc.ChainUnaryInterceptor(registry.UnaryServerInterceptor(), auth.UnaryAuthInterceptor(verifier)),
+		grpc.StatsHandler(otelgrpc.NewServerHandler()),
+		grpc.ChainUnaryInterceptor(tracing.AccessLog(), registry.UnaryServerInterceptor(), auth.UnaryAuthInterceptor(verifier)),
 	)
 	metricsAddr := os.Getenv("METRICS_ADDR")
 	if metricsAddr == "" {

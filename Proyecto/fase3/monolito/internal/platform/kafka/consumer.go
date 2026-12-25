@@ -10,6 +10,7 @@ import (
 
 	kg "github.com/segmentio/kafka-go"
 
+	"ticketera/internal/platform/tracing"
 	"ticketera/internal/platform/idempotency"
 	"ticketera/internal/shared/kernel"
 )
@@ -79,6 +80,8 @@ func (c *Consumidor) leer(ctx context.Context, topic string) {
 }
 
 func (c *Consumidor) procesar(ctx context.Context, topic string, msg kg.Message) error {
+	ctx, span := tracing.Consume(ctx, topic, msg.Headers)
+	defer span.End()
 	corr := ""
 	for _, h := range msg.Headers {
 		if h.Key == "correlation_id" {

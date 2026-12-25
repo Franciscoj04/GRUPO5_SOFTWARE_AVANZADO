@@ -11,13 +11,15 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/segmentio/kafka-go"
+
+	"ticketera/internal/platform/tracing"
 )
 
 // SaveEvent lo llaman tus compañeros DENTRO de su misma transacción (tx)
 func SaveEvent(ctx context.Context, tx *sql.Tx, topic, key, correlationID string, payload []byte) error {
-	query := `INSERT INTO platform.outbox (id, topic, event_key, payload, correlation_id, status)
-	          VALUES ($1, $2, $3, $4, $5, 'PENDING')`
-	_, err := tx.ExecContext(ctx, query, uuid.New(), topic, key, payload, correlationID)
+	query := `INSERT INTO platform.outbox (id, topic, event_key, payload, correlation_id, status, traceparent)
+	          VALUES ($1, $2, $3, $4, $5, 'PENDING', $6)`
+	_, err := tx.ExecContext(ctx, query, uuid.New(), topic, key, payload, correlationID, tracing.Traceparent(ctx))
 	return err
 }
 
@@ -93,7 +95,7 @@ func acquireOutboxLeadership(ctx context.Context, db *sql.DB, conn *sql.Conn, le
 }
 
 func procesarPendientes(ctx context.Context, db *sql.DB, writer *kafka.Writer) {
-	rows, err := db.QueryContext(ctx, `SELECT id, topic, event_key, payload, correlation_id FROM platform.outbox WHERE status = 'PENDING' ORDER BY created_at LIMIT 200`)
+	rows, err := db.QueryContext(ctx, `SELECT id, topic, event_key, payload, correlation_id, COALESCE(traceparent, '') FROM platform.outbox WHERE status = 'PENDING' ORDER BY created_at LIMIT 200`)
 	if err != nil {
 		slog.Error("Error leyendo outbox", "error", err)
 		return
@@ -101,18 +103,20 @@ func procesarPendientes(ctx context.Context, db *sql.DB, writer *kafka.Writer) {
 	var ids []any
 	var msgs []kafka.Message
 	for rows.Next() {
-		var id, topic, key, corrID string
+		var id, topic, key, corrID, parent string
 		var payload []byte
-		if err := rows.Scan(&id, &topic, &key, &payload, &corrID); err != nil {
+		if err := rows.Scan(&id, &topic, &key, &payload, &corrID, &parent); err != nil {
 			continue
 		}
 		ids = append(ids, id)
+		traceHeader, span := tracing.Produce(parent, topic, corrID)
+		span.End()
 		msgs = append(msgs, kafka.Message{
 			Topic: topic,
 			Key:   []byte(key),
 			Value: payload,
 			// correlation_id viaja en los headers
-			Headers: []kafka.Header{{Key: "correlation_id", Value: []byte(corrID)}},
+			Headers: []kafka.Header{{Key: "correlation_id", Value: []byte(corrID)}, traceHeader},
 		})
 	}
 	rows.Close()

@@ -5,7 +5,11 @@ import java.util.UUID;
 
 public interface OutboxRepository {
 
-    record OutboxRow(UUID id, String topic, String key, byte[] payload, String correlationId) {
+    record OutboxRow(UUID id, String topic, String key, byte[] payload, String correlationId,
+                     String traceparent) {
+        public OutboxRow(UUID id, String topic, String key, byte[] payload, String correlationId) {
+            this(id, topic, key, payload, correlationId, null);
+        }
     }
 
     /** Inserta en platform.outbox (status PENDING) dentro de la transacción del llamador. */

@@ -6,6 +6,7 @@ import (
 "time"
 
 "google.golang.org/grpc"
+"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 "google.golang.org/grpc/codes"
 "google.golang.org/grpc/credentials/insecure"
 "google.golang.org/grpc/metadata"
@@ -25,7 +26,8 @@ func NewPublicClient(target string) (*PublicClient, *grpc.ClientConn, error) {
 if target == "" {
 return nil, nil, errors.New("destino gRPC de Inventario vacío")
 }
-conn, err := grpc.NewClient(target, grpc.WithTransportCredentials(insecure.NewCredentials()))
+conn, err := grpc.NewClient(target, grpc.WithTransportCredentials(insecure.NewCredentials()),
+	grpc.WithStatsHandler(otelgrpc.NewClientHandler()))
 if err != nil {
 return nil, nil, err
 }

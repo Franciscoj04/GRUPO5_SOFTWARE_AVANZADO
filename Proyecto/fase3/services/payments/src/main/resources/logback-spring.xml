@@ -1,0 +1,17 @@
+<configuration>
+  <!-- Un objeto JSON por linea. El agente de OpenTelemetry agrega trace_id y span_id desde el MDC. -->
+  <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+      <fieldNames>
+        <timestamp>time</timestamp>
+        <message>msg</message>
+        <version>[ignore]</version>
+        <levelValue>[ignore]</levelValue>
+      </fieldNames>
+      <customFields>{"service":"payments"}</customFields>
+    </encoder>
+  </appender>
+  <root level="INFO">
+    <appender-ref ref="JSON"/>
+  </root>
+</configuration>

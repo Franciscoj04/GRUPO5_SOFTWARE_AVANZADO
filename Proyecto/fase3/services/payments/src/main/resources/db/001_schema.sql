@@ -27,3 +27,5 @@ CREATE TABLE IF NOT EXISTS platform.outbox (
     created_at     TIMESTAMP NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS idx_payments_outbox_pending ON platform.outbox (status, created_at);
+
+ALTER TABLE platform.outbox ADD COLUMN IF NOT EXISTS traceparent VARCHAR(100);

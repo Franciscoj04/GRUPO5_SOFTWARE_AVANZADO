@@ -30,6 +30,8 @@ import (
 	"ticketera/internal/platform/metrics"
 	"ticketera/internal/platform/migrate"
 	"ticketera/internal/platform/outbox"
+	"ticketera/internal/platform/tracing"
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 )
 
 type publicInventoryServer struct {
@@ -47,6 +49,7 @@ func (s *publicInventoryServer) ReservarAsiento(ctx context.Context, req *ticket
 
 func main() {
 	logger.Init()
+	defer tracing.Init(context.Background(), "inventory")()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -96,7 +99,8 @@ func main() {
 	}
 	registry := metrics.NewRegistry()
 	server := grpc.NewServer(
-		grpc.ChainUnaryInterceptor(
+		grpc.StatsHandler(otelgrpc.NewServerHandler()),
+		grpc.ChainUnaryInterceptor(tracing.AccessLog(), 
 			registry.UnaryServerInterceptor(),
 			authRouter(verifier, os.Getenv("INVENTORY_INTERNAL_TOKEN")),
 		),
