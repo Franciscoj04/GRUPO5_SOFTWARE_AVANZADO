@@ -1,0 +1,15 @@
+bin/
+target/
+*.class
+*.test
+*.out
+junit*.xml
+.env
+.env.*
+*.pem
+*.key
+kubeconfig
+*.kubeconfig
+.vscode/
+.idea/
+.DS_Store
