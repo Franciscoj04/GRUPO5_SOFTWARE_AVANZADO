@@ -58,12 +58,17 @@ spec:
       labels: { app: detector }
       annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9092" }
     spec:
-      securityContext: { fsGroup: 1000 }
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001 }
       containers:
         - name: detector
           image: "{{ required "image es obligatorio" .Values.image }}:{{ .Values.tag }}"
-          env: [{ name: PROM_URL, value: {{ .Values.promUrl | quote }} }]
+          env:
+            - { name: PROM_URL, value: {{ .Values.promUrl | quote }} }
+            - { name: MLFLOW_URL, value: http://mlflow:5000 }
+            - { name: DATA_FILE, value: /data/calibracion.csv }
           ports: [{ name: metrics, containerPort: 9092 }]
+          readinessProbe: { httpGet: { path: /metrics, port: metrics }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /metrics, port: metrics }, periodSeconds: 20 }
           resources: { requests: { cpu: 100m, memory: 192Mi }, limits: { memory: 384Mi } }
           volumeMounts: [{ name: data, mountPath: /data }]
       volumes: [{ name: data, persistentVolumeClaim: { claimName: detector-data } }]
