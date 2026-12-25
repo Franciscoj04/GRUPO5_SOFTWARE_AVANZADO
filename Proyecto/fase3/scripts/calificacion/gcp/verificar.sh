@@ -4,7 +4,8 @@ set -uo pipefail; source "$(dirname "$0")/lib.sh"; conectar; cargar_host
 si() { local t="$1"; shift; "$@" >/dev/null 2>&1 && ok "$t" || mal "$t"; }
 titulo "Infraestructura"
 N=$(kubectl get nodes --no-headers | grep -cw Ready); [ "$N" -ge 4 ] && ok "$N nodos listos" || mal "Solo $N nodos listos"
-P=$(kubectl get pods -A --no-headers | grep -vE ' (Running|Completed) ' ); [ -z "$P" ] && ok "Todos los pods corriendo" || { mal "Pods con problemas:"; echo "$P"; }
+# Los agentes de Jenkins (ticketera-fase3-*) no cuentan.
+P=$(kubectl get pods -A --no-headers | grep -vE ' (Running|Completed) |ticketera-fase3-' ); [ -z "$P" ] && ok "Todos los pods corriendo" || { mal "Pods con problemas:"; echo "$P"; }
 si "Kafka listo" kubectl -n datos wait kafka/ticketera --for=condition=Ready --timeout=5s
 [ "${1:-}" = --drift ] && si "Terraform sin drift" terraform -chdir="$FASE3/infra/terraform" plan -input=false -detailed-exitcode
 titulo "Acceso público: https://$PUBLIC_HOST"
@@ -14,7 +15,9 @@ si "HTTP redirige a HTTPS" bash -c "curl -s -m 10 -o /dev/null -w '%{redirect_ur
 si "Keycloak responde" curl -sf -m 10 "https://$PUBLIC_HOST/auth/realms/ticketera/.well-known/openid-configuration"
 "$(dirname "$0")/qr.sh" || FALLAS=$((${FALLAS:-0}+1))
 titulo "Observabilidad"
-B=$(prom objetivos | grep -c '^down'); [ "$B" = 0 ] && ok "Prometheus lee todos los objetivos" || { mal "Objetivos caídos"; prom objetivos | grep '^down'; }
+# Una réplica nueva tarda en arrancar: espera hasta 1 minuto antes de darla por caída.
+for _ in 1 2 3 4 5 6; do B=$(prom objetivos | grep -c '^down'); [ "$B" = 0 ] && break; sleep 10; done
+ [ "$B" = 0 ] && ok "Prometheus lee todos los objetivos" || { mal "Objetivos caídos"; prom objetivos | grep '^down'; }
 S=$(comprar); echo "$S"; T=$(sed -n 's/.*trace_id=//p' <<<"$S" | tr -d '\r'); C=$(sed -E 's/(.{8})(.{4})(.{4})(.{4})(.{12})/\1-\2-\3-\4-\5/' <<<"$T")
 sleep 12; export MSYS2_ARG_CONV_EXCL=/api; S=/api/v1/namespaces/observabilidad/services
 Q=$("$PY" -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "{namespace=\"aplicacion\"} | correlation_id=\"$C\"")
