@@ -90,6 +90,7 @@ func (c *Consumidor) leer(ctx context.Context, topic string) {
 func (c *Consumidor) procesar(ctx context.Context, topic string, msg kg.Message) {
 	ctx, span := tracing.Consume(ctx, topic, msg.Headers)
 	defer span.End()
+	traza := span.SpanContext().TraceID().String()
 	corr := ""
 	for _, h := range msg.Headers {
 		if h.Key == "correlation_id" {
@@ -106,23 +107,23 @@ func (c *Consumidor) procesar(ctx context.Context, topic string, msg kg.Message)
 			break
 		}
 		// p. ej. Schema Registry caído al pedir un esquema aún no visto: se reintenta, no se descarta
-		slog.Warn("no se pudo decodificar ahora, se reintenta", "topic", topic, "error", err, "correlation_id", corr)
+		slog.Warn("no se pudo decodificar ahora, se reintenta", "topic", topic, "error", err, "correlation_id", corr, "trace_id", traza)
 		time.Sleep(2 * time.Second)
 	}
 	if err != nil {
 		if ctx.Err() == nil {
-			slog.Error("mensaje ilegible, se descarta", "topic", topic, "error", err, "correlation_id", corr)
+			slog.Error("mensaje ilegible, se descarta", "topic", topic, "error", err, "correlation_id", corr, "trace_id", traza)
 		}
 		return
 	}
 	manejar, eventID, err := decodificar(c.svc, topic, doc)
 	if err != nil {
-		slog.Error("mensaje ilegible, se descarta", "topic", topic, "error", err, "correlation_id", corr)
+		slog.Error("mensaje ilegible, se descarta", "topic", topic, "error", err, "correlation_id", corr, "trace_id", traza)
 		return
 	}
 	if c.dedup != nil && eventID != "" {
 		if visto, err := c.dedup.YaProcesado(ctx, eventID); err == nil && visto {
-			slog.Info("evento duplicado descartado", "topic", topic, "event_id", eventID, "correlation_id", corr)
+			slog.Info("evento duplicado descartado", "topic", topic, "event_id", eventID, "correlation_id", corr, "trace_id", traza)
 			return
 		}
 	}
@@ -133,12 +134,12 @@ func (c *Consumidor) procesar(ctx context.Context, topic string, msg kg.Message)
 			if c.dedup != nil && eventID != "" {
 				_ = c.dedup.Marcar(ctx, eventID)
 			}
-			slog.Info("evento de la Saga procesado", "topic", topic, "event_id", eventID, "correlation_id", corr)
+			slog.Info("evento de la Saga procesado", "topic", topic, "event_id", eventID, "correlation_id", corr, "trace_id", traza)
 			return
 		}
 		if esPermanente(err) || (errors.Is(err, domain.ErrOrdenNoPagadaAun) && intento >= 30) {
 			slog.Error("evento descartado por error no recuperable", "topic", topic, "event_id", eventID,
-				"error", err, "correlation_id", corr)
+				"error", err, "correlation_id", corr, "trace_id", traza)
 			return
 		}
 		if ctx.Err() != nil {
@@ -148,7 +149,7 @@ func (c *Consumidor) procesar(ctx context.Context, topic string, msg kg.Message)
 		if espera > 5*time.Second {
 			espera = 5 * time.Second
 		}
-		slog.Warn("fallo transitorio, se reintenta", "topic", topic, "intento", intento, "error", err, "correlation_id", corr)
+		slog.Warn("fallo transitorio, se reintenta", "topic", topic, "intento", intento, "error", err, "correlation_id", corr, "trace_id", traza)
 		time.Sleep(espera)
 	}
 }

@@ -11,7 +11,7 @@
 
 ## Orden de despliegue
 
-El firewall de GCP debe permitir TCP 80 y 443 en el nodo que tiene la IP pública. El script `scripts/k8s/02b-edge-controllers.sh` instala cert-manager con sus CRDs y Traefik como DaemonSet con `hostPort`; así la IP estática de la VM sirve el tráfico sin crear un Google Cloud Load Balancer. La URL `PUBLIC_HOST` debe resolver a esa IP (por ejemplo, `34-12-56-78.sslip.io`). No uses Let's Encrypt de producción durante los ensayos: pasa `ISSUER=letsencrypt-staging`.
+En GCP la IP pública es de un balanceador TCP que Terraform crea, con los puertos 80 y 443 abiertos hacia Traefik en los nodos. La URL `PUBLIC_HOST` debe resolver a esa IP (por ejemplo, `34-12-56-78.sslip.io`). No uses Let's Encrypt de producción durante los ensayos: pasa `ISSUER=letsencrypt-staging`.
 
 Antes de arrancar Keycloak por primera vez, fija sus URL públicas. El realm importa `${APP_URL}` y `${DEMO_PASSWORD}` al arrancar; el password se lee del Secret del namespace y no se guarda en el repositorio.
 
@@ -43,7 +43,7 @@ Después de que los servicios de fase 2 estén desplegados en `aplicacion` y Env
 
 ```bash
 ./scripts/k8s/15-integrante2.sh
-kubectl -n plataforma get ingress,certificate,deploy/web
+kubectl -n plataforma get ingress,certificate,deployment
 kubectl -n plataforma describe certificate ticketera-tls
 ```
 
@@ -104,6 +104,9 @@ Luego visita `http://localhost:5000/#/experiments/1`. El experimento se llama `t
 - Decisiones: [ADR 1, dominio y TLS](adr/ADR-11-dominio-tls.md), [ADR 2, puente gRPC](adr/ADR-12-puente-grpc.md) y [ADR 4, umbral del detector](adr/ADR-14-umbral-detector.md).
 - Datos y parámetros de calibración: [calibracion-rcf.md](calibracion-rcf.md).
 
-## Evidencia que requiere el clúster del equipo
+## Evidencia en el clúster
 
-No se incluye una URL pública ni una corrida de MLflow de GCP porque dependen de la IP, las credenciales y el clúster del equipo. Después del despliegue hay que reemplazar el ejemplo de `PUBLIC_HOST`, adjuntar la URL HTTPS funcional y pegar el ID de la ejecución final de MLflow. Los contratos `.proto` y `.avsc` existentes se consumen tal cual; este módulo no los reescribe.
+- URL pública: https://34-41-161-200.sslip.io (TLS de Let's Encrypt).
+- Calibración en GCP: ejecución `4a76fd1e3cd44d1ba963689c9a6ee33c` de MLflow ([calibracion-rcf.md](calibracion-rcf.md)).
+- Prueba del celular paso a paso: [guia-calificacion.md](guia-calificacion.md).
+- Despliegue real en GCP: [despliegue-gcp.md](despliegue-gcp.md). Los contratos `.proto` y `.avsc` no cambiaron.

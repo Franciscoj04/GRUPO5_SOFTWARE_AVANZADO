@@ -4,7 +4,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 HOST="${PUBLIC_HOST:?define PUBLIC_HOST (por ejemplo 34-12-56-78.sslip.io)}"
-EMAIL="${LETSENCRYPT_EMAIL:?define LETSENCRYPT_EMAIL para cert-manager}"
+EMAIL="${LETSENCRYPT_EMAIL:-}"   # opcional
 WEB_REPO="${WEB_IMAGE_REPO:?define WEB_IMAGE_REPO sin tag}"
 DETECTOR_REPO="${DETECTOR_IMAGE_REPO:?define DETECTOR_IMAGE_REPO sin tag}"
 TAG="${TAG:-latest}"
@@ -41,5 +41,5 @@ helm upgrade --install detector "$ROOT/helm/detector" -n aplicacion \
   --set-string tag="$TAG" \
   --atomic --wait --timeout 8m
 
-kubectl -n plataforma get ingress,certificate,deploy/web
-kubectl -n aplicacion get deploy/detector,deploy/mlflow,svc/mlflow
+kubectl -n plataforma get ingress,certificate,deployment
+kubectl -n aplicacion get deploy/detector deploy/mlflow svc/mlflow

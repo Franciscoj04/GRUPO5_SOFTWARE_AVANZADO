@@ -1,0 +1,15 @@
+# Coincide con la variable "nodos" de Terraform.
+all:
+  vars:
+    ansible_ssh_common_args: >-
+      -o ProxyCommand="gcloud compute start-iap-tunnel {{ inventory_hostname }} 22
+      --listen-on-stdin --zone={{ zona }} --verbosity=error"
+  children:
+    control_plane:
+      hosts:
+        cp-1: { zona: us-central1-a, ip: 10.10.0.11 }
+        cp-2: { zona: us-central1-b, ip: 10.10.0.12 }
+        cp-3: { zona: us-central1-c, ip: 10.10.0.13 }
+    workers:
+      hosts:
+        worker-1: { zona: us-central1-a, ip: 10.10.0.21 }

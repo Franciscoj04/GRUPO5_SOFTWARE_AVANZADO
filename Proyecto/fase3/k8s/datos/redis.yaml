@@ -16,6 +16,7 @@ spec:
   template:
     metadata: { labels: { app: redis } }
     spec:
+      priorityClassName: ticketera-datos
       nodeSelector: { rol: datos }   # estado local (PVC) fijo a un nodo; el drenaje se prueba en el otro worker
       containers:
         - name: redis
@@ -24,7 +25,7 @@ spec:
           ports: [{ containerPort: 6379, name: redis }]
           readinessProbe: { exec: { command: ["redis-cli","ping"] }, periodSeconds: 5 }
           livenessProbe:  { exec: { command: ["redis-cli","ping"] }, periodSeconds: 10 }
-          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 320Mi } }
+          resources: { requests: { cpu: 50m, memory: 128Mi }, limits: { cpu: 500m, memory: 320Mi } }
           volumeMounts: [{ name: data, mountPath: /data }]
   volumeClaimTemplates:
     - metadata: { name: data }
