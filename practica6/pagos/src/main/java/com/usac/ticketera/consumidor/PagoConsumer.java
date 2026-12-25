@@ -18,17 +18,14 @@ import org.apache.kafka.common.header.Headers;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.errors.WakeupException;
 import org.apache.kafka.common.serialization.ByteArrayDeserializer;
-import org.slf4j.MDC;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import io.opentelemetry.api.OpenTelemetry;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanKind;
 import io.opentelemetry.api.trace.StatusCode;
-import io.opentelemetry.api.trace.SpanContext;
 import io.opentelemetry.context.Context;
 import io.opentelemetry.context.propagation.TextMapGetter;
-import io.opentelemetry.context.Scope;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -125,7 +122,7 @@ public class PagoConsumer implements Runnable {
                             throw e;
                         } catch (Exception e) {
                             // Fallo de infraestructura: no se confirma; se vuelve a leer desde este offset.
-                            log.error("[CONSUMER] error procesando {}-{}@{}: {} (se reintentara sin confirmar offset)",
+                            log.warn("[CONSUMER] offset {}-{}@{} sin confirmar: {}",
                                     tp.topic(), tp.partition(), record.offset(), e.toString());
                             consumer.seek(tp, record.offset());
                             Thread.sleep(2000);
@@ -145,7 +142,7 @@ public class PagoConsumer implements Runnable {
         }
     }
 
-    private void procesarConTraza(ConsumerRecord<byte[], byte[]> record) throws Exception {
+    void procesarConTraza(ConsumerRecord<byte[], byte[]> record) throws Exception {
         Context parent = telemetry.getPropagators().getTextMapPropagator()
                 .extract(Context.root(), record.headers(), HEADER_GETTER);
         Span span = telemetry.getTracer("pagos")
@@ -158,22 +155,27 @@ public class PagoConsumer implements Runnable {
                 .startSpan();
 
         long started = metrics.start();
-        String code = "OK";
-        try (Scope ignored = span.makeCurrent()) {
-            SpanContext sc = span.getSpanContext();
-            MDC.put("trace_id", sc.getTraceId());
-            MDC.put("span_id", sc.getSpanId());
-            processor.procesar(record);
-        } catch (Exception error) {
-            code = "ERROR";
-            span.recordException(error);
-            span.setStatus(StatusCode.ERROR, error.getMessage() == null ? error.toString() : error.getMessage());
-            throw error;
+        Resultado[] resultado = {Resultado.ERROR};
+        try {
+            Trazas.enSpan(span, () -> {
+                try {
+                    resultado[0] = processor.procesar(record);
+                } catch (WakeupException | InterruptedException e) {
+                    throw e;
+                } catch (Exception e) {
+                    // Se registra dentro del span para que la causa salga con su trace_id.
+                    log.error("[CONSUMER] error procesando {}-{}@{} (se reintentará sin confirmar offset)",
+                            record.topic(), record.partition(), record.offset(), e);
+                    throw e;
+                }
+                span.setAttribute("pago.resultado", resultado[0].name());
+                if (resultado[0].esError()) {
+                    span.setStatus(StatusCode.ERROR, "pago " + resultado[0].name());
+                }
+                return null;
+            });
         } finally {
-            metrics.record(started, code);
-            MDC.remove("trace_id");
-            MDC.remove("span_id");
-            span.end();
+            metrics.record(started, resultado[0]);
         }
     }
 

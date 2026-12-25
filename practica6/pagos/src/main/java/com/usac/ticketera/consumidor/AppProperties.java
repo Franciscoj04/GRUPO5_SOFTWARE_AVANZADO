@@ -14,8 +14,9 @@ public record AppProperties(
         String groupId,
         String schemaDir,
         int maxIntentos,
-        long cobroDelayMs,
-        double failRate,
+        boolean faultEnabled,
+        long faultLatencyMs,
+        double faultErrorRate,
         long leaseMs,
         long ttlSeconds) {
 }

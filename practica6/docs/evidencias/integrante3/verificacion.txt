@@ -1,0 +1,39 @@
+1. Grafana: fuentes de datos y dashboards como código
+  [OK] datasource prometheus
+  [OK] datasource loki
+  [OK] datasource jaeger
+  [OK] derived field log -> traza
+  [OK] enlace traza -> logs
+  [OK] dashboard p6-negocio provisionado
+  [OK] dashboard p6-servicios-red provisionado
+  [OK] dashboard p6-kubernetes provisionado
+2. Una compra normal y una con pago rechazado
+  [OK] compra normal devuelve 201
+  [OK] compra con pago rechazado devuelve 201 (Pagos es asíncrono)
+  trace_id normal:    e54d132aa8afb149e30acd8d40ceed68
+  trace_id rechazado: b19458e233a3b5fbdc2906c9d88aef55
+3. Una sola traza (gRPC + Kafka)
+  [OK] la traza contiene ordenes
+  [OK] la traza contiene inventario
+  [OK] la traza contiene pagos
+  [OK] span: orden.crear
+  [OK] span: inventario.reservar_asiento
+  [OK] span: publish ordenes.creadas
+  [OK] span: pagos.consume.ordenes_creadas
+  [OK] span: pagos.cobrar
+  [OK] el rechazo queda como error en el span de Pagos
+4. Logs en Loki
+  [OK] log de ordenes con el mismo trace_id
+  [OK] log de inventario con el mismo trace_id
+  [OK] log de pagos con el mismo trace_id
+  [OK] el log de Pagos explica el rechazo
+  [OK] etiquetas limitadas a app, level y namespace
+5. Métricas en Prometheus
+  [OK] target ordenes UP
+  [OK] target inventario UP
+  [OK] target pagos UP
+  [OK] lag del grupo pagos
+  [OK] pagos rechazados
+  [OK] CPU y memoria de contenedores
+  [OK] sin ids en etiquetas
+TODO OK

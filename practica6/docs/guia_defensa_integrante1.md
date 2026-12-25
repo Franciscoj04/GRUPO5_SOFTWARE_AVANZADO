@@ -1,5 +1,7 @@
 # Guía de defensa
 
+La guía de fallas completa y ensayada está en el [README](../README.md#10-guía-de-fallas-en-vivo).
+
 ## Troubleshooting (diagnosticar en Grafana, corregir con kubectl)
 | Falla | Cómo verla en Grafana | Corrección |
 |---|---|---|
@@ -8,7 +10,7 @@
 | Falla escondida en Órdenes | subir p95 o errores; en Loki `{app="ordenes"} \| json \| nivel=~"WARN\|ERROR"` | `kubectl get deploy ordenes -n ticketera -o yaml` y el ConfigMap; quitar las variables FAULT_* |
 | Endpoint OTLP cambiado | sin trazas nuevas; log "error de OpenTelemetry" | `kubectl set env deploy/ordenes -n ticketera OTEL_EXPORTER_OTLP_ENDPOINT-` |
 | Collector detenido | igual que arriba, en los tres servicios | escalar o reinstalar el Collector |
-| Fuente de datos borrada | paneles con "datasource not found" | `kubectl rollout restart deploy/monitoring-grafana -n monitoring` |
+| Fuente de datos borrada | paneles con "datasource not found" | `kubectl apply -f k8s/datasource-loki.yaml -f k8s/datasource-jaeger.yaml`; la de Prometheus vuelve con `scripts/desplegar.sh` |
 
 Las consultas de Loki dependen de la etiqueta que configure Alloy (`app`).
 

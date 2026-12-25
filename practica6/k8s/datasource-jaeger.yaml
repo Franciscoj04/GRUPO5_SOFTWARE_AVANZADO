@@ -20,11 +20,9 @@ data:
             datasourceUid: loki
             spanStartTimeShift: "-1h"
             spanEndTimeShift: "1h"
-            tags:
-              - key: service.name
-                value: app
-            filterByTraceID: true
-            filterBySpanID: false
-            customQuery: false
+            # Jaeger guarda service.name como nombre del proceso, no como tag: mapearlo a "app" no
+            # resuelve y Grafana oculta el enlace. La consulta trae los logs de toda la traza.
+            customQuery: true
+            query: '{namespace="ticketera"} |= `$${__trace.traceId}`'
           nodeGraph:
             enabled: true

@@ -11,10 +11,12 @@
         <message>
           <fieldName>mensaje</fieldName>
         </message>
-        <mdc/>
         <pattern>
-          <pattern>{"servicio":"pagos"}</pattern>
+          <pattern>{"servicio":"pagos","trace_id":"%mdc{trace_id:-}","span_id":"%mdc{span_id:-}"}</pattern>
         </pattern>
+        <stackTrace>
+          <fieldName>stack_trace</fieldName>
+        </stackTrace>
       </providers>
     </encoder>
   </appender>

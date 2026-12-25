@@ -65,7 +65,7 @@ El script `scripts/desplegar.sh` realiza estos pasos junto con el stack común. 
 
 3. En el dashboard RED, filtrar `service=inventario` y revisar p95/p99. La regla `LatenciaP95Alta` usa el umbral estático de 1 s configurado en `k8s/prometheusrule.yaml`.
 4. En Jaeger, buscar el servicio `ordenes` y abrir una traza de compra. Deben verse los spans de Órdenes, el span gRPC del servidor Inventario y el span consumidor Kafka de Pagos bajo el mismo `trace_id`.
-5. Abrir el enlace de logs desde el span de Inventario. La datasource Jaeger usa Loki con UID `loki` y el label `app`; Alloy toma `trace_id` y `span_id` de las líneas JSON y deja `namespace`, `app` y `level` como etiquetas de baja cardinalidad.
+5. Abrir el enlace de logs desde el span de Inventario. El botón **Related logs** consulta Loki por el `trace_id` de la traza; Alloy conserva `trace_id` y `span_id` dentro de la línea JSON y deja `namespace`, `app` y `level` como etiquetas de baja cardinalidad.
 6. Consultar el log de la traza en Loki, por ejemplo: `{namespace="ticketera", app="inventario"} | json | trace_id="<trace_id>"`.
 7. Desactivar la falla al terminar:
 
