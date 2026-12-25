@@ -28,9 +28,11 @@ if [ -n "$URL" ]; then
     --dry-run=client -o yaml | kubectl apply -f -
 fi
 
+# Helm 4 aplica del lado del servidor y rechaza reparar lo que se cambió con kubectl si no se fuerza. Helm 3 no tiene la opción.
+FORZAR=""; if helm upgrade --help 2>/dev/null | grep -e --force-conflicts >/dev/null; then FORZAR="--server-side=true --force-conflicts"; fi
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts --force-update
 helm upgrade --install monitoring prometheus-community/kube-prometheus-stack --version 96.9.1 \
-  -n monitoring -f helm/kube-prometheus-stack-values.yaml --wait --timeout 15m
+  -n monitoring -f helm/kube-prometheus-stack-values.yaml --wait --timeout 15m $FORZAR
 
 kubectl create namespace observability --dry-run=client -o yaml | kubectl apply -f -
 helm repo add jaegertracing https://jaegertracing.github.io/helm-charts --force-update
@@ -40,7 +42,7 @@ helm repo add grafana https://grafana.github.io/helm-charts --force-update
 helm repo update prometheus-community jaegertracing open-telemetry grafana-community grafana
 # Charts e imágenes son independientes entre sí: van en paralelo y se falla si alguno falla.
 esperar(){ local r=0 p; for p in "$@"; do wait "$p" || r=1; done; [ $r -eq 0 ] || { echo "Falló un paso en paralelo (ver arriba)"; exit 1; }; }
-instalar(){ helm upgrade --install "$1" "$2" --version "$3" -n observability -f "helm/$4" --wait --timeout 10m >/dev/null && echo "$1 listo"; }
+instalar(){ helm upgrade --install "$1" "$2" --version "$3" -n observability -f "helm/$4" --wait --timeout 10m $FORZAR >/dev/null && echo "$1 listo"; }
 PIDS=()
 instalar jaeger jaegertracing/jaeger 4.2.0 jaeger-values.yaml & PIDS+=($!)
 instalar otel-collector open-telemetry/opentelemetry-collector 0.182.0 otel-collector-values.yaml & PIDS+=($!)

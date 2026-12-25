@@ -52,6 +52,8 @@ flowchart LR
 ```
 
 ## 3. Cómo levantarlo
+> Para el día de la calificación, sigue el [manual de calificación](docs/manual_calificacion.md): preparación, demostración y scripts de cada falla.
+
 Requisitos: Docker (se recomiendan 8 GB o más), `kind`, `kubectl`, `helm`, `k6` y Git Bash. Desde `practica6/`:
 
 ```bash
@@ -192,7 +194,8 @@ kubectl set env deploy/inventario -n ticketera FAULT_ENABLED=true FAULT_LATENCY_
 Inventario guarda los asientos en memoria: al reiniciarse el pod las reservas se pierden.
 
 ## 10. Guía de fallas en vivo
-Se diagnostica en Grafana y se corrige con `kubectl` desde `practica6/`.
+Se diagnostica en Grafana y se corrige con `kubectl` desde `practica6/`. Cada falla tiene un script para
+ensayarla y corregirla: ver el [manual de calificación](docs/manual_calificacion.md#5-las-seis-fallas-en-vivo).
 
 | Falla | Cómo se ve en Grafana | Corrección |
 |---|---|---|
@@ -200,7 +203,7 @@ Se diagnostica en Grafana y se corrige con `kubectl` desde `practica6/`.
 | Collector detenido | Dashboard Kubernetes: `observability/otel-collector` en 0. **Los tres** servicios registran `connection refused` y no hay trazas nuevas | `kubectl scale deploy/otel-collector -n observability --replicas=1` |
 | Endpoint OTLP cambiado | Las trazas aparecen incompletas: falta **un solo** servicio y el Collector está en 1. Ese servicio registra `error de OpenTelemetry` o `Failed to export spans` | `kubectl set env deploy/<servicio> -n ticketera OTEL_EXPORTER_OTLP_ENDPOINT-`; si cambiaron el ConfigMap, `kubectl apply -f k8s/<servicio>.yaml` y `kubectl rollout restart deploy/<servicio> -n ticketera` |
 | Fuente de datos eliminada | *Connections → Data sources*: falta la fuente; los paneles o enlaces dan "data source not found". Si borran el ConfigMap, la fuente sigue visible hasta que Grafana se reinicia | Loki o Jaeger: `kubectl apply -f k8s/datasource-loki.yaml -f k8s/datasource-jaeger.yaml` (vuelve en segundos). Prometheus: el `helm upgrade` de abajo |
-| Ruta de Alertmanager | *Alerting* muestra la alerta en Firing, pero no llega a Discord. `time() - alertmanager_config_last_reload_success_timestamp_seconds` es bajo: alguien recargó la configuración hace poco. Si el webhook es incorrecto, sube `alertmanager_notifications_failed_total{integration="discord"}` | `helm upgrade monitoring prometheus-community/kube-prometheus-stack --version 96.9.1 -n monitoring -f helm/kube-prometheus-stack-values.yaml` (tarda cerca de 1 minuto). Si cambiaron el webhook: `DISCORD_WEBHOOK_URL='…' ./scripts/desplegar.sh` |
+| Ruta de Alertmanager | *Alerting* muestra la alerta en Firing, pero no llega a Discord. `time() - alertmanager_config_last_reload_success_timestamp_seconds` es bajo: alguien recargó la configuración hace poco. Si el webhook es incorrecto, sube `alertmanager_notifications_failed_total{integration="discord"}` | `helm upgrade monitoring prometheus-community/kube-prometheus-stack --version 96.9.1 -n monitoring -f helm/kube-prometheus-stack-values.yaml` (tarda de 1 a 2 minutos; con Helm 4 agrega `--server-side=true --force-conflicts`). Si cambiaron el webhook: `DISCORD_WEBHOOK_URL='…' ./scripts/desplegar.sh` |
 | Falla escondida en un servicio | RED: suben el p95 o los errores. La traza muestra el span lento o en rojo, y `{namespace="ticketera"} \|= "falla controlada"` dice cuál es | `kubectl set env deploy/<servicio> -n ticketera FAULT_ENABLED- FAULT_LATENCY_MS- FAULT_ERROR_RATE-`; si está en el ConfigMap, aplicarlo de nuevo y reiniciar |
 
 Si el p95 sube en Órdenes **y** en Inventario, el origen es Inventario. Si solo sube en Órdenes, la falla está en Órdenes.
