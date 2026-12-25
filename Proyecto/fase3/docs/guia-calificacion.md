@@ -9,6 +9,8 @@ Requisitos: gcloud con sesión iniciada, kubectl, Helm, Terraform, Python y Dock
 cd scripts/calificacion/gcp
 ```
 
+Desde PowerShell, en esa misma carpeta: `& "C:\Program Files\Git\bin\bash.exe" ./accesos.sh` (cambiar el nombre del script).
+
 ## 1. Antes de la calificación (30 minutos antes)
 
 | # | Comando | Resultado esperado |
@@ -37,6 +39,8 @@ Preparación: apagar el Wi-Fi y cualquier VPN; usar datos móviles. La contrase�
 5. En unos segundos aparece **Boleto listo** con el QR. Si dice que está en proceso, tocar **Actualizar estado**.
 6. Tocar **Guardar boleto** o hacer una captura de pantalla.
 7. Tocar **Salir**.
+
+Evidencia de la prueba real: [prueba-celular.md](evidencias/prueba-celular.md).
 
 **Validar en la entrada** (con un segundo teléfono es más fácil; si no, usar la imagen)
 
