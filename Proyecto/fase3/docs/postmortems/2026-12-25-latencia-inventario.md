@@ -57,7 +57,7 @@ Inventario con un tiempo límite; al vencerse, la orden falla.
 
 | Acción | Responsable | Estado |
 |---|---|---|
-| Agregar `correlation_id` y `trace_id` a los errores internos de catálogo, órdenes e inventario | Integrante 3 | Código listo; falta desplegarlo |
+| Agregar `correlation_id` y `trace_id` a los errores internos de catálogo, órdenes e inventario | Integrante 3 | Hecho; desplegado por Jenkins (ejecución 5) |
 | Automatizar diagnóstico y corrección (`latencia.sh`) | Integrante 3 | Hecho |
 | No confiar solo en el detector: confirmar la recuperación con el p95 | Equipo | En el runbook |
 | Reducir las idas a la base por reserva | Integrante 1 | Pendiente, fuera de esta entrega |

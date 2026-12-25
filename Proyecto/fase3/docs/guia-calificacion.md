@@ -3,7 +3,7 @@
 Sistema en línea: **https://34-41-161-200.sslip.io** · IP para el registro A: **34.41.161.200**
 
 Todo se corre en **Git Bash**, desde `Proyecto/fase3`. Los scripts abren solos el túnel al clúster.
-Requisitos: gcloud con sesión iniciada, kubectl, Helm, Terraform, Python y Docker Desktop encendido.
+Requisitos: gcloud con sesión iniciada, kubectl, Helm, Terraform y Python. Docker Desktop no hace falta.
 
 ```bash
 cd scripts/calificacion/gcp
