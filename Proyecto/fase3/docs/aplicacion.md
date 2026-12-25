@@ -43,7 +43,7 @@ Después de que los servicios de fase 2 estén desplegados en `aplicacion` y Env
 
 ```bash
 ./scripts/k8s/15-integrante2.sh
-kubectl -n plataforma get ingress,certificate,deploy/web
+kubectl -n plataforma get ingress,certificate,deployment
 kubectl -n plataforma describe certificate ticketera-tls
 ```
 

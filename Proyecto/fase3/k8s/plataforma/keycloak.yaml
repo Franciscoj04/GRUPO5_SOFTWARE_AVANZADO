@@ -17,6 +17,7 @@ spec:
   template:
     metadata: { labels: { app: keycloak } }
     spec:
+      priorityClassName: ticketera-datos
       nodeSelector: { rol: datos }   # estado local (PVC) fijo a un nodo; el drenaje se prueba en el otro worker
       containers:
         - name: keycloak
@@ -34,7 +35,7 @@ spec:
           startupProbe:   { httpGet: { path: /auth/health/started, port: 9000 }, periodSeconds: 5, failureThreshold: 60 }
           readinessProbe: { httpGet: { path: /auth/health/ready,   port: 9000 }, periodSeconds: 10 }
           livenessProbe:  { httpGet: { path: /auth/health/live,    port: 9000 }, periodSeconds: 15, failureThreshold: 6 }
-          resources: { requests: { cpu: 300m, memory: 768Mi }, limits: { cpu: "1500m", memory: 1280Mi } }
+          resources: { requests: { cpu: 200m, memory: 768Mi }, limits: { cpu: "1500m", memory: 1280Mi } }
           volumeMounts:
             - { name: data,  mountPath: /opt/keycloak/data/h2 }
             - { name: realm, mountPath: /opt/keycloak/data/import }

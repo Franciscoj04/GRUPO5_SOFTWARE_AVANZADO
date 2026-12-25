@@ -1,16 +1,8 @@
 # ServiceAccount de los agentes Jenkins (pods en k8s). El Jenkinsfile usa serviceAccountName: jenkins-agent
-# y credenciales 'registry-creds' (usuario/token del registry) y 'kubeconfig-sa' (secret file, kubeconfig con el token de esta SA).
+# y no necesita credenciales: Helm usa esta identidad dentro del clúster.
 apiVersion: v1
 kind: ServiceAccount
 metadata: { name: jenkins-agent, namespace: plataforma }
----
-apiVersion: v1
-kind: Secret            # token de larga duración para armar el kubeconfig 'kubeconfig-sa'
-metadata:
-  name: jenkins-agent-token
-  namespace: plataforma
-  annotations: { kubernetes.io/service-account.name: jenkins-agent }
-type: kubernetes.io/service-account-token
 ---
 # Permisos acotados: solo gestiona recursos del namespace de aplicación (helm usa secrets para el historial de releases)
 apiVersion: rbac.authorization.k8s.io/v1
@@ -51,3 +43,29 @@ kind: ClusterRoleBinding
 metadata: { name: jenkins-namespace-reader }
 subjects: [{ kind: ServiceAccount, name: jenkins-agent, namespace: plataforma }]
 roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: jenkins-namespace-reader }
+---
+# Release "borde" (web, Ingress y emisores de certificados) en plataforma
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: jenkins-borde, namespace: plataforma }
+rules:
+  - { apiGroups: [""], resources: ["services", "secrets"], verbs: ["get","list","watch","create","update","patch","delete"] }
+  - { apiGroups: ["apps"], resources: ["deployments", "replicasets"], verbs: ["get","list","watch","create","update","patch","delete"] }
+  - { apiGroups: ["networking.k8s.io"], resources: ["ingresses"], verbs: ["get","list","watch","create","update","patch","delete"] }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: jenkins-borde, namespace: plataforma }
+subjects: [{ kind: ServiceAccount, name: jenkins-agent, namespace: plataforma }]
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: jenkins-borde }
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: { name: jenkins-clusterissuers }
+rules: [{ apiGroups: ["cert-manager.io"], resources: ["clusterissuers"], verbs: ["get","list","watch","create","update","patch"] }]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: { name: jenkins-clusterissuers }
+subjects: [{ kind: ServiceAccount, name: jenkins-agent, namespace: plataforma }]
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: jenkins-clusterissuers }
