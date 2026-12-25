@@ -1,0 +1,58 @@
+{
+  "captured_at_utc": "2026-12-24T18:48:20.718913+00:00",
+  "query": "ALERTS{alertname=\"LatenciaP95Alta\",alertstate=\"firing\"}",
+  "series": [
+    {
+      "labels": {
+        "__name__": "ALERTS",
+        "alertname": "LatenciaP95Alta",
+        "alertstate": "firing",
+        "service": "inventario",
+        "severity": "warning",
+        "team": "ticketera"
+      },
+      "firing_samples": [
+        [
+          1798138040.697,
+          "1"
+        ],
+        [
+          1798138055.697,
+          "1"
+        ],
+        [
+          1798138070.697,
+          "1"
+        ],
+        [
+          1798138085.697,
+          "1"
+        ],
+        [
+          1798138100.697,
+          "1"
+        ]
+      ]
+    },
+    {
+      "labels": {
+        "__name__": "ALERTS",
+        "alertname": "LatenciaP95Alta",
+        "alertstate": "firing",
+        "service": "ordenes",
+        "severity": "warning",
+        "team": "ticketera"
+      },
+      "firing_samples": [
+        [
+          1798138040.697,
+          "1"
+        ],
+        [
+          1798138055.697,
+          "1"
+        ]
+      ]
+    }
+  ]
+}

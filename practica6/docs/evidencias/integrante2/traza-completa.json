@@ -1,0 +1,61 @@
+{
+  "traceID": "3151334067a6d616cb55656436462be0",
+  "spans": [
+    {
+      "service": "ordenes",
+      "operation": "orden.crear",
+      "spanID": "899479f055f29910",
+      "parentSpanID": "94278ad2abfb796e",
+      "startTime": 1798109914834953,
+      "duration": 1508862
+    },
+    {
+      "service": "ordenes",
+      "operation": "POST /api/compras",
+      "spanID": "94278ad2abfb796e",
+      "parentSpanID": null,
+      "startTime": 1798109914834922,
+      "duration": 1508973
+    },
+    {
+      "service": "pagos",
+      "operation": "pagos.consume.ordenes_creadas",
+      "spanID": "e16ced33820b7aec",
+      "parentSpanID": "02a7cc7c437c1616",
+      "startTime": 1798109916349044,
+      "duration": 2128
+    },
+    {
+      "service": "inventario",
+      "operation": "inventario.reservar_asiento",
+      "spanID": "a01d443ac8e57125",
+      "parentSpanID": "b22ee1129414e138",
+      "startTime": 1798109914835353,
+      "duration": 1501154
+    },
+    {
+      "service": "inventario",
+      "operation": "inventario.v1.InventarioService/ReservarAsiento",
+      "spanID": "b22ee1129414e138",
+      "parentSpanID": "a3bf287aa11a7e32",
+      "startTime": 1798109914835299,
+      "duration": 1501269
+    },
+    {
+      "service": "ordenes",
+      "operation": "inventario.v1.InventarioService/ReservarAsiento",
+      "spanID": "a3bf287aa11a7e32",
+      "parentSpanID": "899479f055f29910",
+      "startTime": 1798109914834996,
+      "duration": 1501875
+    },
+    {
+      "service": "ordenes",
+      "operation": "publish ordenes.creadas",
+      "spanID": "02a7cc7c437c1616",
+      "parentSpanID": "899479f055f29910",
+      "startTime": 1798109916336906,
+      "duration": 6898
+    }
+  ]
+}

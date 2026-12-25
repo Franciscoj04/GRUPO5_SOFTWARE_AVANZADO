@@ -1,0 +1,108 @@
+{
+  "captured_at_utc": "2026-12-24T11:03:12.423114+00:00",
+  "query": "ALERTS{alertname=\"LatenciaP95Alta\",alertstate=\"firing\"}",
+  "response": {
+    "status": "success",
+    "data": {
+      "resultType": "matrix",
+      "result": [
+        {
+          "metric": {
+            "__name__": "ALERTS",
+            "alertname": "LatenciaP95Alta",
+            "alertstate": "firing",
+            "service": "inventario",
+            "severity": "warning",
+            "team": "ticketera"
+          },
+          "values": [
+            [
+              1798109997.404,
+              "1"
+            ],
+            [
+              1798110012.404,
+              "1"
+            ],
+            [
+              1798110027.404,
+              "1"
+            ],
+            [
+              1798110042.404,
+              "1"
+            ],
+            [
+              1798110057.404,
+              "1"
+            ],
+            [
+              1798110072.404,
+              "1"
+            ],
+            [
+              1798110087.404,
+              "1"
+            ],
+            [
+              1798110102.404,
+              "1"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "ALERTS",
+            "alertname": "LatenciaP95Alta",
+            "alertstate": "firing",
+            "service": "ordenes",
+            "severity": "warning",
+            "team": "ticketera"
+          },
+          "values": [
+            [
+              1798109967.404,
+              "1"
+            ],
+            [
+              1798109982.404,
+              "1"
+            ],
+            [
+              1798109997.404,
+              "1"
+            ],
+            [
+              1798110012.404,
+              "1"
+            ],
+            [
+              1798110027.404,
+              "1"
+            ],
+            [
+              1798110042.404,
+              "1"
+            ],
+            [
+              1798110057.404,
+              "1"
+            ],
+            [
+              1798110072.404,
+              "1"
+            ],
+            [
+              1798110087.404,
+              "1"
+            ],
+            [
+              1798110102.404,
+              "1"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

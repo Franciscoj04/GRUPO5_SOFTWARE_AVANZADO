@@ -14,7 +14,7 @@ spec:
           annotations:
             summary: "Errores sobre 5% en {{ $labels.service }}"
             description: "Tasa actual: {{ $value | humanizePercentage }}"
-            dashboard_url: http://localhost:3000/d/p6-negocio
+            dashboard_url: "http://localhost:3000/d/p6-servicios-red?var-service={{ $labels.service }}"
         - alert: LatenciaP95Alta
           expr: |
             histogram_quantile(0.95, sum by (service, le) (rate(ticketera_request_duration_seconds_bucket[2m]))) > 1
@@ -23,11 +23,13 @@ spec:
           annotations:
             summary: "p95 sobre 1 s en {{ $labels.service }}"
             description: "p95 actual: {{ $value | humanizeDuration }}"
-            dashboard_url: http://localhost:3000/d/p6-negocio
+            dashboard_url: "http://localhost:3000/d/p6-servicios-red?var-service={{ $labels.service }}"
         - alert: PodReiniciando
-          expr: increase(kube_pod_container_status_restarts_total{namespace="ticketera"}[10m]) > 0
+          # sum by quita la etiqueta "service" de kube-state-metrics, que confundía la notificación.
+          expr: |
+            sum by (namespace, pod, container) (increase(kube_pod_container_status_restarts_total{namespace="ticketera"}[10m])) > 0
           labels: {severity: warning, team: ticketera}
           annotations:
             summary: "El pod {{ $labels.pod }} se está reiniciando"
             description: "Contenedor {{ $labels.container }}"
-            dashboard_url: http://localhost:3000/d/p6-negocio
+            dashboard_url: "http://localhost:3000/d/p6-kubernetes?var-namespace=ticketera&var-contenedor={{ $labels.container }}"

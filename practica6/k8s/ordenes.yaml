@@ -5,8 +5,7 @@ data:
   KAFKA_BROKERS: ticketera-kafka-kafka-bootstrap:9092
   KAFKA_TOPIC: ordenes.creadas
   REGISTRY_URL: http://apicurio-registry:8080/apis/ccompat/v7
-  # Cuando Inventario esté desplegado: inventario:50051
-  INVENTARIO_GRPC_ADDR: ""
+  INVENTARIO_GRPC_ADDR: inventario:50051
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observability:4317
   OTEL_TRACES_SAMPLER: parentbased_traceidratio
   OTEL_TRACES_SAMPLER_ARG: "1.0"

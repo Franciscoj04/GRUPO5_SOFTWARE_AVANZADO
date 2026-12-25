@@ -1,0 +1,54 @@
+[
+  {
+    "uid": "jaeger",
+    "name": "Jaeger",
+    "type": "jaeger",
+    "url": "http://jaeger.observability.svc.cluster.local:16686",
+    "jsonData": {
+      "nodeGraph": {
+        "enabled": true
+      },
+      "tracesToLogsV2": {
+        "customQuery": false,
+        "datasourceUid": "loki",
+        "filterBySpanID": false,
+        "filterByTraceID": true,
+        "spanEndTimeShift": "1h",
+        "spanStartTimeShift": "-1h",
+        "tags": [
+          {
+            "key": "service.name",
+            "value": "app"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "uid": "loki",
+    "name": "Loki",
+    "type": "loki",
+    "url": "http://loki-gateway.observability.svc.cluster.local",
+    "jsonData": {
+      "derivedFields": [
+        {
+          "datasourceUid": "jaeger",
+          "matcherRegex": "\"trace_id\":\"([a-f0-9]{32})\"",
+          "name": "TraceID",
+          "url": "${__value.raw}",
+          "urlDisplayLabel": "Ver traza"
+        }
+      ]
+    }
+  },
+  {
+    "uid": "prometheus",
+    "name": "Prometheus",
+    "type": "prometheus",
+    "url": "http://monitoring-kube-prometheus-prometheus.monitoring:9090/",
+    "jsonData": {
+      "httpMethod": "POST",
+      "timeInterval": "30s"
+    }
+  }
+]

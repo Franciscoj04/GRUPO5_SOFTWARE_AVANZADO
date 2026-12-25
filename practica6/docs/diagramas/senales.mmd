@@ -1,11 +1,17 @@
 flowchart LR
-  k6 -->|HTTP| O[Órdenes]
-  O -->|gRPC + traceparent| I[Inventario]
-  O -->|Kafka + traceparent| K[(ordenes.creadas)] --> P[Pagos]
-  O & I & P -.->|/metrics| PR[Prometheus]
-  KE[kafka-exporter] -.->|lag| PR
-  KSM[kube-state-metrics] -.->|reinicios| PR
-  O & I & P -.->|OTLP| C[OTel Collector] --> J[Jaeger]
-  O & I & P -.->|stdout JSON| AL[Alloy] --> L[Loki]
+  K6[k6] -->|HTTP| O[Órdenes · Go]
+  O -->|gRPC · traceparent| I[Inventario · Go]
+  O -->|Kafka · traceparent| K[(ordenes.creadas)] -->|extrae contexto| P[Pagos · Java]
+
+  O & I & P -.->|/metrics · métricas RED| PR[Prometheus]
+  KE[kafka-exporter] -.->|lag de consumer group| PR
+  KSM[kube-state-metrics] -.->|reinicios de pods| PR
   PR --> AM[Alertmanager] --> D[Discord]
+
+  O & I & P -.->|OTLP gRPC| C[OpenTelemetry Collector]
+  C -->|procesador batch| J[Jaeger All-in-One]
+  O & I & P -.->|stdout · JSON con trace_id| AL[Grafana Alloy] --> L[Loki]
+
   PR & L & J --> G[Grafana]
+  J -.->|trace → logs · Loki UID loki| G
+  L -.->|derived field · trace_id → Jaeger UID jaeger| G

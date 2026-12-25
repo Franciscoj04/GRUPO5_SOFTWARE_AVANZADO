@@ -1,0 +1,74 @@
+alloy:
+  enableReporting: false
+  resources:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+  configMap:
+    content: |-
+      discovery.kubernetes "pods" {
+        role = "pod"
+      }
+
+      discovery.relabel "ticketera_pods" {
+        targets = discovery.kubernetes.pods.targets
+
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          regex         = "ticketera"
+          action        = "keep"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_label_app"]
+          regex         = ".+"
+          action        = "keep"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_label_app"]
+          target_label  = "app"
+        }
+      }
+
+      loki.source.kubernetes "ticketera" {
+        targets    = discovery.relabel.ticketera_pods.output
+        forward_to = [loki.process.ticketera.receiver]
+      }
+
+      loki.process "ticketera" {
+        stage.json {
+          expressions = {
+            level = "nivel",
+          }
+        }
+        stage.labels {
+          values = {
+            level = "level",
+          }
+        }
+        stage.label_keep {
+          values = ["namespace", "app", "level"]
+        }
+        forward_to = [loki.write.local.receiver]
+      }
+
+      loki.write "local" {
+        endpoint {
+          url = "http://loki-gateway.observability.svc.cluster.local/loki/api/v1/push"
+        }
+      }
+
+# loki.source.kubernetes lee los logs por la API de Kubernetes, así que basta una réplica.
+# Como DaemonSet, cada nodo leería todos los pods y duplicaría las líneas.
+controller:
+  type: deployment
+  replicas: 1
+
+rbac:
+  create: true
