@@ -1,0 +1,72 @@
+imagePullSecrets: []
+services:
+  catalogo:
+    enabled: true
+    image:
+      repository: ghcr.io/franciscoj04/ticketera-catalogo
+      tag: local
+      pullPolicy: IfNotPresent
+    replicas: 1
+    grpcPort: 50051
+    servicePort: 50051
+    config:
+      appEnv: local
+      logLevel: info
+      forceUnhealthy: "false"
+    secret:
+      name: ticketera-service-token
+      key: service-token
+      optional: true
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+    probes:
+      readiness:
+        initialDelaySeconds: 5
+        periodSeconds: 5
+        timeoutSeconds: 2
+        failureThreshold: 3
+      liveness:
+        initialDelaySeconds: 30
+        periodSeconds: 10
+        timeoutSeconds: 2
+        failureThreshold: 3
+  notificaciones:
+    enabled: true
+    image:
+      repository: ghcr.io/franciscoj04/ticketera-notificaciones
+      tag: local
+      pullPolicy: IfNotPresent
+    replicas: 1
+    grpcPort: 50052
+    servicePort: 50052
+    config:
+      appEnv: local
+      logLevel: info
+      forceUnhealthy: "false"
+    secret:
+      name: ticketera-service-token
+      key: service-token
+      optional: true
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+    probes:
+      readiness:
+        initialDelaySeconds: 10
+        periodSeconds: 5
+        timeoutSeconds: 2
+        failureThreshold: 3
+      liveness:
+        initialDelaySeconds: 45
+        periodSeconds: 10
+        timeoutSeconds: 2
+        failureThreshold: 3

@@ -1,0 +1,20 @@
+{{- $root := . -}}
+{{- range $name, $service := .Values.services }}
+{{- if $service.enabled }}
+{{- $ctx := dict "root" $root "name" $name }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "ticketera.serviceName" $ctx }}
+  labels:
+    {{- include "ticketera.labels" $root | nindent 4 }}
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/instance: {{ $root.Release.Name }}
+data:
+  GRPC_PORT: {{ $service.grpcPort | quote }}
+  APP_ENV: {{ $service.config.appEnv | quote }}
+  LOG_LEVEL: {{ $service.config.logLevel | quote }}
+  FORCE_UNHEALTHY: {{ $service.config.forceUnhealthy | quote }}
+---
+{{- end }}
+{{- end }}
