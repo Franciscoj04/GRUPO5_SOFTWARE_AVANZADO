@@ -1,0 +1,23 @@
+flowchart LR
+    buyer[Comprador]
+    facade[Fachada gRPC / Monolito<br/>Catálogo · Órdenes · Notificaciones]
+    inventory[Servicio Inventario<br/>Go · hexagonal · CQRS]
+    inventorydb[(PostgreSQL Inventario<br/>event_store + proyecciones + Outbox)]
+    payments[Servicio Pagos<br/>Java · responsable Integrante 2]
+    kafka[(Kafka / Strimzi<br/>eventos Avro)]
+    registry[Schema Registry]
+    keycloak[Keycloak / OIDC]
+
+    buyer -->|gRPC TicketeraService| facade
+    facade -->|rutas de métodos TicketeraService| inventory
+    facade -->|gRPC InventoryService: Saga| inventory
+    facade -->|métodos aún monolíticos| facade
+    inventory -->|transacción: evento + proyección + Outbox| inventorydb
+    inventorydb -->|Outbox| kafka
+    facade -->|Outbox de Órdenes| kafka
+    kafka --> payments
+    payments -->|PagoAprobado / PagoRechazado| kafka
+    registry -. esquemas Avro compatibles .-> inventory
+    registry -. esquemas Avro compatibles .-> payments
+    keycloak -. valida JWT .-> facade
+    keycloak -. valida JWT público .-> inventory

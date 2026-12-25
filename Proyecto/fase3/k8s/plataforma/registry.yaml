@@ -1,0 +1,32 @@
+# Registry de imágenes dentro del clúster (sin cuentas externas). Kaniko (Jenkins) publica aquí y los nodos lo usan
+# como mirror HTTP (ver scripts/k8s/13-registry.sh). ClusterIP fijo para que containerd lo resuelva sin DNS del clúster.
+apiVersion: v1
+kind: Service
+metadata: { name: registry, namespace: plataforma }
+spec:
+  clusterIP: 10.96.0.50
+  selector: { app: registry }
+  ports: [{ name: http, port: 5000 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: registry, namespace: plataforma }
+spec:
+  serviceName: registry
+  replicas: 1
+  selector: { matchLabels: { app: registry } }
+  template:
+    metadata: { labels: { app: registry } }
+    spec:
+      containers:
+        - name: registry
+          image: registry:2
+          ports: [{ containerPort: 5000 }]
+          env: [{ name: REGISTRY_STORAGE_DELETE_ENABLED, value: "true" }]
+          readinessProbe: { httpGet: { path: /v2/, port: 5000 }, periodSeconds: 5 }
+          livenessProbe:  { httpGet: { path: /v2/, port: 5000 }, periodSeconds: 10 }
+          resources: { requests: { cpu: 50m, memory: 64Mi }, limits: { cpu: 500m, memory: 256Mi } }
+          volumeMounts: [{ name: data, mountPath: /var/lib/registry }]
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec: { accessModes: ["ReadWriteOnce"], resources: { requests: { storage: 5Gi } } }

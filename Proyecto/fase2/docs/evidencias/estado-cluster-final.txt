@@ -1,0 +1,105 @@
+NAME                           STATUS   AGE
+namespace/aplicacion           Active   105m
+namespace/datos                Active   105m
+namespace/default              Active   105m
+namespace/kube-node-lease      Active   105m
+namespace/kube-public          Active   105m
+namespace/kube-system          Active   105m
+namespace/local-path-storage   Active   105m
+namespace/observabilidad       Active   105m
+namespace/plataforma           Active   105m
+
+NAME                                 STATUS   ROLES           AGE    VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION                             CONTAINER-RUNTIME
+node/ticketera-fase2-control-plane   Ready    control-plane   105m   v1.37.0   172.19.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.6.87.2-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+node/ticketera-fase2-worker          Ready    <none>          105m   v1.37.0   172.19.0.4    <none>        Debian GNU/Linux 13 (trixie)   6.6.87.2-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+node/ticketera-fase2-worker2         Ready    <none>          105m   v1.37.0   172.19.0.3    <none>        Debian GNU/Linux 13 (trixie)   6.6.87.2-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+NAMESPACE        NAME                                             TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                                        AGE
+aplicacion       inventory                                        ClusterIP   10.96.108.36    <none>        50052/TCP,9090/TCP                             95m
+aplicacion       monolito                                         ClusterIP   10.96.173.172   <none>        50051/TCP,9091/TCP                             94m
+aplicacion       payments                                         ClusterIP   10.96.151.167   <none>        50054/TCP,8081/TCP                             95m
+datos            postgres-inventory                               ClusterIP   None            <none>        5432/TCP                                       101m
+datos            postgres-monolito                                ClusterIP   None            <none>        5432/TCP                                       101m
+datos            postgres-payments                                ClusterIP   None            <none>        5432/TCP                                       101m
+datos            redis                                            ClusterIP   10.96.252.124   <none>        6379/TCP                                       101m
+datos            ticketera-kafka-bootstrap                        ClusterIP   10.96.102.13    <none>        9091/TCP,9092/TCP,9093/TCP                     103m
+datos            ticketera-kafka-brokers                          ClusterIP   None            <none>        9090/TCP,9091/TCP,8443/TCP,9092/TCP,9093/TCP   103m
+default          kubernetes                                       ClusterIP   10.96.0.1       <none>        443/TCP                                        105m
+kube-system      kube-dns                                         ClusterIP   10.96.0.10      <none>        53/UDP,53/TCP,9153/TCP                         105m
+kube-system      kube-prometheus-stack-coredns                    ClusterIP   None            <none>        9153/TCP                                       84m
+kube-system      kube-prometheus-stack-kube-controller-manager    ClusterIP   None            <none>        10257/TCP                                      84m
+kube-system      kube-prometheus-stack-kube-etcd                  ClusterIP   None            <none>        2381/TCP                                       84m
+kube-system      kube-prometheus-stack-kube-proxy                 ClusterIP   None            <none>        10249/TCP                                      84m
+kube-system      kube-prometheus-stack-kube-scheduler             ClusterIP   None            <none>        10259/TCP                                      84m
+kube-system      kube-prometheus-stack-kubelet                    ClusterIP   None            <none>        10250/TCP,4194/TCP,10255/TCP                   83m
+kube-system      metrics-server                                   ClusterIP   10.96.67.100    <none>        443/TCP                                        105m
+observabilidad   kube-prometheus-stack-grafana                    NodePort    10.96.105.245   <none>        80:32001/TCP                                   84m
+observabilidad   kube-prometheus-stack-kube-state-metrics         ClusterIP   10.96.172.3     <none>        8080/TCP                                       84m
+observabilidad   kube-prometheus-stack-operator                   ClusterIP   10.96.22.232    <none>        443/TCP                                        84m
+observabilidad   kube-prometheus-stack-prometheus                 ClusterIP   10.96.127.23    <none>        9090/TCP,8080/TCP                              84m
+observabilidad   kube-prometheus-stack-prometheus-node-exporter   ClusterIP   10.96.191.45    <none>        9100/TCP                                       84m
+observabilidad   prometheus-operated                              ClusterIP   None            <none>        9090/TCP                                       83m
+plataforma       envoy                                            NodePort    10.96.146.212   <none>        8080:30080/TCP,9901:31748/TCP                  98m
+plataforma       jenkins                                          NodePort    10.96.182.148   <none>        8080:32000/TCP                                 98m
+plataforma       jenkins-agent                                    ClusterIP   10.96.47.149    <none>        50000/TCP                                      98m
+plataforma       keycloak                                         ClusterIP   10.96.246.45    <none>        8080/TCP                                       101m
+plataforma       registry                                         ClusterIP   10.96.0.50      <none>        5000/TCP                                       29m
+plataforma       schema-registry                                  ClusterIP   10.96.109.149   <none>        8081/TCP                                       100m
+NAME                 	NAMESPACE     	REVISION	UPDATED                              	STATUS  	CHART                       	APP VERSION
+inventory            	aplicacion    	5       	2026-12-18 21:49:56.5052333 -0600 CST	deployed	inventory-0.1.0             	2.0.0      
+jenkins              	plataforma    	1       	2026-12-18 20:34:07.9945181 -0600 CST	deployed	jenkins-5.15.18             	2.580.3    
+kube-prometheus-stack	observabilidad	3       	2026-12-18 22:05:13.6987764 -0600 CST	deployed	kube-prometheus-stack-96.8.2	v0.96.0    
+metrics-server       	kube-system   	1       	2026-12-18 20:27:41.9991084 -0600 CST	deployed	metrics-server-3.14.0       	0.9.0      
+monolito             	aplicacion    	6       	2026-12-18 21:49:57.3300032 -0600 CST	deployed	monolito-0.1.0              	2.0.0      
+payments             	aplicacion    	9       	2026-12-18 22:11:08.8971185 -0600 CST	deployed	payments-0.1.0              	2.0.0      
+strimzi              	datos         	1       	2026-12-18 20:28:11.193644 -0600 CST 	deployed	strimzi-kafka-operator-1.4.0	1.4.0      
+aplicacion           inventory-7dfdf676c7-hj89w                                  1/1     Running    0          14m     10.244.1.102   ticketera-fase2-worker          <none>           <none>
+aplicacion           inventory-7dfdf676c7-rk6z7                                  1/1     Running    0          14m     10.244.1.101   ticketera-fase2-worker          <none>           <none>
+aplicacion           monolito-56ffbb44b9-4sx8p                                   1/1     Running    0          9m50s   10.244.1.107   ticketera-fase2-worker          <none>           <none>
+aplicacion           monolito-56ffbb44b9-7v66d                                   1/1     Running    0          11m     10.244.1.103   ticketera-fase2-worker          <none>           <none>
+aplicacion           payments-6d5f864694-ntbd9                                   1/1     Running    0          3m30s   10.244.1.109   ticketera-fase2-worker          <none>           <none>
+aplicacion           payments-6d5f864694-z2hxh                                   1/1     Running    0          47s     10.244.1.112   ticketera-fase2-worker          <none>           <none>
+datos                migrar-datos-n7g7f                                          0/1     Error      0          51m     10.244.1.65    ticketera-fase2-worker          <none>           <none>
+datos                postgres-inventory-0                                        1/1     Running    0          30m     10.244.1.84    ticketera-fase2-worker          <none>           <none>
+datos                postgres-monolito-0                                         1/1     Running    0          30m     10.244.1.85    ticketera-fase2-worker          <none>           <none>
+datos                postgres-payments-0                                         1/1     Running    0          30m     10.244.1.86    ticketera-fase2-worker          <none>           <none>
+datos                redis-0                                                     1/1     Running    0          30m     10.244.1.87    ticketera-fase2-worker          <none>           <none>
+datos                strimzi-cluster-operator-6b9fcbc7b-zbwcm                    1/1     Running    0          69m     10.244.1.33    ticketera-fase2-worker          <none>           <none>
+datos                ticketera-dual-0                                            1/1     Running    0          93s     10.244.1.110   ticketera-fase2-worker          <none>           <none>
+datos                ticketera-dual-1                                            0/1     Running    0          41s     10.244.2.101   ticketera-fase2-worker2         <none>           <none>
+datos                ticketera-dual-2                                            1/1     Running    0          103m    10.244.1.6     ticketera-fase2-worker          <none>           <none>
+datos                ticketera-entity-operator-687d59f87-g8fnc                   2/2     Running    0          69m     10.244.1.34    ticketera-fase2-worker          <none>           <none>
+datos                ticketera-kafka-exporter-545cdbcf85-fr7vd                   1/1     Running    0          69m     10.244.1.36    ticketera-fase2-worker          <none>           <none>
+observabilidad       kube-prometheus-stack-grafana-6c87556867-4wj9g              3/3     Running    0          47s     10.244.1.111   ticketera-fase2-worker          <none>           <none>
+observabilidad       kube-prometheus-stack-kube-state-metrics-7c7d9499db-tdzg4   1/1     Running    0          84m     10.244.1.22    ticketera-fase2-worker          <none>           <none>
+observabilidad       kube-prometheus-stack-operator-59f6984f56-pn9wz             1/1     Running    0          84m     10.244.1.23    ticketera-fase2-worker          <none>           <none>
+observabilidad       kube-prometheus-stack-prometheus-node-exporter-kxt5w        1/1     Running    0          84m     172.19.0.4     ticketera-fase2-worker          <none>           <none>
+observabilidad       kube-prometheus-stack-prometheus-node-exporter-lxjlz        1/1     Running    0          84m     172.19.0.2     ticketera-fase2-control-plane   <none>           <none>
+observabilidad       kube-prometheus-stack-prometheus-node-exporter-z4kvr        1/1     Running    0          84m     172.19.0.3     ticketera-fase2-worker2         <none>           <none>
+observabilidad       prometheus-kube-prometheus-stack-prometheus-0               2/2     Running    0          83m     10.244.1.25    ticketera-fase2-worker          <none>           <none>
+plataforma           envoy-557b5c6888-46lb7                                      0/1     Running    0          47s     10.244.2.100   ticketera-fase2-worker2         <none>           <none>
+plataforma           envoy-557b5c6888-zv2vt                                      1/1     Running    0          98m     10.244.1.13    ticketera-fase2-worker          <none>           <none>
+plataforma           jenkins-0                                                   0/2     Init:0/2   0          16s     10.244.2.99    ticketera-fase2-worker2         <none>           <none>
+plataforma           keycloak-0                                                  1/1     Running    0          66m     10.244.1.44    ticketera-fase2-worker          <none>           <none>
+plataforma           registry-0                                                  0/1     Running    0          46s     10.244.2.102   ticketera-fase2-worker2         <none>           <none>
+plataforma           schema-registry-ff8cb78cd-f5tn6                             1/1     Running    0          69m     10.244.1.39    ticketera-fase2-worker          <none>           <none>
+NAMESPACE        NAME                                                                                           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+datos            data-0-ticketera-dual-0                                                                        Bound    pvc-5d2e8e55-b622-4594-ae4b-f9cb56177d9c   5Gi        RWO            standard       <unset>                 103m
+datos            data-0-ticketera-dual-1                                                                        Bound    pvc-752357b7-4916-4679-b35f-e7c7767132b1   5Gi        RWO            standard       <unset>                 103m
+datos            data-0-ticketera-dual-2                                                                        Bound    pvc-7c70c012-c6bf-49b7-9903-be6284167c90   5Gi        RWO            standard       <unset>                 103m
+datos            data-postgres-inventory-0                                                                      Bound    pvc-022940f5-33ef-41c1-9814-ae8f4c4c8ac9   5Gi        RWO            standard       <unset>                 52m
+datos            data-postgres-monolito-0                                                                       Bound    pvc-a9c775c0-4912-4f0c-be65-46cf3c222d23   5Gi        RWO            standard       <unset>                 66m
+datos            data-postgres-payments-0                                                                       Bound    pvc-b7ea4c7d-5fc8-4a17-872d-8782635ac35f   5Gi        RWO            standard       <unset>                 52m
+datos            data-redis-0                                                                                   Bound    pvc-128e4b44-4560-4dc0-a6c5-0733f693e449   1Gi        RWO            standard       <unset>                 101m
+observabilidad   prometheus-kube-prometheus-stack-prometheus-db-prometheus-kube-prometheus-stack-prometheus-0   Bound    pvc-579c7a5f-2317-4110-b0c8-10cd2ec85004   8Gi        RWO            standard       <unset>                 83m
+plataforma       data-keycloak-0                                                                                Bound    pvc-0cfb9e5f-a6a2-4f7a-8e26-e5d65b23e032   1Gi        RWO            standard       <unset>                 101m
+plataforma       data-registry-0                                                                                Bound    pvc-959b4d07-80f2-48b5-a4bd-f25c59398ec8   5Gi        RWO            standard       <unset>                 29m
+plataforma       jenkins                                                                                        Bound    pvc-1c18b40b-44c8-40ba-b5c9-d0c041f2f45a   8Gi        RWO            standard       <unset>                 98m
+NAME                                            REFERENCE              TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/inventory   Deployment/inventory   cpu: 2%/60%   2         8         2          95m
+horizontalpodautoscaler.autoscaling/monolito    Deployment/monolito    cpu: 5%/70%   2         6         2          94m
+horizontalpodautoscaler.autoscaling/payments    Deployment/payments    cpu: 9%/70%   2         6         2          95m
+
+NAME                                   MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/inventory   1               N/A               1                     95m
+poddisruptionbudget.policy/monolito    1               N/A               1                     94m
+poddisruptionbudget.policy/payments    1               N/A               1                     95m

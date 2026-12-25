@@ -1,0 +1,15 @@
+syntax = "proto3";
+package inventario.v1;
+option go_package = "ticketera-ordenes/gen/inventariov1;inventariov1";
+
+service InventarioService {
+  rpc ReservarAsiento(ReservarAsientoRequest) returns (ReservarAsientoResponse);
+}
+message ReservarAsientoRequest {
+  string orden_id = 1;
+  string asiento = 2;
+}
+message ReservarAsientoResponse {
+  bool reservado = 1;
+  string reserva_id = 2;
+}

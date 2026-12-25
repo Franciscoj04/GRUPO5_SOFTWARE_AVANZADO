@@ -1,0 +1,23 @@
+global
+  log /dev/log local0
+  user haproxy
+  group haproxy
+
+defaults
+  mode tcp
+  log global
+  timeout connect 3s
+  timeout client 1h
+  timeout server 1h
+
+frontend api
+  bind 127.0.0.1:8443
+  default_backend control_plane
+
+backend control_plane
+  option httpchk GET /readyz
+  http-check expect status 200
+  default-server check check-ssl verify none inter 3s fall 2 rise 2 on-marked-down shutdown-sessions
+{% for h in groups['control_plane'] %}
+  server {{ h }} {{ hostvars[h].ip }}:6443
+{% endfor %}

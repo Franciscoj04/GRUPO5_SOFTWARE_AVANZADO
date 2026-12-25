@@ -112,6 +112,12 @@ export default function (data) {
   );
   reservarDuration.add(Date.now() - t0);
 
+  // Un cliente real reconecta si la conexión HTTP/2 se cae (p. ej. el pod de la fachada fue drenado/reemplazado).
+  if (res && res.status === grpc.StatusUnavailable) {
+    try { client.close(); } catch (e) { /* ya cerrado */ }
+    connected = false;
+  }
+
   const ok = res && res.status === grpc.StatusOK;
   const conflict = res && isBusinessConflict(res.status);
   technicalErrorRate.add(!(ok || conflict));
@@ -133,6 +139,10 @@ export default function (data) {
         },
         params
       );
+      if (ordRes && ordRes.status === grpc.StatusUnavailable) {
+        try { client.close(); } catch (e) { /* ya cerrado */ }
+        connected = false;
+      }
       if (ordRes && ordRes.status === grpc.StatusOK) {
         ordenesOk.add(1);
       }

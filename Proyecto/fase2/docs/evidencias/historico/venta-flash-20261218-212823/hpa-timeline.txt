@@ -1,0 +1,48 @@
+21:28:26
+inventory   Deployment/inventory   cpu: 0%/60%          2     8     2     50m
+monolito    Deployment/monolito    cpu: <unknown>/70%   2     6     2     50m
+payments    Deployment/payments    cpu: 16%/70%         2     6     2     50m
+21:28:36
+inventory   Deployment/inventory   cpu: 0%/60%          2     8     2     51m
+monolito    Deployment/monolito    cpu: <unknown>/70%   2     6     2     50m
+payments    Deployment/payments    cpu: 24%/70%         2     6     2     50m
+21:28:46
+inventory   Deployment/inventory   cpu: 0%/60%    2     8     2     51m
+monolito    Deployment/monolito    cpu: 0%/70%    2     6     2     50m
+payments    Deployment/payments    cpu: 12%/70%   2     6     2     51m
+21:28:56
+inventory   Deployment/inventory   cpu: 102%/60%   2     8     2     51m
+monolito    Deployment/monolito    cpu: 0%/70%     2     6     2     51m
+payments    Deployment/payments    cpu: 12%/70%    2     6     2     51m
+21:29:06
+inventory   Deployment/inventory   cpu: 102%/60%   2     8     2     51m
+monolito    Deployment/monolito    cpu: 33%/70%    2     6     2     51m
+payments    Deployment/payments    cpu: 12%/70%    2     6     2     51m
+21:29:17
+inventory   Deployment/inventory   cpu: 155%/60%   2     8     4     51m
+monolito    Deployment/monolito    cpu: 4%/70%     2     6     2     51m
+payments    Deployment/payments    cpu: 11%/70%    2     6     2     51m
+21:29:27
+inventory   Deployment/inventory   cpu: 79%/60%   2     8     4     51m
+monolito    Deployment/monolito    cpu: 4%/70%    2     6     2     51m
+payments    Deployment/payments    cpu: 10%/70%   2     6     2     51m
+21:29:37
+inventory   Deployment/inventory   cpu: 79%/60%   2     8     4     52m
+monolito    Deployment/monolito    cpu: 11%/70%   2     6     2     51m
+payments    Deployment/payments    cpu: 10%/70%   2     6     2     51m
+21:29:47
+inventory   Deployment/inventory   cpu: 79%/60%   2     8     4     52m
+monolito    Deployment/monolito    cpu: 8%/70%    2     6     2     51m
+payments    Deployment/payments    cpu: 12%/70%   2     6     2     52m
+21:29:57
+inventory   Deployment/inventory   cpu: 83%/60%   2     8     6     52m
+monolito    Deployment/monolito    cpu: 8%/70%    2     6     2     52m
+payments    Deployment/payments    cpu: 12%/70%   2     6     2     52m
+21:30:07
+inventory   Deployment/inventory   cpu: 64%/60%   2     8     6     52m
+monolito    Deployment/monolito    cpu: 6%/70%    2     6     2     52m
+payments    Deployment/payments    cpu: 12%/70%   2     6     2     52m
+21:30:17
+inventory   Deployment/inventory   cpu: 64%/60%   2     8     6     52m
+monolito    Deployment/monolito    cpu: 6%/70%    2     6     2     52m
+payments    Deployment/payments    cpu: 9%/70%    2     6     2     52m

@@ -1,0 +1,4 @@
+# Copiar a terraform.tfvars (ignorado por Git).
+project_id      = "ticketera-g5-XXXX"
+billing_account = "XXXXXX-XXXXXX-XXXXXX"
+equipo          = []

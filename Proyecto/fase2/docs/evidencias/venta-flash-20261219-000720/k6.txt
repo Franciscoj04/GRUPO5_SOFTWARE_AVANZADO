@@ -1,0 +1,166 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: venta_flash.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 50 max VUs, 1m0s max duration (incl. graceful stop):
+              * venta_flash: 50 looping VUs for 30s (gracefulStop: 30s)
+
+
+Run           [ 100% ] setup()
+venta_flash   [   0% ]
+time="2026-12-19T00:07:23-06:00" level=info msg="Cargados 1000 asientos libres para evento d04c3ee1-51d2-44d6-bb6f-49b7fd00bd40" source=console
+
+running (0m01.9s), 50/50 VUs, 14 complete and 0 interrupted iterations
+venta_flash   [   3% ] 50 VUs  00.9s/30s
+
+running (0m02.9s), 50/50 VUs, 228 complete and 0 interrupted iterations
+venta_flash   [   6% ] 50 VUs  01.9s/30s
+
+running (0m03.9s), 50/50 VUs, 481 complete and 0 interrupted iterations
+venta_flash   [  10% ] 50 VUs  02.9s/30s
+
+running (0m04.9s), 50/50 VUs, 765 complete and 0 interrupted iterations
+venta_flash   [  13% ] 50 VUs  03.9s/30s
+
+running (0m05.1s), 50/50 VUs, 808 complete and 0 interrupted iterations
+venta_flash   [  14% ] 50 VUs  04.1s/30s
+
+running (0m05.9s), 50/50 VUs, 1085 complete and 0 interrupted iterations
+venta_flash   [  16% ] 50 VUs  04.9s/30s
+
+running (0m06.9s), 50/50 VUs, 1462 complete and 0 interrupted iterations
+venta_flash   [  20% ] 50 VUs  05.9s/30s
+
+running (0m08.0s), 50/50 VUs, 1817 complete and 0 interrupted iterations
+venta_flash   [  23% ] 50 VUs  07.0s/30s
+
+running (0m08.9s), 50/50 VUs, 2130 complete and 0 interrupted iterations
+venta_flash   [  26% ] 50 VUs  07.9s/30s
+
+running (0m09.9s), 50/50 VUs, 2449 complete and 0 interrupted iterations
+venta_flash   [  30% ] 50 VUs  08.9s/30s
+
+running (0m11.0s), 50/50 VUs, 2735 complete and 0 interrupted iterations
+venta_flash   [  33% ] 50 VUs  09.9s/30s
+
+running (0m11.9s), 50/50 VUs, 3068 complete and 0 interrupted iterations
+venta_flash   [  36% ] 50 VUs  10.9s/30s
+
+running (0m12.9s), 50/50 VUs, 3383 complete and 0 interrupted iterations
+venta_flash   [  40% ] 50 VUs  11.9s/30s
+
+running (0m13.9s), 50/50 VUs, 3689 complete and 0 interrupted iterations
+venta_flash   [  43% ] 50 VUs  12.9s/30s
+
+running (0m14.9s), 50/50 VUs, 4000 complete and 0 interrupted iterations
+venta_flash   [  46% ] 50 VUs  13.9s/30s
+
+running (0m15.9s), 50/50 VUs, 4321 complete and 0 interrupted iterations
+venta_flash   [  50% ] 50 VUs  14.9s/30s
+
+running (0m16.9s), 50/50 VUs, 4634 complete and 0 interrupted iterations
+venta_flash   [  53% ] 50 VUs  15.9s/30s
+
+running (0m17.9s), 50/50 VUs, 4973 complete and 0 interrupted iterations
+venta_flash   [  56% ] 50 VUs  16.9s/30s
+
+running (0m18.9s), 50/50 VUs, 5311 complete and 0 interrupted iterations
+venta_flash   [  60% ] 50 VUs  17.9s/30s
+
+running (0m19.9s), 50/50 VUs, 5637 complete and 0 interrupted iterations
+venta_flash   [  63% ] 50 VUs  18.9s/30s
+
+running (0m21.0s), 50/50 VUs, 5981 complete and 0 interrupted iterations
+venta_flash   [  66% ] 50 VUs  19.9s/30s
+
+running (0m21.9s), 50/50 VUs, 6315 complete and 0 interrupted iterations
+venta_flash   [  70% ] 50 VUs  20.9s/30s
+
+running (0m22.9s), 50/50 VUs, 6635 complete and 0 interrupted iterations
+venta_flash   [  73% ] 50 VUs  21.9s/30s
+
+running (0m23.9s), 50/50 VUs, 6961 complete and 0 interrupted iterations
+venta_flash   [  76% ] 50 VUs  22.9s/30s
+
+running (0m24.9s), 50/50 VUs, 7264 complete and 0 interrupted iterations
+venta_flash   [  80% ] 50 VUs  23.9s/30s
+
+running (0m25.9s), 50/50 VUs, 7602 complete and 0 interrupted iterations
+venta_flash   [  83% ] 50 VUs  24.9s/30s
+
+running (0m26.9s), 50/50 VUs, 7928 complete and 0 interrupted iterations
+venta_flash   [  86% ] 50 VUs  25.9s/30s
+
+running (0m27.9s), 50/50 VUs, 8278 complete and 0 interrupted iterations
+venta_flash   [  90% ] 50 VUs  26.9s/30s
+
+running (0m28.9s), 50/50 VUs, 8578 complete and 0 interrupted iterations
+venta_flash   [  93% ] 50 VUs  27.9s/30s
+
+running (0m29.9s), 50/50 VUs, 8910 complete and 0 interrupted iterations
+venta_flash   [  96% ] 50 VUs  28.9s/30s
+
+running (0m30.9s), 50/50 VUs, 9238 complete and 0 interrupted iterations
+venta_flash   [ 100% ] 50 VUs  29.9s/30s
+
+running (0m31.3s), 00/50 VUs, 9345 complete and 0 interrupted iterations
+venta_flash ✓ [ 100% ] 50 VUs  30s
+
+
+  █ THRESHOLDS 
+
+    reservar_asiento_duration
+    ✓ 'p(95)<=300' p(95)=105ms
+
+    technical_error_rate
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 10525   335.766678/s
+    checks_succeeded...: 100.00% 10525 out of 10525
+    checks_failed......: 0.00%   0 out of 10525
+
+    ✓ ReservarAsiento OK o conflicto de negocio
+    ✓ CrearOrden OK o conflicto
+
+    CUSTOM
+    ordenes_ok.....................: 1180   37.64415/s
+    reservar_asiento_duration......: avg=44.56ms  min=4ms      med=36ms     max=372ms    p(90)=85ms     p(95)=105ms   
+    reservas_ok....................: 1180   37.64415/s
+    seat_conflicts.................: 8165   260.478377/s
+    technical_error_rate...........: 0.00%  0 out of 9345
+
+    HTTP
+    http_req_duration..............: avg=910.21ms min=910.21ms med=910.21ms max=910.21ms p(90)=910.21ms p(95)=910.21ms
+      { expected_response:true }...: avg=910.21ms min=910.21ms med=910.21ms max=910.21ms p(90)=910.21ms p(95)=910.21ms
+    http_req_failed................: 0.00%  0 out of 1
+    http_reqs......................: 1      0.031902/s
+
+    EXECUTION
+    iteration_duration.............: avg=161.15ms min=104.69ms med=142.7ms  max=1.29s    p(90)=219.76ms p(95)=257.91ms
+    iterations.....................: 9345   298.122528/s
+    vus............................: 50     min=0         max=50
+    vus_max........................: 50     min=50        max=50
+
+    NETWORK
+    data_received..................: 831 kB 27 kB/s
+    data_sent......................: 1.5 MB 48 kB/s
+
+    GRPC
+    grpc_req_duration..............: avg=50.33ms  min=4.03ms   med=38.28ms  max=932.7ms  p(90)=93.29ms  p(95)=119.77ms
+
+
+
+
+running (0m31.3s), 00/50 VUs, 9345 complete and 0 interrupted iterations
+venta_flash ✓ [ 100% ] 50 VUs  30s

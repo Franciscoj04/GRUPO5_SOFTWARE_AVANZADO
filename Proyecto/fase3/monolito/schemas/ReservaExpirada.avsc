@@ -1,0 +1,15 @@
+{
+  "type": "record",
+  "name": "ReservaExpirada",
+  "namespace": "ticketera.events",
+  "doc": "La reserva venció (10 min) sin orden pagada; el asiento volvió a LIBRE.",
+  "fields": [
+    {"name": "event_id", "type": "string"},
+    {"name": "correlation_id", "type": "string"},
+    {"name": "occurred_at", "type": {"type": "long", "logicalType": "timestamp-millis"}},
+    {"name": "reserva_id", "type": "string"},
+    {"name": "evento_id", "type": "string"},
+    {"name": "asiento_id", "type": "string"},
+    {"name": "comprador_id", "type": "string"}
+  ]
+}

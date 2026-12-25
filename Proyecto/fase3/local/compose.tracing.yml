@@ -1,0 +1,11 @@
+# Se combina despues de compose.fase3.yml. En el cluster, Operacion aporta el Collector y Jaeger.
+services:
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    ports: ["127.0.0.1:16686:16686"]
+  monolito:
+    environment: { OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4317" }
+  inventory:
+    environment: { OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4317" }
+  payments:
+    environment: { OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4317", OTEL_JAVAAGENT_ENABLED: "true" }

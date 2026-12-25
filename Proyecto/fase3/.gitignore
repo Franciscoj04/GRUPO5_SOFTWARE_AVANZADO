@@ -1,0 +1,14 @@
+.calificacion/
+.env
+
+node_modules/
+dist/
+target/
+
+__pycache__/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+tfplan
+infra/ansible/salida/

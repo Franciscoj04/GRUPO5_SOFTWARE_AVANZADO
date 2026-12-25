@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"errors"
 	"log/slog"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -28,6 +30,9 @@ func StartWorker(ctx context.Context, db *sql.DB, broker string) {
 		// CRÍTICO para el Outbox: sin esto (RequireNone) WriteMessages devuelve éxito aunque Kafka esté caído,
 		// el evento se marca SENT y se pierde. RequireAll espera la confirmación del broker.
 		RequiredAcks: kafka.RequireAll,
+		// Sin esto cada WriteMessages espera 1 s (valor por defecto) antes de enviar.
+		BatchTimeout: 10 * time.Millisecond,
+		BatchSize:    200,
 	}
 	defer writer.Close()
 	var lockConn *sql.Conn
@@ -38,7 +43,7 @@ func StartWorker(ctx context.Context, db *sql.DB, broker string) {
 		}
 	}()
 
-	ticker := time.NewTicker(2 * time.Second)
+	ticker := time.NewTicker(250 * time.Millisecond)
 	for {
 		select {
 		case <-ctx.Done():
@@ -88,35 +93,47 @@ func acquireOutboxLeadership(ctx context.Context, db *sql.DB, conn *sql.Conn, le
 }
 
 func procesarPendientes(ctx context.Context, db *sql.DB, writer *kafka.Writer) {
-	rows, err := db.QueryContext(ctx, `SELECT id, topic, event_key, payload, correlation_id FROM platform.outbox WHERE status = 'PENDING' ORDER BY created_at LIMIT 50`)
+	rows, err := db.QueryContext(ctx, `SELECT id, topic, event_key, payload, correlation_id FROM platform.outbox WHERE status = 'PENDING' ORDER BY created_at LIMIT 200`)
 	if err != nil {
 		slog.Error("Error leyendo outbox", "error", err)
 		return
 	}
-	defer rows.Close()
-
+	var ids []any
+	var msgs []kafka.Message
 	for rows.Next() {
 		var id, topic, key, corrID string
 		var payload []byte
 		if err := rows.Scan(&id, &topic, &key, &payload, &corrID); err != nil {
 			continue
 		}
-
-		// Publicar en Kafka incluyendo el correlation_id en los headers
-		err := writer.WriteMessages(ctx, kafka.Message{
-			Topic:   topic,
-			Key:     []byte(key),
-			Value:   payload,
+		ids = append(ids, id)
+		msgs = append(msgs, kafka.Message{
+			Topic: topic,
+			Key:   []byte(key),
+			Value: payload,
+			// correlation_id viaja en los headers
 			Headers: []kafka.Header{{Key: "correlation_id", Value: []byte(corrID)}},
 		})
-
-		// Si Kafka está caído, err != nil: no se marca como SENT y se reintentará solo
-		if err != nil {
-			slog.Warn("Kafka no disponible, reintentando luego", "id", id, "error", err)
-			continue
-		}
-
-		_, _ = db.ExecContext(ctx, `UPDATE platform.outbox SET status = 'SENT' WHERE id = $1`, id)
-		slog.Info("Evento publicado desde Outbox", "topic", topic, "correlation_id", corrID)
 	}
+	rows.Close()
+	if len(msgs) == 0 {
+		return
+	}
+
+	// Publicación POR LOTE: un solo WriteMessages con RequireAll. Antes se enviaba un mensaje por llamada y cada una
+	// esperaba el BatchTimeout de kafka-go (1 s) -> ~1 evento/s, insuficiente en la venta flash (las reservas expiraban
+	// antes de que llegara el pago). Si Kafka falla, nada se marca SENT y todo el lote se reintenta (al-menos-una-vez).
+	if err := writer.WriteMessages(ctx, msgs...); err != nil {
+		slog.Warn("Kafka no disponible, reintentando luego", "pendientes", len(msgs), "error", err)
+		return
+	}
+	placeholders := make([]string, len(ids))
+	for i := range ids {
+		placeholders[i] = "$" + strconv.Itoa(i+1)
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE platform.outbox SET status = 'SENT' WHERE id IN (`+strings.Join(placeholders, ",")+`)`, ids...); err != nil {
+		slog.Error("No se pudo marcar el lote como SENT (se republicará; los consumidores son idempotentes)", "error", err)
+		return
+	}
+	slog.Info("Lote publicado desde Outbox", "eventos", len(msgs))
 }

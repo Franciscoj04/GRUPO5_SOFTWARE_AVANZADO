@@ -1,0 +1,21 @@
+# Clúster local: 1 control-plane + 2 workers (enunciado §3). kind create cluster --name ticketera-fase2 --config k8s/kind-config.yaml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: ticketera-fase2
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.37.0
+  - role: worker                      # worker "de datos": aloja PostgreSQL/Redis/Keycloak (volúmenes locales)
+    image: kindest/node:v1.37.0
+    kubeadmConfigPatches:
+      - |
+        kind: JoinConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "rol=datos"
+    extraPortMappings:
+      - { containerPort: 30080, hostPort: 30080 }   # fachada Envoy (gRPC)
+      - { containerPort: 32001, hostPort: 32001 }   # Grafana
+      - { containerPort: 32000, hostPort: 32000 }   # Jenkins
+  - role: worker
+    image: kindest/node:v1.37.0

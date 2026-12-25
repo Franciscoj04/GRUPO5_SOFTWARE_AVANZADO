@@ -1,0 +1,36 @@
+21:33:25
+inventory   Deployment/inventory   cpu: 26%/60%   2     8     6     55m
+monolito    Deployment/monolito    cpu: 6%/70%    2     6     2     55m
+payments    Deployment/payments    cpu: 9%/70%    2     6     2     55m
+21:33:35
+inventory   Deployment/inventory   cpu: 26%/60%   2     8     6     56m
+monolito    Deployment/monolito    cpu: 7%/70%    2     6     2     55m
+payments    Deployment/payments    cpu: 8%/70%    2     6     2     55m
+21:33:45
+inventory   Deployment/inventory   cpu: 1%/60%   2     8     6     56m
+monolito    Deployment/monolito    cpu: 7%/70%   2     6     2     55m
+payments    Deployment/payments    cpu: 7%/70%   2     6     2     56m
+21:33:55
+inventory   Deployment/inventory   cpu: 48%/60%   2     8     6     56m
+monolito    Deployment/monolito    cpu: 7%/70%    2     6     2     56m
+payments    Deployment/payments    cpu: 7%/70%    2     6     2     56m
+21:34:06
+inventory   Deployment/inventory   cpu: 48%/60%   2     8     6     56m
+monolito    Deployment/monolito    cpu: 33%/70%   2     6     2     56m
+payments    Deployment/payments    cpu: 7%/70%    2     6     2     56m
+21:34:16
+inventory   Deployment/inventory   cpu: 60%/60%   2     8     6     56m
+monolito    Deployment/monolito    cpu: 20%/70%   2     6     2     56m
+payments    Deployment/payments    cpu: 7%/70%    2     6     2     56m
+21:34:26
+inventory   Deployment/inventory   cpu: 61%/60%   2     8     6     56m
+monolito    Deployment/monolito    cpu: 20%/70%   2     6     2     56m
+payments    Deployment/payments    cpu: 7%/70%    2     6     2     56m
+21:34:36
+inventory   Deployment/inventory   cpu: 61%/60%   2     8     6     57m
+monolito    Deployment/monolito    cpu: 7%/70%    2     6     2     56m
+payments    Deployment/payments    cpu: 6%/70%    2     6     2     56m
+21:34:46
+inventory   Deployment/inventory   cpu: 62%/60%   2     8     6     57m
+monolito    Deployment/monolito    cpu: 6%/70%    2     6     2     56m
+payments    Deployment/payments    cpu: 7%/70%    2     6     2     57m

@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: datasource-jaeger
+  namespace: monitoring
+  labels:
+    grafana_datasource: "1"
+data:
+  jaeger.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Jaeger
+        uid: jaeger
+        type: jaeger
+        access: proxy
+        url: http://jaeger.observability.svc.cluster.local:16686
+        editable: false
+        jsonData:
+          tracesToLogsV2:
+            datasourceUid: loki
+            spanStartTimeShift: "-1h"
+            spanEndTimeShift: "1h"
+            # Jaeger guarda service.name como nombre del proceso, no como tag: mapearlo a "app" no
+            # resuelve y Grafana oculta el enlace. La consulta trae los logs de toda la traza.
+            customQuery: true
+            query: '{namespace="ticketera"} |= `$${__trace.traceId}`'
+          nodeGraph:
+            enabled: true

@@ -1,0 +1,23 @@
+# Namespaces por capa (enunciado §3 "Organización")
+apiVersion: v1
+kind: Namespace
+metadata: { name: aplicacion,     labels: { capa: aplicacion } }
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: datos,          labels: { capa: datos } }
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: plataforma,     labels: { capa: plataforma } }
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: observabilidad, labels: { capa: observabilidad } }
+---
+# El volumen de estos pods solo existe en el nodo de datos: tienen prioridad para caber en él tras un reinicio.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata: { name: ticketera-datos }
+value: 1000000
+description: PostgreSQL, Redis y Keycloak

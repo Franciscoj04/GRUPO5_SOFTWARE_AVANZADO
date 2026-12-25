@@ -1,0 +1,66 @@
+{
+  "realm": "ticketera",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      { "name": "comprador" },
+      { "name": "organizador-staff" },
+      { "name": "administrador" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "ticketera-web",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["${APP_URL}/*"],
+      "webOrigins": ["${APP_URL}"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${APP_URL}/*"
+      }
+    },
+    {
+      "clientId": "ticketera-client",
+      "enabled": "${TEST_CLIENT_ENABLED}",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true
+    }
+  ],
+  "users": [
+    {
+      "username": "comprador1",
+      "email": "comprador1@ticketera.local",
+      "emailVerified": true,
+      "firstName": "Comprador",
+      "lastName": "Uno",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "${DEMO_PASSWORD}", "temporary": false }],
+      "realmRoles": ["comprador"]
+    },
+    {
+      "username": "staff1",
+      "email": "staff1@ticketera.local",
+      "emailVerified": true,
+      "firstName": "Staff",
+      "lastName": "Uno",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "${DEMO_PASSWORD}", "temporary": false }],
+      "realmRoles": ["organizador-staff"]
+    },
+    {
+      "username": "admin1",
+      "email": "admin1@ticketera.local",
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "Uno",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "${DEMO_PASSWORD}", "temporary": false }],
+      "realmRoles": ["administrador"]
+    }
+  ]
+}

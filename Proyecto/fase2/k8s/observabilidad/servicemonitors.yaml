@@ -1,0 +1,24 @@
+# Scraping de Kafka (kafka-exporter + brokers) y Envoy. Inventory y payments traen su ServiceMonitor en el chart.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata: { name: kafka, namespace: datos, labels: { release: kube-prometheus-stack } }
+spec:
+  selector: { matchExpressions: [{ key: strimzi.io/kind, operator: In, values: [Kafka] }] }
+  podMetricsEndpoints:
+    - { port: tcp-prometheus, path: /metrics, interval: 15s }
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata: { name: kafka-exporter, namespace: datos, labels: { release: kube-prometheus-stack } }
+spec:
+  selector: { matchLabels: { strimzi.io/name: ticketera-kafka-exporter } }
+  podMetricsEndpoints:
+    - { port: tcp-prometheus, path: /metrics, interval: 15s }   # kafka_consumergroup_lag
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata: { name: envoy, namespace: plataforma, labels: { release: kube-prometheus-stack } }
+spec:
+  selector: { matchLabels: { app: envoy } }
+  podMetricsEndpoints:
+    - { port: admin, path: /stats/prometheus, interval: 15s }

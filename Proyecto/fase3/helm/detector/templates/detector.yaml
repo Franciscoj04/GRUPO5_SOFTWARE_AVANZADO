@@ -1,0 +1,88 @@
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: detector-data }
+spec:
+  accessModes: [ReadWriteOnce]
+  {{- with .Values.storageClass }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources: { requests: { storage: 1Gi } }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: mlflow-data }
+spec:
+  accessModes: [ReadWriteOnce]
+  {{- with .Values.storageClass }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources: { requests: { storage: 1Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: mlflow }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: mlflow } }
+  template:
+    metadata: { labels: { app: mlflow } }
+    spec:
+      containers:
+        - name: mlflow
+          image: ghcr.io/mlflow/mlflow:v3.6.0
+          command: [mlflow, server, --host, "0.0.0.0", --port, "5000", --backend-store-uri, "sqlite:////mlflow/mlflow.db",
+                    --artifacts-destination, /mlflow/artifacts, --allowed-hosts, "mlflow:5000,localhost:5000,127.0.0.1:5000"]
+          ports: [{ containerPort: 5000 }]
+          resources: { requests: { cpu: 100m, memory: 512Mi }, limits: { memory: 1Gi } }
+          volumeMounts: [{ name: data, mountPath: /mlflow }]
+      volumes: [{ name: data, persistentVolumeClaim: { claimName: mlflow-data } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mlflow }
+spec:
+  selector: { app: mlflow }
+  ports: [{ port: 5000 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: detector }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: detector } }
+  template:
+    metadata:
+      labels: { app: detector }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9092" }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001 }
+      containers:
+        - name: detector
+          image: "{{ required "image es obligatorio" .Values.image }}:{{ .Values.tag }}"
+          env:
+            - { name: PROM_URL, value: {{ .Values.promUrl | quote }} }
+            - { name: MLFLOW_URL, value: http://mlflow:5000 }
+            - { name: DATA_FILE, value: /data/calibracion.csv }
+          ports: [{ name: metrics, containerPort: 9092 }]
+          readinessProbe: { httpGet: { path: /metrics, port: metrics }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /metrics, port: metrics }, periodSeconds: 20 }
+          resources: { requests: { cpu: 100m, memory: 192Mi }, limits: { memory: 384Mi } }
+          volumeMounts: [{ name: data, mountPath: /data }]
+      volumes: [{ name: data, persistentVolumeClaim: { claimName: detector-data } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: detector, labels: { app: detector } }
+spec:
+  selector: { app: detector }
+  ports: [{ name: metrics, port: 9092 }]
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: { name: detector }
+spec:
+  selector: { matchLabels: { app: detector } }
+  endpoints: [{ port: metrics, interval: 15s }]

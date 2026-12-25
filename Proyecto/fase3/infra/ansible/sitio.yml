@@ -1,0 +1,223 @@
+# Clúster completo, idempotente: se puede ejecutar de nuevo sin efectos.
+- name: Preparar todos los nodos
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Esperar el acceso SSH
+      ansible.builtin.wait_for_connection: { timeout: 300 }
+
+    - name: Esperar a que termine cloud-init
+      ansible.builtin.command: cloud-init status --wait
+      changed_when: false
+      failed_when: false
+
+    - name: Alias del API en /etc/hosts
+      ansible.builtin.lineinfile: { path: /etc/hosts, regexp: '\sk8scp$', line: "127.0.0.1 k8scp" }
+
+    - name: Desactivar swap
+      ansible.builtin.shell: swapoff -a && sed -i -E '/^[^#].*\sswap\s/ s/^/#/' /etc/fstab
+      changed_when: false
+
+    - name: Módulos del kernel
+      ansible.builtin.copy: { dest: /etc/modules-load.d/k8s.conf, content: "overlay\nbr_netfilter\n", mode: "0644" }
+
+    - name: Cargar módulos
+      ansible.builtin.command: modprobe -a overlay br_netfilter
+      changed_when: false
+
+    - name: Parámetros de red
+      ansible.builtin.copy:
+        dest: /etc/sysctl.d/99-kubernetes.conf
+        mode: "0644"
+        # El último valor permite que Traefik (sin root, en la red del nodo) abra 80 y 443.
+        content: |
+          net.bridge.bridge-nf-call-iptables = 1
+          net.bridge.bridge-nf-call-ip6tables = 1
+          net.ipv4.ip_forward = 1
+          net.ipv4.ip_unprivileged_port_start = 80
+          fs.inotify.max_user_instances = 1024
+          fs.inotify.max_user_watches = 524288
+
+    - name: Aplicar parámetros
+      ansible.builtin.command: sysctl --system
+      changed_when: false
+
+    - name: Llaves de los repositorios
+      ansible.builtin.get_url: { url: "{{ item.url }}", dest: "/etc/apt/keyrings/{{ item.archivo }}", mode: "0644" }
+      loop:
+        - { url: "https://download.docker.com/linux/ubuntu/gpg", archivo: docker.asc }
+        - { url: "https://pkgs.k8s.io/core:/stable:/v{{ k8s_minor }}/deb/Release.key", archivo: kubernetes.asc }
+      register: llaves
+      until: llaves is succeeded
+      retries: 5
+      delay: 5
+
+    - name: Repositorios de containerd y Kubernetes
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/k8s-ticketera.list
+        mode: "0644"
+        content: |
+          deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu noble stable
+          deb [signed-by=/etc/apt/keyrings/kubernetes.asc] https://pkgs.k8s.io/core:/stable:/v{{ k8s_minor }}/deb/ /
+
+    - name: Instalar containerd, kubeadm, kubelet, kubectl y HAProxy
+      ansible.builtin.apt:
+        name:
+          - containerd.io
+          - haproxy
+          - conntrack
+          - socat
+          - "kubelet={{ k8s_version }}-*"
+          - "kubeadm={{ k8s_version }}-*"
+          - "kubectl={{ k8s_version }}-*"
+        update_cache: true
+        lock_timeout: 300
+
+    - name: Fijar la versión de Kubernetes
+      ansible.builtin.dpkg_selections: { name: "{{ item }}", selection: hold }
+      loop: [kubelet, kubeadm, kubectl]
+
+    - name: Configurar containerd con cgroups de systemd
+      ansible.builtin.shell: |
+        containerd config default | sed 's/SystemdCgroup = false/SystemdCgroup = true/' > /tmp/containerd.toml
+        grep -q 'SystemdCgroup = true' /tmp/containerd.toml || exit 1
+        cmp -s /tmp/containerd.toml /etc/containerd/config.toml || { cp /tmp/containerd.toml /etc/containerd/config.toml; echo cambio; }
+      register: containerd_cfg
+      changed_when: "'cambio' in containerd_cfg.stdout"
+      notify: Reiniciar containerd
+
+    - name: Configurar HAProxy local
+      ansible.builtin.template: { src: plantillas/haproxy.cfg.j2, dest: /etc/haproxy/haproxy.cfg, mode: "0644", validate: "haproxy -c -f %s" }
+      notify: Reiniciar haproxy
+
+    - name: Directorio del credential provider
+      ansible.builtin.file: { path: /opt/credenciales/bin, state: directory, mode: "0755" }
+
+    - name: Credential provider de Artifact Registry
+      ansible.builtin.copy: { src: "archivos/{{ item.src }}", dest: "/opt/credenciales/{{ item.dest }}", mode: "{{ item.mode }}" }
+      loop:
+        - { src: credencial-gcp.py, dest: bin/credencial-gcp, mode: "0755" }
+        - { src: credencial-config.yml, dest: config.yml, mode: "0644" }
+      notify: Reiniciar kubelet
+
+    - name: Argumentos de kubelet
+      ansible.builtin.copy:
+        dest: /etc/default/kubelet
+        mode: "0644"
+        content: |
+          KUBELET_EXTRA_ARGS="--node-ip={{ ip }} --image-credential-provider-config=/opt/credenciales/config.yml --image-credential-provider-bin-dir=/opt/credenciales/bin"
+      notify: Reiniciar kubelet
+
+    - name: Servicios activos al arrancar la VM
+      ansible.builtin.systemd: { name: "{{ item }}", enabled: true }
+      loop: [containerd, haproxy, kubelet]
+
+  handlers:
+    - name: Reiniciar containerd
+      ansible.builtin.systemd: { name: containerd, state: restarted }
+    - name: Reiniciar haproxy
+      ansible.builtin.systemd: { name: haproxy, state: restarted }
+    - name: Reiniciar kubelet
+      ansible.builtin.systemd: { name: kubelet, state: restarted, daemon_reload: true }
+
+- name: Inicializar el primer control-plane
+  hosts: cp-1
+  gather_facts: false
+  environment: { KUBECONFIG: /etc/kubernetes/admin.conf }
+  tasks:
+    - name: Configuración de kubeadm
+      ansible.builtin.template: { src: plantillas/kubeadm-init.yml.j2, dest: /etc/kubernetes/kubeadm-init.yml, mode: "0600" }
+
+    - name: kubeadm init
+      ansible.builtin.command:
+        cmd: kubeadm init --config /etc/kubernetes/kubeadm-init.yml --skip-token-print
+        creates: /etc/kubernetes/admin.conf
+
+    - name: Instalar Helm
+      ansible.builtin.shell: |
+        set -e
+        curl -fsSL "https://get.helm.sh/helm-{{ helm_version }}-linux-amd64.tar.gz" | tar -xz -C /tmp
+        install -m 0755 /tmp/linux-amd64/helm /usr/local/bin/helm
+      args: { creates: /usr/local/bin/helm }
+
+    - name: Red de pods (Cilium)
+      ansible.builtin.command: >-
+        helm upgrade --install cilium oci://quay.io/cilium/charts/cilium --version {{ cilium_version }} -n kube-system
+        --set k8sServiceHost=127.0.0.1 --set k8sServicePort=8443
+        --set ipam.mode=kubernetes --set operator.replicas=2
+      changed_when: false
+
+    - name: Nodos que faltan por unir
+      ansible.builtin.command: kubectl get nodes -o name
+      register: unidos
+      changed_when: false
+
+    - name: Credenciales temporales de unión (no se guardan)
+      when: unidos.stdout_lines | length < groups['all'] | length
+      no_log: true
+      block:
+        - name: Comando de unión
+          ansible.builtin.command: kubeadm token create --ttl 1h --print-join-command
+          register: union
+          changed_when: false
+        - name: Llave de certificados
+          ansible.builtin.command: kubeadm init phase upload-certs --upload-certs
+          register: certificados
+          changed_when: false
+
+- name: Unir los otros control-plane, de uno en uno
+  hosts: control_plane:!cp-1
+  gather_facts: false
+  serial: 1
+  tasks:
+    - name: kubeadm join (control-plane)
+      ansible.builtin.command:
+        cmd: >-
+          {{ hostvars['cp-1'].union.stdout }} --control-plane
+          --certificate-key {{ hostvars['cp-1'].certificados.stdout_lines[-1] }}
+          --apiserver-advertise-address {{ ip }} --node-name {{ inventory_hostname }}
+        creates: /etc/kubernetes/kubelet.conf
+      no_log: true
+
+- name: Unir los workers
+  hosts: workers
+  gather_facts: false
+  tasks:
+    - name: kubeadm join (worker)
+      ansible.builtin.command:
+        cmd: "{{ hostvars['cp-1'].union.stdout }} --node-name {{ inventory_hostname }}"
+        creates: /etc/kubernetes/kubelet.conf
+      no_log: true
+
+- name: Terminar el clúster
+  hosts: cp-1
+  gather_facts: false
+  environment: { KUBECONFIG: /etc/kubernetes/admin.conf }
+  tasks:
+    - name: Los control-plane también ejecutan cargas
+      ansible.builtin.command: kubectl taint nodes -l node-role.kubernetes.io/control-plane node-role.kubernetes.io/control-plane:NoSchedule-
+      register: taint
+      changed_when: "'untainted' in taint.stdout"
+      failed_when: taint.rc != 0 and 'not found' not in taint.stderr
+
+    # kubeadm excluye los control-plane de los balanceadores externos; aquí sí reciben tráfico.
+    - name: Permitir tráfico externo en los control-plane
+      ansible.builtin.command: kubectl label nodes -l node-role.kubernetes.io/control-plane node.kubernetes.io/exclude-from-external-load-balancers-
+      changed_when: false
+
+    - name: Nodo de datos
+      ansible.builtin.command: kubectl label node worker-1 rol=datos --overwrite
+      changed_when: false
+
+    - name: Esperar que todos los nodos estén listos
+      ansible.builtin.command: kubectl wait --for=condition=Ready nodes --all --timeout=300s
+      changed_when: false
+
+    - name: Copiar el kubeconfig al equipo local (ignorado por Git)
+      ansible.builtin.fetch: { src: /etc/kubernetes/admin.conf, dest: /ansible/salida/admin.conf, flat: true }
+
+    - name: Estado final
+      ansible.builtin.command: kubectl get nodes -o wide
+      register: nodos
+      changed_when: false
+    - ansible.builtin.debug: { var: nodos.stdout_lines }

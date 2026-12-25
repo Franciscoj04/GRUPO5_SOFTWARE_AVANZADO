@@ -1,0 +1,73 @@
+flowchart TB
+  comprador([Comprador con celular])
+  staff([Personal de entrada])
+  op([Equipo de operación])
+  le[Let's Encrypt]
+  discord[Discord]
+  ar[Artifact Registry]
+  lb["Balanceador TCP<br/>34.41.161.200"]
+  subgraph gcp [Ticketera en Kubernetes, Google Cloud]
+    ingress["Ingress + cert-manager<br/>TLS"]
+    web["Cliente web<br/>React, nginx"]
+    kc["Keycloak<br/>OIDC, PKCE"]
+    envoy["Envoy<br/>gRPC-Web a gRPC"]
+    mono["Monolito Go<br/>catalogo, ordenes, notificaciones"]
+    inv["Inventario Go<br/>Event Sourcing"]
+    pay["Pagos Java<br/>Spring Boot"]
+    kafka[["Kafka (Strimzi) + Schema Registry<br/>Avro"]]
+    dbm[(PostgreSQL monolito)]
+    dbi[(PostgreSQL inventario)]
+    dbp[(PostgreSQL pagos)]
+    redis[(Redis)]
+    prom["Prometheus"]
+    det["Detector Java<br/>Random Cut Forest"]
+    mlflow["MLflow"]
+    otel["OpenTelemetry Collector"]
+    jaeger["Jaeger<br/>trazas"]
+    loki["Alloy + Loki<br/>logs JSON"]
+    graf["Grafana<br/>SLOs y paneles"]
+    am["Alertmanager"]
+    jenkins["Jenkins + Kaniko<br/>CI/CD"]
+  end
+  comprador -- HTTPS --> lb
+  staff -- HTTPS --> lb
+  op -- HTTPS --> lb
+  lb --> ingress
+  ingress -- "/grafana" --> graf
+  ingress -- "/" --> web
+  ingress -- "/auth" --> kc
+  ingress -- "/ticketera.TicketeraService" --> envoy
+  le -. "HTTP-01" .-> ingress
+  envoy -- gRPC --> mono
+  envoy -- gRPC --> inv
+  mono -- gRPC --> inv
+  mono -. "claves JWT" .-> kc
+  inv -. "claves JWT" .-> kc
+  mono <--> kafka
+  inv <--> kafka
+  pay <--> kafka
+  mono --> dbm
+  inv --> dbi
+  pay --> dbp
+  mono --> redis
+  inv --> redis
+  pay --> redis
+  prom -- metricas --> inv
+  det -- consulta latencia --> prom
+  det -- calibracion --> mlflow
+  prom -- metricas --> mono
+  prom -- metricas --> pay
+  prom -- "lag" --> kafka
+  mono -- OTLP --> otel
+  inv -- OTLP --> otel
+  pay -- OTLP --> otel
+  otel --> jaeger
+  mono -. "logs" .-> loki
+  inv -. "logs" .-> loki
+  pay -. "logs" .-> loki
+  graf --> prom
+  graf --> loki
+  graf --> jaeger
+  prom -- alertas --> am
+  am -- webhook --> discord
+  jenkins -- imagenes --> ar

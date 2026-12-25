@@ -1,0 +1,49 @@
+
+[1;36m[21:08:58][0m Drenando ticketera-fase2-worker2 (sin estado local; los PDB respetan minAvailable=1). NO drenar el nodo rol=datos: aloja las BD (instancia única)
+node/ticketera-fase2-worker2 cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-clhqx, kube-system/kube-proxy-g4vfs, observabilidad/kube-prometheus-stack-prometheus-node-exporter-z4kvr
+evicting pod aplicacion/monolito-5595dd849d-jpwkm
+evicting pod plataforma/jenkins-0
+evicting pod aplicacion/monolito-5595dd849d-kcfbz
+evicting pod aplicacion/payments-5df9968868-7m4nt
+evicting pod aplicacion/payments-5df9968868-k25rm
+evicting pod aplicacion/inventory-64f587db54-dbml2
+evicting pod plataforma/envoy-557b5c6888-mvzqp
+evicting pod aplicacion/inventory-64f587db54-p8lnn
+evicting pod datos/ticketera-dual-1
+error when evicting pods/"monolito-5595dd849d-jpwkm" -n "aplicacion" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+error when evicting pods/"payments-5df9968868-7m4nt" -n "aplicacion" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+pod/jenkins-0 evicted
+pod/inventory-64f587db54-p8lnn evicted
+pod/monolito-5595dd849d-kcfbz evicted
+pod/ticketera-dual-1 evicted
+pod/payments-5df9968868-k25rm evicted
+pod/envoy-557b5c6888-mvzqp evicted
+pod/inventory-64f587db54-dbml2 evicted
+evicting pod aplicacion/monolito-5595dd849d-jpwkm
+evicting pod aplicacion/payments-5df9968868-7m4nt
+error when evicting pods/"payments-5df9968868-7m4nt" -n "aplicacion" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+pod/monolito-5595dd849d-jpwkm evicted
+evicting pod aplicacion/payments-5df9968868-7m4nt
+error when evicting pods/"payments-5df9968868-7m4nt" -n "aplicacion" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod aplicacion/payments-5df9968868-7m4nt
+pod/payments-5df9968868-7m4nt evicted
+node/ticketera-fase2-worker2 drained
+aplicacion  inventory-64f587db54-6zvzb                 Running  ticketera-fase2-worker
+aplicacion  inventory-64f587db54-884b2                 Running  ticketera-fase2-worker
+aplicacion  inventory-64f587db54-jt9jf                 Running  ticketera-fase2-worker
+aplicacion  inventory-64f587db54-t2r57                 Running  ticketera-fase2-worker
+aplicacion  monolito-5595dd849d-jpktm                  Running  ticketera-fase2-worker
+aplicacion  monolito-5595dd849d-t26f8                  Running  ticketera-fase2-worker
+aplicacion  payments-5df9968868-bxnw4                  Running  ticketera-fase2-worker
+aplicacion  payments-5df9968868-vh6bq                  Running  ticketera-fase2-worker
+datos       postgres-inventory-0                       Running  ticketera-fase2-worker
+datos       postgres-monolito-0                        Running  ticketera-fase2-worker
+datos       postgres-payments-0                        Running  ticketera-fase2-worker
+datos       redis-0                                    Running  ticketera-fase2-worker
+datos       strimzi-cluster-operator-6b9fcbc7b-zbwcm   Running  ticketera-fase2-worker
+datos       ticketera-dual-0                           Running  ticketera-fase2-worker
+datos       ticketera-dual-1                           Pending  <none>
+datos       ticketera-dual-2                           Running  ticketera-fase2-worker
+datos       ticketera-entity-operator-687d59f87-g8fnc  Running  ticketera-fase2-worker
+datos       ticketera-kafka-exporter-545cdbcf85-fr7vd  Running  ticketera-fase2-worker

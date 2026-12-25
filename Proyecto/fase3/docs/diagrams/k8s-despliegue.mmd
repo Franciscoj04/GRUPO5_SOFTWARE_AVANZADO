@@ -1,0 +1,44 @@
+%% Diagrama de despliegue en Kubernetes: namespaces, réplicas y nodos (kind: 1 control-plane + 2 workers)
+%% Nodos: CP = control-plane | W1 = worker con etiqueta rol=datos (estado local) | W2 = worker sin estado crítico (el que se drena)
+flowchart LR
+  client(["Cliente gRPC / k6"]) -->|"NodePort 30080"| envoy
+  subgraph plataforma["ns plataforma"]
+    envoy["Envoy fachada x2 (W1+W2, antiafinidad, PDB)"]
+    kc["Keycloak STS (W1)"]
+    sr["Schema Registry (W1)"]
+    jk["Jenkins STS + agentes efímeros (W2)"]
+    reg["Registry interno STS (W2)"]
+  end
+  subgraph aplicacion["ns aplicacion (réplicas repartidas en W1 y W2)"]
+    inv["inventory x2..8 (HPA 60% CPU)"]
+    mon["monolito x2..6 (HPA 70% CPU)"]
+    pay["payments x2..6 (HPA 70% CPU)"]
+  end
+  subgraph datos["ns datos"]
+    kafka["Kafka Strimzi KRaft: ticketera-dual-0..2 (RF=3, minISR=2; W1 x2 + W2 x1)"]
+    pgi["postgres-inventory STS+PVC (W1)"]
+    pgm["postgres-monolito STS+PVC (W1)"]
+    pgp["postgres-payments STS+PVC (W1)"]
+    rd["redis STS+PVC AOF (W1)"]
+  end
+  subgraph observabilidad["ns observabilidad"]
+    prom["Prometheus"] --> graf["Grafana"]
+  end
+  cp["Control-plane (CP): apiserver, etcd, scheduler"]
+  envoy -->|"ReservarAsiento / ObtenerDisponibilidad"| inv
+  envoy -->|"resto de métodos"| mon
+  mon -->|"gRPC + token interno"| inv
+  mon -->|"Outbox: OrdenCreada"| kafka
+  kafka -->|"OrdenCreada"| pay
+  pay -->|"PagoAprobado / PagoRechazado"| kafka
+  inv --> pgi
+  mon --> pgm
+  pay --> pgp
+  pay --> rd
+  mon --> rd
+  mon --> kc
+  prom -.->|"scrape /metrics"| inv
+  prom -.-> mon
+  prom -.-> pay
+  prom -.-> envoy
+  prom -.-> kafka

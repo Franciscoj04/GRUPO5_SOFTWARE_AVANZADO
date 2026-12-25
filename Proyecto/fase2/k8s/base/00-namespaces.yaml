@@ -1,0 +1,16 @@
+# Namespaces por capa (enunciado §3 "Organización")
+apiVersion: v1
+kind: Namespace
+metadata: { name: aplicacion,     labels: { capa: aplicacion } }
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: datos,          labels: { capa: datos } }
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: plataforma,     labels: { capa: plataforma } }
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: observabilidad, labels: { capa: observabilidad } }

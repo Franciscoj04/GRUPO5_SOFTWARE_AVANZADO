@@ -1,0 +1,47 @@
+# Keycloak en el clúster (modo start-dev + realm de la fase 3, con BD embebida en PVC).
+# scripts/k8s/03-edge-config.sh prepara los placeholders del cliente antes de importar el realm.
+apiVersion: v1
+kind: Service
+metadata: { name: keycloak, namespace: plataforma }
+spec:
+  selector: { app: keycloak }
+  ports: [{ name: http, port: 8080 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: keycloak, namespace: plataforma }
+spec:
+  serviceName: keycloak
+  replicas: 1
+  selector: { matchLabels: { app: keycloak } }
+  template:
+    metadata: { labels: { app: keycloak } }
+    spec:
+      priorityClassName: ticketera-datos
+      nodeSelector: { rol: datos }   # estado local (PVC) fijo a un nodo; el drenaje se prueba en el otro worker
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.0
+          args: ["start-dev","--import-realm","--health-enabled=true"]
+          envFrom:
+            - secretRef: { name: keycloak-admin }      # credenciales de admin y DEMO_PASSWORD
+            - configMapRef: { name: keycloak-public-config } # APP_URL y KC_HOSTNAME
+          env:
+            - { name: KC_HTTP_RELATIVE_PATH, value: /auth }
+            - { name: KC_HOSTNAME_BACKCHANNEL_DYNAMIC, value: "true" }
+            - { name: KC_PROXY_HEADERS, value: xforwarded }
+            - { name: KC_HTTP_ENABLED, value: "true" }
+          ports: [{ containerPort: 8080, name: http }, { containerPort: 9000, name: mgmt }]
+          startupProbe:   { httpGet: { path: /auth/health/started, port: 9000 }, periodSeconds: 5, failureThreshold: 60 }
+          readinessProbe: { httpGet: { path: /auth/health/ready,   port: 9000 }, periodSeconds: 10 }
+          livenessProbe:  { httpGet: { path: /auth/health/live,    port: 9000 }, periodSeconds: 15, failureThreshold: 6 }
+          resources: { requests: { cpu: 200m, memory: 768Mi }, limits: { cpu: "1500m", memory: 1280Mi } }
+          volumeMounts:
+            - { name: data,  mountPath: /opt/keycloak/data/h2 }
+            - { name: realm, mountPath: /opt/keycloak/data/import }
+      volumes:
+        - name: realm
+          configMap: { name: keycloak-realm }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec: { accessModes: ["ReadWriteOnce"], resources: { requests: { storage: 1Gi } } }

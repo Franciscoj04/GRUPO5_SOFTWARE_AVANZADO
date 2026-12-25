@@ -1,0 +1,38 @@
+
+[1;36m[21:38:34][0m Drenando ticketera-fase2-worker2 (sin estado local; los PDB respetan minAvailable=1). NO drenar el nodo rol=datos: aloja las BD (instancia única)
+node/ticketera-fase2-worker2 cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-clhqx, kube-system/kube-proxy-g4vfs, observabilidad/kube-prometheus-stack-prometheus-node-exporter-z4kvr
+evicting pod plataforma/jenkins-0
+evicting pod aplicacion/inventory-7cddccf6b9-9ps56
+evicting pod aplicacion/inventory-7cddccf6b9-7z8l6
+evicting pod datos/ticketera-dual-1
+evicting pod plataforma/envoy-557b5c6888-xcjs8
+pod/envoy-557b5c6888-xcjs8 evicted
+pod/ticketera-dual-1 evicted
+pod/inventory-7cddccf6b9-9ps56 evicted
+pod/inventory-7cddccf6b9-7z8l6 evicted
+pod/jenkins-0 evicted
+node/ticketera-fase2-worker2 drained
+aplicacion  inventory-7cddccf6b9-6klgh                 Running  ticketera-fase2-worker
+aplicacion  inventory-7cddccf6b9-7p5qs                 Running  ticketera-fase2-worker
+aplicacion  inventory-7cddccf6b9-8jrbr                 Running  ticketera-fase2-worker
+aplicacion  inventory-7cddccf6b9-kxb9v                 Running  ticketera-fase2-worker
+aplicacion  inventory-7cddccf6b9-n2r65                 Running  ticketera-fase2-worker
+aplicacion  inventory-7cddccf6b9-nsxrr                 Running  ticketera-fase2-worker
+aplicacion  inventory-7cddccf6b9-rvc2f                 Running  ticketera-fase2-worker
+aplicacion  inventory-7cddccf6b9-xkfnp                 Running  ticketera-fase2-worker
+aplicacion  monolito-f9d9749b9-87p2w                   Running  ticketera-fase2-worker
+aplicacion  monolito-f9d9749b9-cmkff                   Running  ticketera-fase2-worker
+aplicacion  payments-75665fb7b9-kphz9                  Running  ticketera-fase2-worker
+aplicacion  payments-75665fb7b9-vq5mk                  Running  ticketera-fase2-worker
+datos       migrar-datos-n7g7f                         Error    ticketera-fase2-worker
+datos       postgres-inventory-0                       Running  ticketera-fase2-worker
+datos       postgres-monolito-0                        Running  ticketera-fase2-worker
+datos       postgres-payments-0                        Running  ticketera-fase2-worker
+datos       redis-0                                    Running  ticketera-fase2-worker
+datos       strimzi-cluster-operator-6b9fcbc7b-zbwcm   Running  ticketera-fase2-worker
+datos       ticketera-dual-0                           Running  ticketera-fase2-worker
+datos       ticketera-dual-1                           Pending  <none>
+datos       ticketera-dual-2                           Running  ticketera-fase2-worker
+datos       ticketera-entity-operator-687d59f87-g8fnc  Running  ticketera-fase2-worker
+datos       ticketera-kafka-exporter-545cdbcf85-fr7vd  Running  ticketera-fase2-worker

@@ -1,0 +1,60 @@
+# La chart oficial instala Jaeger v2 en modo All-in-One y almacenamiento en memoria.
+jaeger:
+  enabled: true
+  replicas: 1
+  image:
+    repository: jaegertracing/jaeger
+    pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 768Mi
+  service:
+    type: ClusterIP
+  ingress:
+    enabled: false
+
+# Almacenamiento en memoria acotado para el laboratorio. Es efímero; la cuota
+# limita cuántas trazas conserva, pero no equivale a un TTL exacto de 24 horas.
+config:
+  service:
+    extensions:
+      - jaeger_storage
+      - jaeger_query
+      - healthcheckv2
+    pipelines:
+      traces:
+        receivers:
+          - otlp
+        processors:
+          - batch
+        exporters:
+          - jaeger_storage_exporter
+  processors:
+    batch: {}
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: 0.0.0.0:4317
+        http:
+          endpoint: 0.0.0.0:4318
+  exporters:
+    jaeger_storage_exporter:
+      trace_storage: lab_memory
+  extensions:
+    jaeger_query:
+      storage:
+        traces: lab_memory
+    jaeger_storage:
+      backends:
+        lab_memory:
+          memory:
+            max_traces: 25000
+    healthcheckv2:
+      use_v2: true
+      http:
+        endpoint: 0.0.0.0:13133

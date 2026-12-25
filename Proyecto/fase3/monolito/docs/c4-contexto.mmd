@@ -1,0 +1,9 @@
+C4Context
+  title Diagrama de Contexto - Ticketera Fase 1
+  Person(comprador, "Comprador", "Consulta eventos, reserva asientos y compra boletos")
+  Person(staff, "Organizador / Admin", "Gestiona eventos y consulta órdenes")
+  System(ticketera, "Sistema Ticketera (Monolito Modular)", "Gestiona catálogo, inventario, órdenes, pagos y emisión de boletos")
+  System_Ext(keycloak, "Keycloak (OIDC)", "Autenticación y emisión de tokens JWT con roles")
+  Rel(comprador, ticketera, "Consume API gRPC (JWT)")
+  Rel(staff, ticketera, "Consume API gRPC (JWT)")
+  Rel(ticketera, keycloak, "Valida firma JWT y roles")

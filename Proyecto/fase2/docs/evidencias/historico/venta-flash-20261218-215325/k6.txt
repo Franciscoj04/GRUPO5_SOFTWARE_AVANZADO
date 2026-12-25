@@ -1,0 +1,746 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: venta_flash.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 500 max VUs, 2m30s max duration (incl. graceful stop):
+              * venta_flash: 500 looping VUs for 2m0s (gracefulStop: 30s)
+
+time="2026-12-18T21:53:28-06:00" level=info msg="Cargados 1000 asientos libres para evento fdc762f1-e34f-4f1f-9525-b74d9fadfcb1" source=console
+
+running (0m00.9s), 500/500 VUs, 336 complete and 0 interrupted iterations
+venta_flash   [   1% ] 500 VUs  0m00.8s/2m0s
+
+running (0m01.9s), 500/500 VUs, 1108 complete and 0 interrupted iterations
+venta_flash   [   1% ] 500 VUs  0m01.8s/2m0s
+
+running (0m02.9s), 500/500 VUs, 1926 complete and 0 interrupted iterations
+venta_flash   [   2% ] 500 VUs  0m02.8s/2m0s
+
+running (0m03.9s), 500/500 VUs, 2981 complete and 0 interrupted iterations
+venta_flash   [   3% ] 500 VUs  0m03.8s/2m0s
+
+running (0m04.9s), 500/500 VUs, 4169 complete and 0 interrupted iterations
+venta_flash   [   4% ] 500 VUs  0m04.8s/2m0s
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:33-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+
+running (0m05.9s), 500/500 VUs, 5789 complete and 0 interrupted iterations
+venta_flash   [   5% ] 500 VUs  0m05.8s/2m0s
+
+running (0m06.9s), 500/500 VUs, 7478 complete and 0 interrupted iterations
+venta_flash   [   6% ] 500 VUs  0m06.8s/2m0s
+
+running (0m07.9s), 500/500 VUs, 9054 complete and 0 interrupted iterations
+venta_flash   [   6% ] 500 VUs  0m07.8s/2m0s
+
+running (0m08.9s), 500/500 VUs, 10841 complete and 0 interrupted iterations
+venta_flash   [   7% ] 500 VUs  0m08.8s/2m0s
+
+running (0m09.9s), 500/500 VUs, 12731 complete and 0 interrupted iterations
+venta_flash   [   8% ] 500 VUs  0m09.8s/2m0s
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:38-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+
+running (0m10.9s), 500/500 VUs, 14941 complete and 0 interrupted iterations
+venta_flash   [   9% ] 500 VUs  0m10.8s/2m0s
+
+running (0m11.9s), 500/500 VUs, 17049 complete and 0 interrupted iterations
+venta_flash   [  10% ] 500 VUs  0m11.8s/2m0s
+
+running (0m12.9s), 500/500 VUs, 19327 complete and 0 interrupted iterations
+venta_flash   [  11% ] 500 VUs  0m12.8s/2m0s
+
+running (0m13.9s), 500/500 VUs, 21592 complete and 0 interrupted iterations
+venta_flash   [  11% ] 500 VUs  0m13.8s/2m0s
+
+running (0m14.9s), 500/500 VUs, 24059 complete and 0 interrupted iterations
+venta_flash   [  12% ] 500 VUs  0m14.8s/2m0s
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:43-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+
+running (0m15.9s), 500/500 VUs, 26244 complete and 0 interrupted iterations
+venta_flash   [  13% ] 500 VUs  0m15.8s/2m0s
+
+running (0m16.9s), 500/500 VUs, 28556 complete and 0 interrupted iterations
+venta_flash   [  14% ] 500 VUs  0m16.8s/2m0s
+
+running (0m17.9s), 500/500 VUs, 30746 complete and 0 interrupted iterations
+venta_flash   [  15% ] 500 VUs  0m17.8s/2m0s
+
+running (0m18.9s), 500/500 VUs, 33150 complete and 0 interrupted iterations
+venta_flash   [  16% ] 500 VUs  0m18.8s/2m0s
+
+running (0m19.9s), 500/500 VUs, 35515 complete and 0 interrupted iterations
+venta_flash   [  16% ] 500 VUs  0m19.8s/2m0s
+time="2026-12-18T21:53:48-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:48-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:48-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:48-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:48-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:48-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+time="2026-12-18T21:53:48-06:00" level=error msg="GoError: context deadline exceeded\n\tat reflect.methodValueCall (native)\n\tat default (file:///C:/Users/USER/Documents/U/SA/LAB/Repo/GRUPO5_SOFTWARE_AVANZADO/Proyecto/fase2/tests/k6/venta_flash.js:88:19(12))\n" executor=constant-vus hint="script exception" scenario=venta_flash source=stacktrace
+
+running (0m20.9s), 500/500 VUs, 37851 complete and 0 interrupted iterations
+venta_flash   [  17% ] 500 VUs  0m20.8s/2m0s
+
+running (0m21.9s), 500/500 VUs, 40180 complete and 0 interrupted iterations
+venta_flash   [  18% ] 500 VUs  0m21.8s/2m0s
+
+running (0m22.9s), 500/500 VUs, 42249 complete and 0 interrupted iterations
+venta_flash   [  19% ] 500 VUs  0m22.8s/2m0s
+
+running (0m23.9s), 500/500 VUs, 44745 complete and 0 interrupted iterations
+venta_flash   [  20% ] 500 VUs  0m23.8s/2m0s
+
+running (0m24.9s), 500/500 VUs, 47079 complete and 0 interrupted iterations
+venta_flash   [  21% ] 500 VUs  0m24.8s/2m0s
+
+running (0m25.9s), 500/500 VUs, 49481 complete and 0 interrupted iterations
+venta_flash   [  22% ] 500 VUs  0m25.8s/2m0s
+
+running (0m26.9s), 500/500 VUs, 51809 complete and 0 interrupted iterations
+venta_flash   [  22% ] 500 VUs  0m26.8s/2m0s
+
+running (0m27.9s), 500/500 VUs, 54137 complete and 0 interrupted iterations
+venta_flash   [  23% ] 500 VUs  0m27.8s/2m0s
+
+running (0m28.9s), 500/500 VUs, 56570 complete and 0 interrupted iterations
+venta_flash   [  24% ] 500 VUs  0m28.8s/2m0s
+
+running (0m29.9s), 500/500 VUs, 58940 complete and 0 interrupted iterations
+venta_flash   [  25% ] 500 VUs  0m29.8s/2m0s
+
+running (0m30.9s), 500/500 VUs, 61324 complete and 0 interrupted iterations
+venta_flash   [  26% ] 500 VUs  0m30.8s/2m0s
+
+running (0m31.9s), 500/500 VUs, 63760 complete and 0 interrupted iterations
+venta_flash   [  26% ] 500 VUs  0m31.8s/2m0s
+
+running (0m32.9s), 500/500 VUs, 66397 complete and 0 interrupted iterations
+venta_flash   [  27% ] 500 VUs  0m32.8s/2m0s
+
+running (0m33.9s), 500/500 VUs, 69049 complete and 0 interrupted iterations
+venta_flash   [  28% ] 500 VUs  0m33.8s/2m0s
+
+running (0m34.9s), 500/500 VUs, 71484 complete and 0 interrupted iterations
+venta_flash   [  29% ] 500 VUs  0m34.8s/2m0s
+
+running (0m35.9s), 500/500 VUs, 74040 complete and 0 interrupted iterations
+venta_flash   [  30% ] 500 VUs  0m35.8s/2m0s
+
+running (0m36.9s), 500/500 VUs, 76206 complete and 0 interrupted iterations
+venta_flash   [  31% ] 500 VUs  0m36.8s/2m0s
+
+running (0m37.9s), 500/500 VUs, 78417 complete and 0 interrupted iterations
+venta_flash   [  31% ] 500 VUs  0m37.8s/2m0s
+
+running (0m38.9s), 500/500 VUs, 81021 complete and 0 interrupted iterations
+venta_flash   [  32% ] 500 VUs  0m38.8s/2m0s
+
+running (0m39.9s), 500/500 VUs, 83666 complete and 0 interrupted iterations
+venta_flash   [  33% ] 500 VUs  0m39.8s/2m0s
+
+running (0m40.9s), 500/500 VUs, 86090 complete and 0 interrupted iterations
+venta_flash   [  34% ] 500 VUs  0m40.8s/2m0s
+
+running (0m41.9s), 500/500 VUs, 88632 complete and 0 interrupted iterations
+venta_flash   [  35% ] 500 VUs  0m41.8s/2m0s
+
+running (0m42.9s), 500/500 VUs, 91008 complete and 0 interrupted iterations
+venta_flash   [  36% ] 500 VUs  0m42.8s/2m0s
+
+running (0m43.9s), 500/500 VUs, 93494 complete and 0 interrupted iterations
+venta_flash   [  36% ] 500 VUs  0m43.8s/2m0s
+
+running (0m44.9s), 500/500 VUs, 95724 complete and 0 interrupted iterations
+venta_flash   [  37% ] 500 VUs  0m44.8s/2m0s
+
+running (0m45.9s), 500/500 VUs, 98226 complete and 0 interrupted iterations
+venta_flash   [  38% ] 500 VUs  0m45.8s/2m0s
+
+running (0m46.9s), 500/500 VUs, 100590 complete and 0 interrupted iterations
+venta_flash   [  39% ] 500 VUs  0m46.8s/2m0s
+
+running (0m47.9s), 500/500 VUs, 103148 complete and 0 interrupted iterations
+venta_flash   [  40% ] 500 VUs  0m47.8s/2m0s
+
+running (0m48.9s), 500/500 VUs, 105553 complete and 0 interrupted iterations
+venta_flash   [  41% ] 500 VUs  0m48.8s/2m0s
+
+running (0m49.9s), 500/500 VUs, 107758 complete and 0 interrupted iterations
+venta_flash   [  41% ] 500 VUs  0m49.8s/2m0s
+
+running (0m50.9s), 500/500 VUs, 110136 complete and 0 interrupted iterations
+venta_flash   [  42% ] 500 VUs  0m50.8s/2m0s
+
+running (0m51.9s), 500/500 VUs, 112615 complete and 0 interrupted iterations
+venta_flash   [  43% ] 500 VUs  0m51.8s/2m0s
+
+running (0m52.9s), 500/500 VUs, 115055 complete and 0 interrupted iterations
+venta_flash   [  44% ] 500 VUs  0m52.8s/2m0s
+
+running (0m53.9s), 500/500 VUs, 117662 complete and 0 interrupted iterations
+venta_flash   [  45% ] 500 VUs  0m53.8s/2m0s
+
+running (0m54.9s), 500/500 VUs, 120358 complete and 0 interrupted iterations
+venta_flash   [  46% ] 500 VUs  0m54.8s/2m0s
+
+running (0m55.9s), 500/500 VUs, 122824 complete and 0 interrupted iterations
+venta_flash   [  46% ] 500 VUs  0m55.8s/2m0s
+
+running (0m56.9s), 500/500 VUs, 125444 complete and 0 interrupted iterations
+venta_flash   [  47% ] 500 VUs  0m56.8s/2m0s
+
+running (0m57.9s), 500/500 VUs, 127939 complete and 0 interrupted iterations
+venta_flash   [  48% ] 500 VUs  0m57.8s/2m0s
+
+running (0m58.9s), 500/500 VUs, 130684 complete and 0 interrupted iterations
+venta_flash   [  49% ] 500 VUs  0m58.8s/2m0s
+
+running (0m59.9s), 500/500 VUs, 133262 complete and 0 interrupted iterations
+venta_flash   [  50% ] 500 VUs  0m59.8s/2m0s
+
+running (1m00.9s), 500/500 VUs, 135760 complete and 0 interrupted iterations
+venta_flash   [  51% ] 500 VUs  1m00.8s/2m0s
+
+running (1m01.9s), 500/500 VUs, 138349 complete and 0 interrupted iterations
+venta_flash   [  51% ] 500 VUs  1m01.8s/2m0s
+
+running (1m02.9s), 500/500 VUs, 141033 complete and 0 interrupted iterations
+venta_flash   [  52% ] 500 VUs  1m02.8s/2m0s
+
+running (1m03.9s), 500/500 VUs, 143661 complete and 0 interrupted iterations
+venta_flash   [  53% ] 500 VUs  1m03.8s/2m0s
+
+running (1m04.9s), 500/500 VUs, 146424 complete and 0 interrupted iterations
+venta_flash   [  54% ] 500 VUs  1m04.8s/2m0s
+
+running (1m05.9s), 500/500 VUs, 149183 complete and 0 interrupted iterations
+venta_flash   [  55% ] 500 VUs  1m05.8s/2m0s
+
+running (1m06.9s), 500/500 VUs, 151873 complete and 0 interrupted iterations
+venta_flash   [  56% ] 500 VUs  1m06.8s/2m0s
+
+running (1m07.9s), 500/500 VUs, 154370 complete and 0 interrupted iterations
+venta_flash   [  56% ] 500 VUs  1m07.8s/2m0s
+
+running (1m08.9s), 500/500 VUs, 157057 complete and 0 interrupted iterations
+venta_flash   [  57% ] 500 VUs  1m08.8s/2m0s
+
+running (1m09.9s), 500/500 VUs, 159664 complete and 0 interrupted iterations
+venta_flash   [  58% ] 500 VUs  1m09.8s/2m0s
+
+running (1m10.9s), 500/500 VUs, 162410 complete and 0 interrupted iterations
+venta_flash   [  59% ] 500 VUs  1m10.8s/2m0s
+
+running (1m11.9s), 500/500 VUs, 165100 complete and 0 interrupted iterations
+venta_flash   [  60% ] 500 VUs  1m11.8s/2m0s
+
+running (1m12.9s), 500/500 VUs, 167790 complete and 0 interrupted iterations
+venta_flash   [  61% ] 500 VUs  1m12.8s/2m0s
+
+running (1m13.9s), 500/500 VUs, 170469 complete and 0 interrupted iterations
+venta_flash   [  61% ] 500 VUs  1m13.8s/2m0s
+
+running (1m14.9s), 500/500 VUs, 173294 complete and 0 interrupted iterations
+venta_flash   [  62% ] 500 VUs  1m14.8s/2m0s
+
+running (1m15.9s), 500/500 VUs, 175912 complete and 0 interrupted iterations
+venta_flash   [  63% ] 500 VUs  1m15.8s/2m0s
+
+running (1m16.9s), 500/500 VUs, 178704 complete and 0 interrupted iterations
+venta_flash   [  64% ] 500 VUs  1m16.8s/2m0s
+
+running (1m17.9s), 500/500 VUs, 181361 complete and 0 interrupted iterations
+venta_flash   [  65% ] 500 VUs  1m17.8s/2m0s
+
+running (1m18.9s), 500/500 VUs, 184040 complete and 0 interrupted iterations
+venta_flash   [  66% ] 500 VUs  1m18.8s/2m0s
+
+running (1m19.9s), 500/500 VUs, 186520 complete and 0 interrupted iterations
+venta_flash   [  66% ] 500 VUs  1m19.8s/2m0s
+
+running (1m20.9s), 500/500 VUs, 189086 complete and 0 interrupted iterations
+venta_flash   [  67% ] 500 VUs  1m20.8s/2m0s
+
+running (1m21.9s), 500/500 VUs, 191785 complete and 0 interrupted iterations
+venta_flash   [  68% ] 500 VUs  1m21.8s/2m0s
+
+running (1m22.9s), 500/500 VUs, 194545 complete and 0 interrupted iterations
+venta_flash   [  69% ] 500 VUs  1m22.8s/2m0s
+
+running (1m23.9s), 500/500 VUs, 197327 complete and 0 interrupted iterations
+venta_flash   [  70% ] 500 VUs  1m23.8s/2m0s
+
+running (1m24.9s), 500/500 VUs, 200086 complete and 0 interrupted iterations
+venta_flash   [  71% ] 500 VUs  1m24.8s/2m0s
+
+running (1m25.9s), 500/500 VUs, 202801 complete and 0 interrupted iterations
+venta_flash   [  71% ] 500 VUs  1m25.8s/2m0s
+
+running (1m26.9s), 500/500 VUs, 205484 complete and 0 interrupted iterations
+venta_flash   [  72% ] 500 VUs  1m26.8s/2m0s
+
+running (1m27.9s), 500/500 VUs, 208122 complete and 0 interrupted iterations
+venta_flash   [  73% ] 500 VUs  1m27.8s/2m0s
+
+running (1m28.9s), 500/500 VUs, 210814 complete and 0 interrupted iterations
+venta_flash   [  74% ] 500 VUs  1m28.8s/2m0s
+
+running (1m29.9s), 500/500 VUs, 213533 complete and 0 interrupted iterations
+venta_flash   [  75% ] 500 VUs  1m29.8s/2m0s
+
+running (1m30.9s), 500/500 VUs, 216269 complete and 0 interrupted iterations
+venta_flash   [  76% ] 500 VUs  1m30.8s/2m0s
+
+running (1m31.9s), 500/500 VUs, 218932 complete and 0 interrupted iterations
+venta_flash   [  76% ] 500 VUs  1m31.8s/2m0s
+
+running (1m32.9s), 500/500 VUs, 221675 complete and 0 interrupted iterations
+venta_flash   [  77% ] 500 VUs  1m32.8s/2m0s
+
+running (1m33.9s), 500/500 VUs, 224384 complete and 0 interrupted iterations
+venta_flash   [  78% ] 500 VUs  1m33.8s/2m0s
+
+running (1m34.9s), 500/500 VUs, 227173 complete and 0 interrupted iterations
+venta_flash   [  79% ] 500 VUs  1m34.8s/2m0s
+
+running (1m35.9s), 500/500 VUs, 229949 complete and 0 interrupted iterations
+venta_flash   [  80% ] 500 VUs  1m35.8s/2m0s
+
+running (1m36.9s), 500/500 VUs, 232572 complete and 0 interrupted iterations
+venta_flash   [  81% ] 500 VUs  1m36.8s/2m0s
+
+running (1m37.9s), 500/500 VUs, 235021 complete and 0 interrupted iterations
+venta_flash   [  81% ] 500 VUs  1m37.8s/2m0s
+
+running (1m38.9s), 500/500 VUs, 237477 complete and 0 interrupted iterations
+venta_flash   [  82% ] 500 VUs  1m38.8s/2m0s
+
+running (1m39.9s), 500/500 VUs, 240096 complete and 0 interrupted iterations
+venta_flash   [  83% ] 500 VUs  1m39.8s/2m0s
+
+running (1m40.9s), 500/500 VUs, 242800 complete and 0 interrupted iterations
+venta_flash   [  84% ] 500 VUs  1m40.8s/2m0s
+
+running (1m41.9s), 500/500 VUs, 245635 complete and 0 interrupted iterations
+venta_flash   [  85% ] 500 VUs  1m41.8s/2m0s
+
+running (1m42.9s), 500/500 VUs, 248426 complete and 0 interrupted iterations
+venta_flash   [  86% ] 500 VUs  1m42.8s/2m0s
+
+running (1m43.9s), 500/500 VUs, 251315 complete and 0 interrupted iterations
+venta_flash   [  86% ] 500 VUs  1m43.8s/2m0s
+
+running (1m44.9s), 500/500 VUs, 254099 complete and 0 interrupted iterations
+venta_flash   [  87% ] 500 VUs  1m44.8s/2m0s
+
+running (1m45.9s), 500/500 VUs, 256963 complete and 0 interrupted iterations
+venta_flash   [  88% ] 500 VUs  1m45.8s/2m0s
+
+running (1m46.9s), 500/500 VUs, 259774 complete and 0 interrupted iterations
+venta_flash   [  89% ] 500 VUs  1m46.8s/2m0s
+
+running (1m47.9s), 500/500 VUs, 262370 complete and 0 interrupted iterations
+venta_flash   [  90% ] 500 VUs  1m47.8s/2m0s
+
+running (1m48.9s), 500/500 VUs, 265237 complete and 0 interrupted iterations
+venta_flash   [  91% ] 500 VUs  1m48.8s/2m0s
+
+running (1m49.9s), 500/500 VUs, 267776 complete and 0 interrupted iterations
+venta_flash   [  91% ] 500 VUs  1m49.8s/2m0s
+
+running (1m50.9s), 500/500 VUs, 270565 complete and 0 interrupted iterations
+venta_flash   [  92% ] 500 VUs  1m50.8s/2m0s
+
+running (1m51.9s), 500/500 VUs, 273316 complete and 0 interrupted iterations
+venta_flash   [  93% ] 500 VUs  1m51.8s/2m0s
+
+running (1m52.9s), 500/500 VUs, 276019 complete and 0 interrupted iterations
+venta_flash   [  94% ] 500 VUs  1m52.8s/2m0s
+
+running (1m53.9s), 500/500 VUs, 278579 complete and 0 interrupted iterations
+venta_flash   [  95% ] 500 VUs  1m53.8s/2m0s
+
+running (1m54.9s), 500/500 VUs, 281535 complete and 0 interrupted iterations
+venta_flash   [  96% ] 500 VUs  1m54.8s/2m0s
+
+running (1m55.9s), 500/500 VUs, 284502 complete and 0 interrupted iterations
+venta_flash   [  96% ] 500 VUs  1m55.8s/2m0s
+
+running (1m56.9s), 500/500 VUs, 287449 complete and 0 interrupted iterations
+venta_flash   [  97% ] 500 VUs  1m56.8s/2m0s
+
+running (1m57.9s), 500/500 VUs, 290248 complete and 0 interrupted iterations
+venta_flash   [  98% ] 500 VUs  1m57.8s/2m0s
+
+running (1m58.9s), 500/500 VUs, 293254 complete and 0 interrupted iterations
+venta_flash   [  99% ] 500 VUs  1m58.8s/2m0s
+
+running (1m59.9s), 500/500 VUs, 296236 complete and 0 interrupted iterations
+venta_flash   [ 100% ] 500 VUs  1m59.8s/2m0s
+
+
+  █ THRESHOLDS 
+
+    reservar_asiento_duration
+    ✓ 'p(95)<=300' p(95)=251ms
+
+    technical_error_rate
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 302937 2518.24503/s
+    checks_succeeded...: 99.91% 302683 out of 302937
+    checks_failed......: 0.08%  254 out of 302937
+
+    ✗ CrearOrden OK o conflicto
+      ↳  95% — ✓ 5655 / ✗ 254
+    ✓ ReservarAsiento OK o conflicto de negocio
+
+    CUSTOM
+    ordenes_ok.....................: 5655   47.008704/s
+    reservar_asiento_duration......: avg=92.52ms  min=1ms      med=74ms     max=1.36s   p(90)=191ms    p(95)=251ms   
+    reservas_ok....................: 5909   49.120147/s
+    seat_conflicts.................: 291119 2420.004736/s
+    technical_error_rate...........: 0.00%  0 out of 297028
+
+    HTTP
+    http_req_duration..............: avg=47.78ms  min=47.78ms  med=47.78ms  max=47.78ms p(90)=47.78ms  p(95)=47.78ms 
+      { expected_response:true }...: avg=47.78ms  min=47.78ms  med=47.78ms  max=47.78ms p(90)=47.78ms  p(95)=47.78ms 
+    http_req_failed................: 0.00%  0 out of 1
+    http_reqs......................: 1      0.008313/s
+
+    EXECUTION
+    iteration_duration.............: avg=201.91ms min=102.47ms med=175.67ms max=5.03s   p(90)=296.82ms p(95)=365.44ms
+    iterations.....................: 297346 2471.768343/s
+    vus............................: 500    min=500         max=500
+    vus_max........................: 500    min=500         max=500
+
+    NETWORK
+    data_received..................: 11 MB  90 kB/s
+    data_sent......................: 38 MB  318 kB/s
+
+    GRPC
+    grpc_req_duration..............: avg=93.26ms  min=506.9µs  med=73.22ms  max=2.1s    p(90)=192.45ms p(95)=256.01ms
+
+
+
+
+running (2m00.3s), 000/500 VUs, 297346 complete and 0 interrupted iterations
+venta_flash ✓ [ 100% ] 500 VUs  2m0s

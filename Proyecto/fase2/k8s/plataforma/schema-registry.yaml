@@ -1,0 +1,33 @@
+# Schema Registry (Confluent, formato compatible con payments-service y el monolito) sobre el Kafka de Strimzi.
+# Los esquemas .avsc de Fase 1 se registran con scripts/k8s/07-registrar-esquemas.sh
+apiVersion: v1
+kind: Service
+metadata: { name: schema-registry, namespace: plataforma }
+spec:
+  selector: { app: schema-registry }
+  ports: [{ name: http, port: 8081 }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: schema-registry, namespace: plataforma }
+spec:
+  replicas: 1   # el registro persiste en Kafka (_schemas); 1 réplica basta, se recupera sola
+  selector: { matchLabels: { app: schema-registry } }
+  template:
+    metadata: { labels: { app: schema-registry } }
+    spec:
+      enableServiceLinks: false   # evita que SCHEMA_REGISTRY_PORT=tcp://... del Service rompa la imagen
+      containers:
+        - name: schema-registry
+          image: confluentinc/cp-schema-registry:7.6.1
+          env:
+            - { name: SCHEMA_REGISTRY_HOST_NAME, value: schema-registry }
+            - { name: SCHEMA_REGISTRY_LISTENERS, value: "http://0.0.0.0:8081" }
+            - { name: SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS, value: "PLAINTEXT://ticketera-kafka-bootstrap.datos.svc:9092" }
+            - { name: SCHEMA_REGISTRY_KAFKASTORE_TOPIC_REPLICATION_FACTOR, value: "3" }
+            - { name: KAFKA_HEAP_OPTS, value: "-Xms128m -Xmx384m" }
+          ports: [{ containerPort: 8081, name: http }]
+          startupProbe:   { httpGet: { path: /subjects, port: 8081 }, periodSeconds: 5, failureThreshold: 36 }
+          readinessProbe: { httpGet: { path: /subjects, port: 8081 }, periodSeconds: 10 }
+          livenessProbe:  { httpGet: { path: /subjects, port: 8081 }, periodSeconds: 15, failureThreshold: 6 }
+          resources: { requests: { cpu: 100m, memory: 384Mi }, limits: { cpu: 500m, memory: 640Mi } }

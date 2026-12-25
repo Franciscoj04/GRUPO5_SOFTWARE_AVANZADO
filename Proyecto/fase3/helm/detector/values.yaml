@@ -1,0 +1,4 @@
+image: ""          # REGION-docker.pkg.dev/PROYECTO/REPO/ticketera-detector
+tag: latest
+promUrl: http://kube-prometheus-stack-prometheus.observabilidad.svc.cluster.local:9090
+storageClass: ""   # vacio usa la StorageClass por defecto

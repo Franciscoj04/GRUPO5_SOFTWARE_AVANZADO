@@ -1,0 +1,109 @@
+# Una instancia PostgreSQL (StatefulSet + PVC) por servicio: cada servicio es dueño de su BD.
+# Headless Service -> DNS estable postgres-<svc>-0.postgres-<svc>.datos
+apiVersion: v1
+kind: Service
+metadata: { name: postgres-monolito, namespace: datos }
+spec:
+  clusterIP: None
+  selector: { app: postgres-monolito }
+  ports: [{ name: pg, port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: postgres-monolito, namespace: datos }
+spec:
+  serviceName: postgres-monolito
+  replicas: 1
+  selector: { matchLabels: { app: postgres-monolito } }
+  template:
+    metadata: { labels: { app: postgres-monolito } }
+    spec:
+      priorityClassName: ticketera-datos
+      nodeSelector: { rol: datos }   # estado local (PVC) fijo a un nodo; el drenaje se prueba en el otro worker
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          envFrom: [{ secretRef: { name: postgres-monolito } }]
+          env: [{ name: PGDATA, value: /var/lib/postgresql/data/pgdata }]
+          ports: [{ containerPort: 5432, name: pg }]
+          readinessProbe: { exec: { command: ["sh","-c","pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"] }, periodSeconds: 5 }
+          livenessProbe:  { exec: { command: ["sh","-c","pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"] }, periodSeconds: 10, failureThreshold: 6 }
+          resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { cpu: "1", memory: 768Mi } }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+            - { name: init, mountPath: /docker-entrypoint-initdb.d }
+      volumes:
+        - name: init
+          configMap: { name: postgres-monolito-init }   # creado por scripts/k8s/05-datos.sh desde monolito/infra/postgres/*.sql
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec: { accessModes: ["ReadWriteOnce"], resources: { requests: { storage: 5Gi } } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: postgres-inventory, namespace: datos }
+spec:
+  clusterIP: None
+  selector: { app: postgres-inventory }
+  ports: [{ name: pg, port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: postgres-inventory, namespace: datos }
+spec:
+  serviceName: postgres-inventory
+  replicas: 1
+  selector: { matchLabels: { app: postgres-inventory } }
+  template:
+    metadata: { labels: { app: postgres-inventory } }
+    spec:
+      priorityClassName: ticketera-datos
+      nodeSelector: { rol: datos }   # estado local (PVC) fijo a un nodo; el drenaje se prueba en el otro worker
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          envFrom: [{ secretRef: { name: postgres-inventory } }]
+          env: [{ name: PGDATA, value: /var/lib/postgresql/data/pgdata }]
+          args: ["-c","max_connections=300","-c","shared_buffers=256MB","-c","synchronous_commit=off"]   # varias réplicas x pool de 25 conexiones; commit asíncrono: lab de venta flash (riesgo: perder <1 s de commits ante caída del nodo)
+          ports: [{ containerPort: 5432, name: pg }]
+          readinessProbe: { exec: { command: ["sh","-c","pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"] }, periodSeconds: 5 }
+          livenessProbe:  { exec: { command: ["sh","-c","pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"] }, periodSeconds: 10, failureThreshold: 6 }
+          resources: { requests: { cpu: 250m, memory: 512Mi }, limits: { cpu: "2", memory: 1536Mi } }   # era el cuello de botella de la venta flash (throttling a 1.5 CPU)
+          volumeMounts: [{ name: data, mountPath: /var/lib/postgresql/data }]
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec: { accessModes: ["ReadWriteOnce"], resources: { requests: { storage: 5Gi } } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: postgres-payments, namespace: datos }
+spec:
+  clusterIP: None
+  selector: { app: postgres-payments }
+  ports: [{ name: pg, port: 5432 }]
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: postgres-payments, namespace: datos }
+spec:
+  serviceName: postgres-payments
+  replicas: 1
+  selector: { matchLabels: { app: postgres-payments } }
+  template:
+    metadata: { labels: { app: postgres-payments } }
+    spec:
+      priorityClassName: ticketera-datos
+      nodeSelector: { rol: datos }   # estado local (PVC) fijo a un nodo; el drenaje se prueba en el otro worker
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          envFrom: [{ secretRef: { name: postgres-payments } }]
+          env: [{ name: PGDATA, value: /var/lib/postgresql/data/pgdata }]
+          ports: [{ containerPort: 5432, name: pg }]
+          readinessProbe: { exec: { command: ["sh","-c","pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"] }, periodSeconds: 5 }
+          livenessProbe:  { exec: { command: ["sh","-c","pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"] }, periodSeconds: 10, failureThreshold: 6 }
+          resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { cpu: "1", memory: 768Mi } }
+          volumeMounts: [{ name: data, mountPath: /var/lib/postgresql/data }]
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec: { accessModes: ["ReadWriteOnce"], resources: { requests: { storage: 5Gi } } }

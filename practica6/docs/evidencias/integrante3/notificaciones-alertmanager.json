@@ -1,0 +1,74 @@
+[
+  {
+    "title": "[FIRING] PodReiniciando (1)",
+    "description": [
+      "**El pod inventario-77d6976fdc-z4qhd se está reiniciando**",
+      "Severidad: warning | Servicio: monitoring-kube-state-metrics",
+      "Contenedor inventario",
+      "Dashboard: http://localhost:3000/d/p6-kubernetes?var-namespace=ticketera&var-contenedor=inventario"
+    ]
+  },
+  {
+    "title": "[FIRING] LatenciaP95Alta (1)",
+    "description": [
+      "**p95 sobre 1 s en ordenes**",
+      "Severidad: warning | Servicio: ordenes",
+      "p95 actual: 1.975s",
+      "Dashboard: http://localhost:3000/d/p6-servicios-red?var-service=ordenes"
+    ]
+  },
+  {
+    "title": "[FIRING] LatenciaP95Alta (1)",
+    "description": [
+      "**p95 sobre 1 s en inventario**",
+      "Severidad: warning | Servicio: inventario",
+      "p95 actual: 1.975s",
+      "Dashboard: http://localhost:3000/d/p6-servicios-red?var-service=inventario"
+    ]
+  },
+  {
+    "title": "[FIRING] PodReiniciando (1)",
+    "description": [
+      "**El pod inventario-77d6976fdc-z4qhd se está reiniciando**",
+      "Severidad: warning | Servicio: inventario-77d6976fdc-z4qhd",
+      "Contenedor inventario",
+      "Dashboard: http://localhost:3000/d/p6-kubernetes?var-namespace=ticketera&var-contenedor=inventario"
+    ]
+  },
+  {
+    "title": "[FIRING] TasaDeErroresAlta (1)",
+    "description": [
+      "**Errores sobre 5% en pagos**",
+      "Severidad: critical | Servicio: pagos",
+      "Tasa actual: 20.34%",
+      "Dashboard: http://localhost:3000/d/p6-servicios-red?var-service=pagos"
+    ]
+  },
+  {
+    "title": "[RESOLVED] PodReiniciando (1)",
+    "description": [
+      "**El pod inventario-77d6976fdc-z4qhd se está reiniciando**",
+      "Severidad: warning | Servicio: monitoring-kube-state-metrics",
+      "Contenedor inventario",
+      "Dashboard: http://localhost:3000/d/p6-kubernetes?var-namespace=ticketera&var-contenedor=inventario"
+    ]
+  },
+  {
+    "title": "[RESOLVED] LatenciaP95Alta (1)",
+    "description": [
+      "**p95 sobre 1 s en ordenes**",
+      "Severidad: warning | Servicio: ordenes",
+      "p95 actual: 1.975s",
+      "Dashboard: http://localhost:3000/d/p6-servicios-red?var-service=ordenes"
+    ]
+  },
+  {
+    "title": "[RESOLVED] TasaDeErroresAlta (1)",
+    "description": [
+      "**Errores sobre 5% en pagos**",
+      "Severidad: critical | Servicio: pagos",
+      "Tasa actual: 23.19%",
+      "Dashboard: http://localhost:3000/d/p6-servicios-red?var-service=pagos"
+    ]
+  }
+]

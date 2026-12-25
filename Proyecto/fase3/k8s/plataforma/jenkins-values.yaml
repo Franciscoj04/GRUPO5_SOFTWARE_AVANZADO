@@ -1,0 +1,14 @@
+# helm install jenkins jenkins/jenkins -n plataforma -f jenkins-values.yaml
+# Controller con memoria limitada; los agentes son pods efímeros (plugin kubernetes), sin ejecutores en el controller.
+controller:
+  numExecutors: 0
+  admin: { existingSecret: jenkins-admin, userKey: user, passwordKey: password }
+  resources:
+    requests: { cpu: 150m, memory: 768Mi }
+    limits:   { cpu: "1", memory: 1536Mi }
+  javaOpts: "-Xms512m -Xmx1024m"
+  serviceType: NodePort
+  nodePort: 32000
+  installPlugins: [kubernetes, workflow-aggregator, git, credentials-binding, configuration-as-code]
+persistence: { enabled: true, size: 8Gi }
+agent: { enabled: false }     # los pods agente los define el Jenkinsfile (podTemplate en yaml)

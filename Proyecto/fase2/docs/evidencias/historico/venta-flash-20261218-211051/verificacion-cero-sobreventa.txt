@@ -1,0 +1,45 @@
+
+[1;36m[21:12:55][0m Verificación de cero sobreventa — evento 1509797e-39c0-43ec-986d-1f63991ddee4
+---- INVENTORY ----
+ asiento_id | reservas_vivas 
+------------+----------------
+(0 rows)
+
+  estado   | cantidad 
+-----------+----------
+ RESERVADO |     1000
+(1 row)
+
+ vendidos | comprometidos | capacidad_total | resultado 
+----------+---------------+-----------------+-----------
+        0 |          1000 |            1000 | OK
+(1 row)
+
+---- MONOLITO ----
+ asiento_id | ordenes_activas 
+------------+-----------------
+(0 rows)
+
+     estado     | cantidad 
+----------------+----------
+ PENDIENTE_PAGO |      586
+(1 row)
+
+---- PAYMENTS ----
+ orden_id | pagos_por_orden 
+----------+-----------------
+(0 rows)
+
+ event_id | pagos_por_evento 
+----------+------------------
+(0 rows)
+
+  estado   |        motivo        | cantidad 
+-----------+----------------------+----------
+ APROBADO  |                      |      940
+ RECHAZADO | FONDOS_INSUFICIENTES |      117
+ RECHAZADO | TARJETA_RECHAZADA    |      121
+(3 rows)
+
+
+[1;36m[21:12:56][0m RESULTADO: OK — asientos con 2 dueños: 0, comprometidos: 1000 (<=1000)

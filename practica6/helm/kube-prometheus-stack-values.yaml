@@ -1,0 +1,48 @@
+# kube-prometheus-stack 96.9.1, release "monitoring"
+prometheus:
+  prometheusSpec:
+    retention: 24h
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests: {cpu: 100m, memory: 400Mi}
+      limits: {memory: 1Gi}
+
+grafana:
+  sidecar:
+    dashboards: {enabled: true, label: grafana_dashboard, labelValue: "1", searchNamespace: ALL}
+    datasources: {enabled: true, label: grafana_datasource, labelValue: "1", searchNamespace: ALL}
+
+# No accesibles en kind: se apagan para evitar falsas alertas
+kubeEtcd: {enabled: false}
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeProxy: {enabled: false}
+
+alertmanager:
+  alertmanagerSpec:
+    secrets: [alertmanager-discord]
+  config:
+    route:
+      receiver: "null"
+      group_by: [alertname, service]
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 3h
+      routes:
+        - receiver: discord
+          matchers: ['team="ticketera"']
+    receivers:
+      - name: "null"
+      - name: discord
+        discord_configs:
+          - webhook_url_file: /etc/alertmanager/secrets/alertmanager-discord/webhook-url
+            send_resolved: true
+            title: '[{{ .Status | toUpper }}] {{ .CommonLabels.alertname }} ({{ .Alerts | len }})'
+            message: |-
+              {{ range .Alerts }}**{{ .Annotations.summary }}**
+              Severidad: {{ .Labels.severity }} | Servicio: {{ or .Labels.service .Labels.pod }}
+              {{ .Annotations.description }}
+              Dashboard: {{ .Annotations.dashboard_url }}
+              {{ end }}
