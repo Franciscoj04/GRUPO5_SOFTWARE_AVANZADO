@@ -1,0 +1,8 @@
+bin/
+junit*.xml
+*.test
+*.out
+.env
+.env.*
+Dockerfile
+.dockerignore
