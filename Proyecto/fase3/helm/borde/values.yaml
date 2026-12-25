@@ -1,7 +1,7 @@
 host: ""                 # ejemplo: 34-12-56-78.sslip.io
 email: ""                # contacto para Let's Encrypt
 ingressClass: traefik
-issuer: letsencrypt-staging   # cambiar a letsencrypt-prod cuando staging emita
+issuer: letsencrypt-prod      # usar letsencrypt-staging durante los ensayos
 web:
   image: ""              # REGION-docker.pkg.dev/PROYECTO/REPO/ticketera-web
   tag: latest

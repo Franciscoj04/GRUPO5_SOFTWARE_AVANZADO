@@ -23,6 +23,8 @@ kubectl wait --for=condition=Ready nodes --all --timeout=180s
 
 cd "$FASE2/scripts/k8s"
 step "2. Base: namespaces + metrics-server";  ./01-base.sh
+step "2a. Borde (Traefik y cert-manager)";     ./02b-edge-controllers.sh
+step "2b. Origen público de Keycloak";          ./03-edge-config.sh
 step "3. Secrets (aleatorios, no van a git)";  ./04-secrets.sh
 step "4. Kafka (Strimzi KRaft)";               ./02-strimzi.sh
 step "5. Datos: PostgreSQL x3, Redis, Keycloak"; ./05-datos.sh

@@ -1,5 +1,5 @@
-# Keycloak en el clúster (modo start-dev + import del realm de Fase 1, con BD embebida en PVC).
-# El realm se carga desde el ConfigMap keycloak-realm (scripts/k8s/05-datos.sh lo crea desde el JSON de Fase 1).
+# Keycloak en el clúster (modo start-dev + realm de la fase 3, con BD embebida en PVC).
+# scripts/k8s/03-edge-config.sh prepara los placeholders del cliente antes de importar el realm.
 apiVersion: v1
 kind: Service
 metadata: { name: keycloak, namespace: plataforma }
@@ -24,7 +24,7 @@ spec:
           args: ["start-dev","--import-realm","--health-enabled=true"]
           envFrom:
             - secretRef: { name: keycloak-admin }      # credenciales de admin y DEMO_PASSWORD
-            - configMapRef: { name: borde-config }     # APP_URL y KC_HOSTNAME (chart helm/borde)
+            - configMapRef: { name: keycloak-public-config } # APP_URL y KC_HOSTNAME
           env:
             - { name: KC_HTTP_RELATIVE_PATH, value: /auth }
             - { name: KC_HOSTNAME_BACKCHANNEL_DYNAMIC, value: "true" }
