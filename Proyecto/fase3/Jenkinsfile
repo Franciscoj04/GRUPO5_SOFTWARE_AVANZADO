@@ -51,7 +51,10 @@ spec:
     timeout(time: 60, unit: 'MINUTES')
   }
 
-  environment { DIR = 'Proyecto/fase3' }
+  environment {
+    DIR = 'Proyecto/fase3'
+    REGISTRY = "${params.REGISTRY}"   // la primera ejecución de un job nuevo no trae parámetros; params sí da el valor por defecto
+  }
 
   stages {
     stage('Rollback manual') {
