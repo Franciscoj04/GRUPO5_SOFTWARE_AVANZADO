@@ -1,6 +1,7 @@
 # Manual para la calificación
 
-Todos los comandos se ejecutan en **Git Bash**, desde la carpeta `practica6/`.
+Todos los comandos se ejecutan en **Git Bash**, desde la carpeta `practica6/`. En PowerShell no funcionan
+(`read : The term 'read' is not recognized…`): ver [Abrir Git Bash](#abrir-git-bash).
 En Linux o macOS, si sale `Permission denied`: `chmod +x scripts/*.sh scripts/calificacion/*.sh`.
 
 ## Índice
@@ -20,28 +21,65 @@ En Linux o macOS, si sale `Permission denied`: `chmod +x scripts/*.sh scripts/ca
   No la subas a Git.
 
 ## 2. Levantar todo desde cero
+Con Docker Desktop encendido, sigue los pasos en orden y en la misma ventana.
+
+### Abrir Git Bash
+**1.** Abre Git Bash. Si estás en PowerShell, se abre ahí mismo con:
+
+```powershell
+& "C:\Program Files\Git\bin\bash.exe" --login -i
+```
+
+El indicador cambia a algo como `USER@... MINGW64 ... $`.
+
+**2.** Entra a la carpeta, con la ruta donde clonaste el repositorio:
+
 ```bash
-cd practica6
+cd /c/ruta/al/repositorio/GRUPO5_SOFTWARE_AVANZADO/practica6
+```
+
+Repite los pasos 1 y 2 en cada terminal nueva.
+
+### Crear el clúster (solo la primera vez)
+**3.** Si el clúster ya existe, puedes omitir este paso:
+
+```bash
 ./scripts/levantar_base.sh     # clúster kind, Kafka (Strimzi), Apicurio y Redis
+```
+
+### Configurar Discord y desplegar
+**4.** Ejecuta esta línea sola, pega la URL del webhook con clic derecho (no se verá nada) y presiona Enter:
+
+```bash
+read -rsp "Webhook: " DISCORD_WEBHOOK_URL; export DISCORD_WEBHOOK_URL
+```
+
+**5.** Despliega en la misma ventana, porque la URL solo se recuerda ahí. Espera a que diga `Listo`:
+
+```bash
 ./scripts/desplegar.sh         # Prometheus, Loki, Jaeger, Collector, Grafana y los 3 servicios
 ```
 
-`desplegar.sh` pide el webhook; al pegarlo no se ve en pantalla. Para cambiarlo después:
+**6.** Espera 2 minutos para que Alertmanager cargue la URL y prueba Discord:
 
 ```bash
-DISCORD_WEBHOOK_URL='https://discord.com/api/webhooks/…' ./scripts/desplegar.sh
+./scripts/calificacion/prueba-discord.sh
 ```
 
+Debe decir `ENVIADA`, y en el canal debe aparecer `[FIRING] PruebaDeNotificacion`. Si dice `FALLÓ el envío`, la URL
+está mal copiada, no hay internet o aún no se cargó: espera 1 minuto y repite.
+
+La URL queda guardada en el clúster, no en Git: **hay que repetir los pasos 4 a 6 en cada PC**, y también para cambiarla.
 Si el clúster tiene otro nombre, agrega `CLUSTER=nombre` antes de cada script.
 
 ## 3. Tener todo listo (el día de la calificación)
-Abre tres terminales:
+Abre tres terminales de Git Bash en `practica6/` ([pasos 1 y 2](#abrir-git-bash)) y ejecuta los comandos en este orden:
 
 | Terminal | Comando | Para qué |
 |---|---|---|
 | A (dejar abierta) | `./scripts/calificacion/accesos.sh` | muestra la clave de Grafana y abre los puertos 3000 y 8081; se reconecta solo |
 | B (dejar abierta) | `./scripts/calificacion/trafico.sh` | compras continuas durante 2 horas |
-| C | `./scripts/calificacion/preparar.sh` | revisa todo; debe terminar en `LISTO PARA CALIFICAR` |
+| C | `./scripts/calificacion/preparar.sh` | con 1 minuto de tráfico, revisa todo; debe terminar en `LISTO PARA CALIFICAR` |
 
 Luego, en la terminal C:
 
@@ -110,6 +148,8 @@ Cada script tiene tres acciones, para ensayar o para corregir lo que rompa el au
 ## 6. Si algo no funciona
 | Síntoma | Solución |
 |---|---|
+| `The term 'read' (o 'export') is not recognized` | estás en PowerShell: [abre Git Bash](#abrir-git-bash) |
+| `preparar.sh` dice `falta el webhook` | repite los pasos 4 a 6 de la [sección 2](#configurar-discord-y-desplegar) |
 | `No responde el clúster` | enciende Docker Desktop y espera 1 o 2 minutos; el clúster vuelve solo |
 | Tras reiniciar la PC, Pagos u Órdenes no arrancan | Kafka usa almacenamiento temporal y pudo perder datos. Espera a que esté `Ready` (`kubectl get kafka -n ticketera`) y ejecuta `restaurar.sh` |
 | Paneles vacíos | revisa que `trafico.sh` siga corriendo y espera 1 minuto |
