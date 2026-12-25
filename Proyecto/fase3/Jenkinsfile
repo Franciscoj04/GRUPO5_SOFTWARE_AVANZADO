@@ -10,22 +10,26 @@ apiVersion: v1
 kind: Pod
 spec:
   serviceAccountName: jenkins-agent
+  affinity:   # lejos del nodo de las bases: compilar ahí vuelve lentas las compras
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms: [{ matchExpressions: [{ key: rol, operator: NotIn, values: [datos] }] }]
   containers:
     - name: go
       image: golang:1.27-alpine
       command: ["sleep"]
       args: ["infinity"]
-      resources: { requests: { cpu: "200m", memory: "384Mi" }, limits: { memory: "1536Mi" } }
+      resources: { requests: { cpu: "50m", memory: "384Mi" }, limits: { memory: "1536Mi" } }
     - name: maven
       image: maven:3.9-eclipse-temurin-21
       command: ["sleep"]
       args: ["infinity"]
-      resources: { requests: { cpu: "200m", memory: "384Mi" }, limits: { memory: "1536Mi" } }
+      resources: { requests: { cpu: "50m", memory: "384Mi" }, limits: { memory: "1536Mi" } }
     - name: kaniko
       image: gcr.io/kaniko-project/executor:debug
       command: ["sleep"]
       args: ["infinity"]
-      resources: { requests: { cpu: "300m", memory: "512Mi" }, limits: { memory: "3Gi" } }
+      resources: { requests: { cpu: "50m", memory: "512Mi" }, limits: { memory: "3Gi" } }
     - name: helm
       image: alpine/helm:3
       command: ["sleep"]

@@ -38,13 +38,17 @@ La evidencia guardada para el entorno local reporta **38.21 ms** y score **1.897
 - UI local: `http://localhost:5000/#/experiments/1`.
 - Artefacto: `calibracion.csv`; la ejecución también registra parámetros, umbral, piso de latencia y percentiles del score/latencia.
 
+- **Ejecución en GCP (25/12/2026):** `4a76fd1e3cd44d1ba963689c9a6ee33c`, 180 muestras con tráfico sintético por el dominio
+  público. Umbral del score: **1.5935**; piso de latencia: **52.46 ms**.
+  UI: `http://localhost:5000/#/experiments/1/runs/4a76fd1e3cd44d1ba963689c9a6ee33c` (con el reenvío de abajo).
+- **Prueba en GCP:** con 300 ms inyectados, detectó 254 ms con score **6.17** a los 35 segundos
+  ([postmortem](postmortems/2026-12-25-latencia-inventario.md)).
+
 Para abrir el experimento del clúster con un reenvío local:
 
 ```bash
 kubectl -n aplicacion port-forward svc/mlflow 5000:5000
 ```
-
-Después de ejecutar la calibración en GCP, reemplaza el ID de ejecución local y registra en esta sección la fecha, el enlace de MLflow y las nuevas métricas. No presentes el ID local como evidencia de producción.
 
 ## Reproducción en el clúster
 

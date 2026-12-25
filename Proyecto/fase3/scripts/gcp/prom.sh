@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Consulta Prometheus o el estado de alertas desde la terminal, sin port-forward (usa el API de Kubernetes).
 #   ./prom.sh 'up == 0'        ./prom.sh alertas        ./prom.sh objetivos
+export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/ticketera-gcp}"
 set -euo pipefail
 export MSYS2_ARG_CONV_EXCL=/api   # Git Bash convertiría la ruta del API en una ruta de Windows
 B=/api/v1/namespaces/observabilidad/services/kube-prometheus-stack-prometheus:9090/proxy/api/v1

@@ -6,6 +6,8 @@ Validar un QR:      python compra.py --validar 'TKT1.xxx.yyy'      (usuario staf
 Solo biblioteca estándar.
 """
 import argparse
+import collections
+import concurrent.futures
 import base64
 import hashlib
 import html
@@ -21,6 +23,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
+sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
 BASE = "https://" + (os.environ.get("PUBLIC_HOST") or sys.exit("Defina PUBLIC_HOST"))
 CLAVE = os.environ.get("DEMO_PASSWORD") or sys.exit("Defina DEMO_PASSWORD")
 OIDC = BASE + "/auth/realms/ticketera/protocol/openid-connect"
@@ -159,17 +162,46 @@ def comprar(token, corr, detalle=True):
     raise ErrorGrpc(f"la orden {orden} no se completó en 40 s")
 
 
+def disputar(n):
+    """n solicitudes simultáneas por el mismo asiento: solo una debe ganarlo."""
+    token, corr = iniciar_sesion("comprador1"), str(uuid.uuid4())
+    for e in rpc(token, "ListarEventos", {}, corr).get(1, []):
+        ev = decodificar(e)[1][0].decode()
+        asientos = rpc(token, "ObtenerDisponibilidad", {1: ev, 3: True}, corr).get(3, [])
+        if asientos:
+            break
+    else:
+        sys.exit("No hay asientos libres en ningún evento")
+    asiento = decodificar(secrets.choice(asientos))[1][0].decode()
+
+    def intento(_):
+        try:
+            rpc(token, "ReservarAsiento", {1: ev, 2: asiento, 3: str(uuid.uuid4())}, str(uuid.uuid4()))
+            return "GANÓ el asiento"
+        except (ErrorGrpc, OSError) as e:
+            return str(e)
+    with concurrent.futures.ThreadPoolExecutor(n) as ex:
+        r = collections.Counter(ex.map(intento, range(n)))
+    print(f"asiento={asiento}")
+    for k, v in r.items():
+        print(f"{v:4}  {k}")
+    sys.exit(0 if r["GANÓ el asiento"] == 1 else "Se esperaba exactamente 1 ganador")
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("--segundos", type=int, default=0)
     a.add_argument("--por-segundo", type=float, default=2)
     a.add_argument("--compra-cada", type=int, default=10, help="una compra completa por cada N consultas")
     a.add_argument("--validar")
+    a.add_argument("--mismo-asiento", type=int, default=0, help="cuántas solicitudes simultáneas por un asiento")
     a = a.parse_args()
     if a.validar is not None:
         r = rpc(iniciar_sesion("staff1"), "ValidarBoleto", {1: a.validar}, str(uuid.uuid4()))
         print("ADMITIDO orden", r[2][0].decode())
         return
+    if a.mismo_asiento:
+        disputar(a.mismo_asiento)
     token, emitido = iniciar_sesion("comprador1"), time.time()
     if not a.segundos:
         comprar(token, str(uuid.uuid4()))
