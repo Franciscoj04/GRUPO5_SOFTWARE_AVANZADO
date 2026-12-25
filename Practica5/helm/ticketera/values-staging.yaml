@@ -1,0 +1,13 @@
+services:
+  catalogo:
+    replicas: 1
+    config:
+      appEnv: staging
+      logLevel: info
+      forceUnhealthy: "false"
+  notificaciones:
+    replicas: 1
+    config:
+      appEnv: staging
+      logLevel: info
+      forceUnhealthy: "false"

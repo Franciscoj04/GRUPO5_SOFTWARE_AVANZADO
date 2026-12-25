@@ -1,0 +1,25 @@
+{{- $root := . -}}
+{{- range $name, $service := .Values.services }}
+{{- if $service.enabled }}
+{{- $ctx := dict "root" $root "name" $name }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "ticketera.serviceName" $ctx }}
+  labels:
+    {{- include "ticketera.labels" $root | nindent 4 }}
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/instance: {{ $root.Release.Name }}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/instance: {{ $root.Release.Name }}
+  ports:
+    - name: grpc
+      port: {{ $service.servicePort }}
+      targetPort: grpc
+      protocol: TCP
+---
+{{- end }}
+{{- end }}
