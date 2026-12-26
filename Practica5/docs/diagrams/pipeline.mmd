@@ -1,0 +1,28 @@
+flowchart TD
+  push["Push o merge"] --> scan["Multibranch: sondeo cada minuto"]
+  scan --> cambios["Checkout y detección de cambios"]
+  cambios -->|"nada de la práctica cambió"| fin["Fin: no se construye ni despliega"]
+  cambios --> comp["Compilación"]
+  subgraph ci["Pod agente de CI (go, maven, kaniko, trivy, crane, helm)"]
+    cambios
+    comp --> unit["Pruebas unitarias + JUnit"]
+    unit --> integ["Prueba de integración + JUnit"]
+    integ --> chart["helm lint y helm template"]
+    chart --> kaniko["Kaniko: imagen en .tar"]
+    kaniko --> trivy["Trivy: CRITICAL = 0"]
+    trivy --> publicar["crane: publica tag = hash corto"]
+  end
+  unit -->|"falla"| alto["Pipeline detenido: sin imagen ni despliegue"]
+  integ -->|"falla"| alto
+  trivy -->|"vulnerabilidad crítica"| alto2["Pipeline detenido: no se publica"]
+  trivy -->|"otras ramas"| finci["Fin: solo CI"]
+  publicar -->|"develop"| stg["Pod de CD: helm upgrade en staging"]
+  publicar -->|"main"| input{"Aprobación manual"}
+  input -->|"aprobada"| prod["Pod de CD: helm upgrade en produccion"]
+  input -->|"rechazada o 4 h sin respuesta"| fin2["Build abortado: produccion intacta"]
+  stg --> smoke["Smoke test: grpcurl Health/Check"]
+  prod --> smoke
+  stg -.->|"pods sin Ready"| atomic["--atomic vuelve a la revisión anterior"]
+  prod -.->|"pods sin Ready"| atomic
+  smoke -->|"SERVING"| ok["Despliegue correcto"]
+  smoke -->|"falla"| rb["helm rollback a la revisión previa"]

@@ -1,0 +1,367 @@
+// Práctica 5: CI/CD de la ticketera (Multibranch Pipeline, Script Path: Practica5/Jenkinsfile).
+//   develop -> staging automático | main -> aprobación manual -> produccion | otras ramas -> solo CI e imagen escaneada
+// Credenciales (Jenkins Credentials, nunca en el repositorio):
+//   ghcr               Username with password: usuario y token de GitHub Container Registry
+//   k8s-deployer-token Secret text: token de la ServiceAccount jenkins-deployer
+
+def POD_CI = '''
+apiVersion: v1
+kind: Pod
+spec:
+  automountServiceAccountToken: false
+  containers:
+    - name: go
+      image: golang:1.27.5-alpine
+      command: ["sleep", "infinity"]
+      resources: { requests: { cpu: 100m, memory: 256Mi }, limits: { memory: 1536Mi } }
+    - name: maven
+      image: maven:3.9-eclipse-temurin-21
+      command: ["sleep", "infinity"]
+      resources: { requests: { cpu: 100m, memory: 384Mi }, limits: { memory: 1536Mi } }
+    - name: kaniko
+      image: gcr.io/kaniko-project/executor:v1.24.0-debug
+      command: ["sleep", "infinity"]
+      resources: { requests: { cpu: 100m, memory: 512Mi }, limits: { memory: 3Gi } }
+    - name: trivy
+      image: aquasec/trivy:0.77.0
+      command: ["sleep", "infinity"]
+      resources: { requests: { cpu: 50m, memory: 256Mi }, limits: { memory: 1536Mi } }
+    - name: crane
+      image: gcr.io/go-containerregistry/crane/debug:v0.20.3
+      command: ["sleep", "infinity"]
+      resources: { requests: { cpu: 50m, memory: 64Mi }, limits: { memory: 512Mi } }
+    - name: helm
+      image: alpine/helm:3.17.3
+      command: ["sleep", "infinity"]
+      resources: { requests: { cpu: 50m, memory: 64Mi }, limits: { memory: 256Mi } }
+'''
+
+// El token no se monta: Helm usa el de Jenkins Credentials. Solo se monta la CA pública del clúster.
+def POD_CD = '''
+apiVersion: v1
+kind: Pod
+spec:
+  serviceAccountName: jenkins-deployer
+  automountServiceAccountToken: false
+  volumes:
+    - name: ca-cluster
+      configMap: { name: kube-root-ca.crt }
+  containers:
+    - name: helm
+      image: alpine/helm:3.17.3
+      command: ["sleep", "infinity"]
+      volumeMounts: [{ name: ca-cluster, mountPath: /etc/ca-cluster, readOnly: true }]
+      resources: { requests: { cpu: 50m, memory: 64Mi }, limits: { memory: 256Mi } }
+    - name: grpcurl
+      image: fullstorydev/grpcurl:v1.9.3-alpine
+      command: ["sleep", "infinity"]
+      securityContext: { runAsUser: 1000 }
+      resources: { requests: { cpu: 50m, memory: 32Mi }, limits: { memory: 128Mi } }
+'''
+
+// Despliega en un ambiente (staging | produccion), prueba el health check y revierte si falla.
+def desplegar(String ambiente) {
+  withEnv(["AMBIENTE=${ambiente}"]) {
+    withCredentials([string(credentialsId: 'k8s-deployer-token', variable: 'HELM_KUBETOKEN')]) {
+      container('helm') {
+        env.REVISION_PREVIA = sh(returnStdout: true, label: 'Revisión desplegada antes del cambio', script: '''
+          set -eu
+          salida=$(helm list -n "$AMBIENTE" --deployed --filter "^$RELEASE\\$" --no-headers)
+          echo "$salida" | awk '{print $3}'
+        ''').trim()
+
+        // --reset-then-reuse-values conserva el tag del servicio que no cambió.
+        // --atomic y --wait revierten solos si los pods no llegan a Ready.
+        sh label: "helm upgrade en ${ambiente}", script: '''
+          set -eu
+          set --
+          if [ "$CAMBIO_CATALOGO" = true ]; then
+            set -- "$@" --set-string "services.catalogo.image.repository=$REGISTRO-catalogo" --set-string "services.catalogo.image.tag=$TAG"
+          fi
+          if [ "$CAMBIO_NOTIFICACIONES" = true ]; then
+            set -- "$@" --set-string "services.notificaciones.image.repository=$REGISTRO-notificaciones" --set-string "services.notificaciones.image.tag=$TAG"
+          fi
+          helm upgrade --install "$RELEASE" "$CHART" -n "$AMBIENTE" -f "$CHART/values-$AMBIENTE.yaml" \
+            --reset-then-reuse-values "$@" --atomic --wait --timeout 4m --history-max 10
+          helm history "$RELEASE" -n "$AMBIENTE"
+        '''
+      }
+
+      try {
+        container('grpcurl') {
+          sh label: 'Smoke test con grpcurl', script: '''
+            set -eu
+            for destino in catalogo:50051 notificaciones:50052; do
+              host="$RELEASE-${destino%%:*}.$AMBIENTE.svc.cluster.local:${destino##*:}"
+              listo=false
+              for intento in 1 2 3 4 5; do
+                respuesta=$(grpcurl -plaintext -max-time 5 -d '{"service":""}' "$host" grpc.health.v1.Health/Check 2>&1) || true
+                echo "$host intento $intento: $respuesta"
+                # Coincidencia exacta: NOT_SERVING también contiene la palabra SERVING.
+                if echo "$respuesta" | grep -q '"status": "SERVING"'; then listo=true; break; fi
+                sleep 3
+              done
+              [ "$listo" = true ]
+            done
+          '''
+        }
+      } catch (e) {
+        // --atomic ya terminó con éxito, así que aquí hay que revertir de forma explícita.
+        container('helm') {
+          sh label: 'Revertir por smoke test fallido', script: '''
+            set -eu
+            if [ -n "$REVISION_PREVIA" ]; then
+              helm rollback "$RELEASE" "$REVISION_PREVIA" -n "$AMBIENTE" --wait --timeout 4m
+            else
+              helm uninstall "$RELEASE" -n "$AMBIENTE" --wait --timeout 4m
+            fi
+          '''
+        }
+        error "El smoke test falló en ${ambiente}; el despliegue se revirtió."
+      }
+    }
+  }
+}
+
+pipeline {
+  agent none
+
+  parameters {
+    booleanParam(name: 'CONSTRUIR_TODO', defaultValue: false, description: 'Construye y despliega ambos servicios aunque su carpeta no haya cambiado')
+  }
+
+  options {
+    disableConcurrentBuilds()
+    skipDefaultCheckout()
+    buildDiscarder(logRotator(numToKeepStr: '20'))
+  }
+
+  environment {
+    REGISTRO    = 'ghcr.io/franciscoj04/ticketera'   // se completa con -catalogo o -notificaciones
+    SERVICIOS   = 'Practica5/services'
+    CHART       = 'Practica5/helm/ticketera'
+    RELEASE     = 'ticketera'
+    HELM_DRIVER = 'configmap'                        // jenkins-deployer no puede leer Secrets
+    HELM_KUBEAPISERVER = 'https://kubernetes.default.svc'
+    HELM_KUBECAFILE    = '/etc/ca-cluster/ca.crt'
+  }
+
+  stages {
+    stage('Integración continua') {
+      agent { kubernetes { yaml POD_CI } }
+      options { timeout(time: 45, unit: 'MINUTES') }
+      stages {
+        stage('Checkout y cambios') {
+          steps {
+            script {
+              def fuente = checkout scm
+              def base = fuente.GIT_PREVIOUS_SUCCESSFUL_COMMIT ?: ''
+              // Se compara con el último build exitoso, no con el commit anterior:
+              // así un cambio cuyo build falló se vuelve a incluir en el siguiente.
+              def hayBase = base && sh(returnStatus: true, script: "git cat-file -e '${base}^{commit}'") == 0
+              def todo = params.CONSTRUIR_TODO || !hayBase
+              def cambio = { ruta ->
+                todo || sh(returnStatus: true, script: "git diff --quiet '${base}' HEAD -- '${ruta}'") != 0
+              }
+              env.TAG = sh(returnStdout: true, script: 'git rev-parse --short=7 HEAD').trim()
+              env.CAMBIO_CATALOGO = "${cambio('Practica5/services/catalogo')}"
+              env.CAMBIO_NOTIFICACIONES = "${cambio('Practica5/services/notificaciones')}"
+              env.CAMBIO_CHART = "${cambio('Practica5/helm/ticketera')}"
+              env.DESPLEGAR = "${[env.CAMBIO_CATALOGO, env.CAMBIO_NOTIFICACIONES, env.CAMBIO_CHART].contains('true')}"
+              echo "Commit ${env.TAG}, base ${hayBase ? base.take(7) : 'ninguna'} | catalogo=${env.CAMBIO_CATALOGO} notificaciones=${env.CAMBIO_NOTIFICACIONES} chart=${env.CAMBIO_CHART}"
+            }
+          }
+        }
+
+        stage('Compilación') {
+          parallel {
+            stage('Compilar catalogo') {
+              when { environment name: 'CAMBIO_CATALOGO', value: 'true' }
+              steps {
+                container('go') {
+                  sh 'cd "$SERVICIOS/catalogo" && go vet ./... && go build -buildvcs=false -o /tmp/catalogo .'
+                }
+              }
+            }
+            stage('Compilar notificaciones') {
+              when { environment name: 'CAMBIO_NOTIFICACIONES', value: 'true' }
+              steps {
+                container('maven') {
+                  sh 'cd "$SERVICIOS/notificaciones" && mvn -B -ntp test-compile'
+                }
+              }
+            }
+          }
+        }
+
+        stage('Pruebas unitarias') {
+          parallel {
+            stage('Unitarias catalogo') {
+              when { environment name: 'CAMBIO_CATALOGO', value: 'true' }
+              steps {
+                container('go') {
+                  sh '''
+                    set -eu
+                    go install github.com/jstemmer/go-junit-report/v2@v2.1.0
+                    cd "$SERVICIOS/catalogo"
+                    go test -buildvcs=false -v ./... 2>&1 | go-junit-report -iocopy -set-exit-code -out junit-unitarias.xml
+                  '''
+                }
+              }
+              post { always { junit allowEmptyResults: true, testResults: 'Practica5/services/catalogo/junit-unitarias.xml' } }
+            }
+            stage('Unitarias notificaciones') {
+              when { environment name: 'CAMBIO_NOTIFICACIONES', value: 'true' }
+              steps {
+                container('maven') {
+                  sh 'cd "$SERVICIOS/notificaciones" && mvn -B -ntp test -DexcludedGroups=integracion'
+                }
+              }
+              post { always { junit allowEmptyResults: true, testResults: 'Practica5/services/notificaciones/target/surefire-reports/TEST-*.xml' } }
+            }
+          }
+        }
+
+        stage('Prueba de integración') {
+          parallel {
+            stage('Integración catalogo') {
+              when { environment name: 'CAMBIO_CATALOGO', value: 'true' }
+              steps {
+                container('go') {
+                  sh '''
+                    set -eu
+                    cd "$SERVICIOS/catalogo"
+                    go test -buildvcs=false -tags=integration -run Integracion -v ./... 2>&1 | go-junit-report -iocopy -set-exit-code -out junit-integracion.xml
+                  '''
+                }
+              }
+              post { always { junit allowEmptyResults: true, testResults: 'Practica5/services/catalogo/junit-integracion.xml' } }
+            }
+            stage('Integración notificaciones') {
+              when { environment name: 'CAMBIO_NOTIFICACIONES', value: 'true' }
+              steps {
+                container('maven') {
+                  sh 'cd "$SERVICIOS/notificaciones" && mvn -B -ntp test -Dgroups=integracion'
+                }
+              }
+              post { always { junit allowEmptyResults: true, testResults: 'Practica5/services/notificaciones/target/surefire-reports/TEST-*IntegracionTest.xml' } }
+            }
+          }
+        }
+
+        stage('Validar chart') {
+          when { environment name: 'DESPLEGAR', value: 'true' }
+          steps {
+            container('helm') {
+              sh '''
+                set -eu
+                for ambiente in staging produccion; do
+                  helm lint "$CHART" -f "$CHART/values-$ambiente.yaml"
+                  helm template "$RELEASE" "$CHART" -n "$ambiente" -f "$CHART/values-$ambiente.yaml" >/dev/null
+                done
+              '''
+            }
+          }
+        }
+
+        // Kaniko deja la imagen en un .tar; solo se publica si Trivy la aprueba.
+        stage('Construir imagen (Kaniko)') {
+          when { anyOf { environment name: 'CAMBIO_CATALOGO', value: 'true'; environment name: 'CAMBIO_NOTIFICACIONES', value: 'true' } }
+          steps {
+            container('kaniko') {
+              sh '''
+                set -eu
+                mkdir -p "$WORKSPACE/imagenes"
+                construir() {
+                  /kaniko/executor --context "dir://$WORKSPACE/$SERVICIOS/$1" --dockerfile "$WORKSPACE/$SERVICIOS/$1/Dockerfile" \
+                    --destination "$REGISTRO-$1:$TAG" --no-push --tar-path "$WORKSPACE/imagenes/$1.tar" --cleanup
+                }
+                if [ "$CAMBIO_CATALOGO" = true ]; then construir catalogo; fi
+                if [ "$CAMBIO_NOTIFICACIONES" = true ]; then construir notificaciones; fi
+              '''
+            }
+          }
+        }
+
+        stage('Escanear imagen (Trivy)') {
+          when { anyOf { environment name: 'CAMBIO_CATALOGO', value: 'true'; environment name: 'CAMBIO_NOTIFICACIONES', value: 'true' } }
+          steps {
+            container('trivy') {
+              sh '''
+                set -eu
+                for imagen in imagenes/*.tar; do
+                  trivy image --input "$imagen" --scanners vuln --severity CRITICAL --exit-code 1 --no-progress
+                done
+              '''
+            }
+          }
+        }
+
+        stage('Publicar imagen') {
+          when {
+            anyOf { branch 'develop'; branch 'main' }
+            anyOf { environment name: 'CAMBIO_CATALOGO', value: 'true'; environment name: 'CAMBIO_NOTIFICACIONES', value: 'true' }
+          }
+          steps {
+            container('crane') {
+              withCredentials([usernamePassword(credentialsId: 'ghcr', usernameVariable: 'GHCR_USUARIO', passwordVariable: 'GHCR_TOKEN')]) {
+                sh '''
+                  set -eu
+                  echo "$GHCR_TOKEN" | crane auth login "${REGISTRO%%/*}" -u "$GHCR_USUARIO" --password-stdin
+                  for imagen in imagenes/*.tar; do
+                    crane push "$imagen" "$REGISTRO-$(basename "$imagen" .tar):$TAG"
+                  done
+                '''
+              }
+            }
+          }
+        }
+      }
+    }
+
+    stage('Desplegar en staging') {
+      when {
+        beforeAgent true
+        branch 'develop'
+        environment name: 'DESPLEGAR', value: 'true'
+      }
+      agent { kubernetes { yaml POD_CD } }
+      options { timeout(time: 20, unit: 'MINUTES') }
+      steps {
+        checkout scm
+        script { desplegar('staging') }
+      }
+    }
+
+    // Sin agente: la espera no mantiene ningún pod reservado.
+    stage('Aprobar producción') {
+      when {
+        branch 'main'
+        environment name: 'DESPLEGAR', value: 'true'
+      }
+      options { timeout(time: 4, unit: 'HOURS') }
+      steps {
+        input message: "¿Desplegar el commit ${env.TAG} en produccion?", ok: 'Desplegar'
+      }
+    }
+
+    stage('Desplegar en producción') {
+      when {
+        beforeAgent true
+        branch 'main'
+        environment name: 'DESPLEGAR', value: 'true'
+      }
+      agent { kubernetes { yaml POD_CD } }
+      options { timeout(time: 20, unit: 'MINUTES') }
+      steps {
+        checkout scm
+        script { desplegar('produccion') }
+      }
+    }
+  }
+
+  post {
+    success { echo "Pipeline correcto para el commit ${env.TAG}" }
+    failure { echo 'Pipeline fallido: si el error fue al desplegar, el ambiente quedó en su revisión anterior.' }
+  }
+}
