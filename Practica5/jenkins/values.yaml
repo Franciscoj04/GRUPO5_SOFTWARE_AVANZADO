@@ -20,9 +20,10 @@ controller:
     - kubernetes:4568.v451eb_61b_83ea_
     - workflow-aggregator:608.v67378e9d3db_1
     - git:5.11.1
+    - junit:1458.1460.vd53b_087eeb_2c
     - configuration-as-code:2165.vcf993974c8eb_
-  installLatestPlugins: false
-  installLatestPlugins: false
+  # Con false se mezclan dependencias incompatibles y no carga el plugin de pipelines declarativos.
+  installLatestPlugins: true
   initializeOnce: true
   overwritePlugins: false
   JCasC:

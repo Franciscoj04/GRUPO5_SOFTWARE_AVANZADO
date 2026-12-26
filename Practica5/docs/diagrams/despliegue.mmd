@@ -1,0 +1,35 @@
+flowchart LR
+  gh["GitHub: ramas develop y main"]
+  ghcr["GHCR: ticketera-catalogo y ticketera-notificaciones"]
+  subgraph k8s["Clúster kind"]
+    subgraph nsj["namespace jenkins"]
+      ctrl["Jenkins (SA jenkins-controller)"]
+      cred[("Jenkins Credentials: ghcr, k8s-deployer-token")]
+      ci["Pod agente de CI"]
+      cd["Pod agente de CD: helm y grpcurl"]
+      sa["SA jenkins-deployer"]
+    end
+    subgraph nss["namespace staging"]
+      rs["Role jenkins-helm-deployer"]
+      s1["catalogo x1 :50051"]
+      s2["notificaciones x1 :50052"]
+    end
+    subgraph nsp["namespace produccion"]
+      rp["Role jenkins-helm-deployer"]
+      p1["catalogo x2 :50051"]
+      p2["notificaciones x2 :50052"]
+    end
+  end
+  ctrl -->|"sondeo 1 min"| gh
+  ctrl --> ci
+  ctrl --> cd
+  cred --> ci
+  cred --> cd
+  ci -->|"publica imagen escaneada"| ghcr
+  cd -->|"token de"| sa
+  sa -. "RoleBinding" .-> rs
+  sa -. "RoleBinding" .-> rp
+  cd -->|"helm upgrade"| nss
+  cd -->|"helm upgrade"| nsp
+  ghcr -->|"pull"| nss
+  ghcr -->|"pull"| nsp
