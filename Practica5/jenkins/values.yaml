@@ -1,0 +1,68 @@
+# Valores para el chart oficial jenkins/jenkins.
+# No agregar tokens, contraseñas ni kubeconfig a este archivo.
+controller:
+  admin:
+    username: admin
+    createSecret: true
+    existingSecret: ""
+  serviceType: ClusterIP
+  servicePort: 8080
+  targetPort: 8080
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+  javaOpts: "-Xms512m -Xmx1536m"
+  installPlugins:
+    - kubernetes:4568.v451eb_61b_83ea_
+    - workflow-aggregator:608.v67378e9d3db_1
+    - git:5.11.1
+    - junit:1458.1460.vd53b_087eeb_2c
+    - configuration-as-code:2165.vcf993974c8eb_
+  # Con false se mezclan dependencias incompatibles y no carga el plugin de pipelines declarativos.
+  installLatestPlugins: true
+  initializeOnce: true
+  overwritePlugins: false
+  JCasC:
+    defaultConfig: true
+    configScripts: {}
+  podSecurityContextOverride:
+    runAsUser: 1000
+    runAsGroup: 1000
+    fsGroup: 1000
+
+agent:
+  enabled: true
+  namespace: jenkins
+  useDefaultServiceAccount: true
+  serviceAccount: jenkins-deployer
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 1
+      memory: 1Gi
+  podRetention: Never
+
+serviceAccount:
+  create: false
+  name: jenkins-controller
+  automountServiceAccountToken: true
+
+serviceAccountAgent:
+  create: false
+  name: jenkins-deployer
+  automountServiceAccountToken: true
+
+persistence:
+  enabled: true
+  size: 8Gi
+  accessMode: ReadWriteOnce
+  storageClass: ""
+
+rbac:
+  create: false

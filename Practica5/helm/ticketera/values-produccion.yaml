@@ -1,0 +1,13 @@
+services:
+  catalogo:
+    replicas: 2
+    config:
+      appEnv: produccion
+      logLevel: warn
+      forceUnhealthy: "false"
+  notificaciones:
+    replicas: 2
+    config:
+      appEnv: produccion
+      logLevel: warn
+      forceUnhealthy: "false"
