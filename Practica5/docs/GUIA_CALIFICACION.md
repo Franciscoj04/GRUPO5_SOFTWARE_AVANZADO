@@ -8,6 +8,13 @@ Todo se ejecuta en **Git Bash**. Para acortar los comandos, desde la raíz del r
 cd Practica5/scripts/calificacion
 ```
 
+Desde **PowerShell**, `bash` abre el de WSL y falla con `execvpe(/bin/bash) failed`. Para usar el de Git, ejecutar esto en cada terminal nueva:
+
+```powershell
+Set-Alias bash "C:\Program Files\Git\bin\bash.exe"
+cd Practica5/scripts/calificacion
+```
+
 Los scripts trabajan sobre el clúster `ticketera-cluster`. Para usar otro: `export CLUSTER=nombre`.
 
 ## Índice
@@ -25,6 +32,7 @@ Hacerlo con al menos un día de margen, en la computadora que se usará.
 - [ ] Instalar Docker Desktop, Git, `kind`, `kubectl` y **Helm 3** (no Helm 4).
 - [ ] Clonar el repositorio con una cuenta que pueda hacer push.
 - [ ] Apagar otros clústeres. Con varios encendidos la memoria no alcanza. `docker ps` los muestra; `docker stop <contenedor>` los detiene sin borrarlos.
+- [ ] Apagar el Jenkins de cualquier otra computadora del grupo (`docker stop ticketera-cluster-control-plane`): los dos detectarían los mismos cambios y publicarían las mismas imágenes.
 - [ ] Unir la rama del integrante 3 a `develop`. Sin `Practica5/Jenkinsfile` en la rama, Jenkins no la detecta.
 - [ ] Preparar todo:
 
