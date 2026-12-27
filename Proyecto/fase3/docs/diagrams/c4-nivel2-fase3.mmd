@@ -1,7 +1,11 @@
 flowchart TB
   comprador([Comprador con celular])
   staff([Personal de entrada])
+  op([Equipo de operación])
   le[Let's Encrypt]
+  discord[Discord]
+  ar[Artifact Registry]
+  lb["Balanceador TCP<br/>34.41.161.200"]
   subgraph gcp [Ticketera en Kubernetes, Google Cloud]
     ingress["Ingress + cert-manager<br/>TLS"]
     web["Cliente web<br/>React, nginx"]
@@ -18,9 +22,18 @@ flowchart TB
     prom["Prometheus"]
     det["Detector Java<br/>Random Cut Forest"]
     mlflow["MLflow"]
+    otel["OpenTelemetry Collector"]
+    jaeger["Jaeger<br/>trazas"]
+    loki["Alloy + Loki<br/>logs JSON"]
+    graf["Grafana<br/>SLOs y paneles"]
+    am["Alertmanager"]
+    jenkins["Jenkins + Kaniko<br/>CI/CD"]
   end
-  comprador -- HTTPS --> ingress
-  staff -- HTTPS --> ingress
+  comprador -- HTTPS --> lb
+  staff -- HTTPS --> lb
+  op -- HTTPS --> lb
+  lb --> ingress
+  ingress -- "/grafana" --> graf
   ingress -- "/" --> web
   ingress -- "/auth" --> kc
   ingress -- "/ticketera.TicketeraService" --> envoy
@@ -42,3 +55,19 @@ flowchart TB
   prom -- metricas --> inv
   det -- consulta latencia --> prom
   det -- calibracion --> mlflow
+  prom -- metricas --> mono
+  prom -- metricas --> pay
+  prom -- "lag" --> kafka
+  mono -- OTLP --> otel
+  inv -- OTLP --> otel
+  pay -- OTLP --> otel
+  otel --> jaeger
+  mono -. "logs" .-> loki
+  inv -. "logs" .-> loki
+  pay -. "logs" .-> loki
+  graf --> prom
+  graf --> loki
+  graf --> jaeger
+  prom -- alertas --> am
+  am -- webhook --> discord
+  jenkins -- imagenes --> ar

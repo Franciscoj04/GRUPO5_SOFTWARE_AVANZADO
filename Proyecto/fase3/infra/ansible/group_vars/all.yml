@@ -1,0 +1,8 @@
+k8s_minor: "1.36"
+k8s_version: "1.36.8"
+cilium_version: "1.20.6"
+helm_version: "v3.17.3"
+pod_cidr: 192.168.0.0/16
+service_cidr: 10.96.0.0/12
+# HAProxy local de cada nodo: reparte entre los 3 API servers sin un balanceador de pago.
+api_endpoint: "k8scp:8443"

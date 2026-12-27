@@ -1,0 +1,111 @@
+# SLOs con ventana de 7 días. Definición y justificación: docs/slos.md y ADR-13.
+#   compra:  99 % de ReservarAsiento + CrearOrden sin error del sistema        -> presupuesto 1 %
+#   reserva: 95 % de ReservarAsiento en 500 ms o menos (equivale a p95 <= 500 ms) -> presupuesto 5 %
+# Un asiento ocupado o un dato inválido es una respuesta correcta del negocio: no gasta presupuesto.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata: { name: ticketera-slo, namespace: observabilidad }
+spec:
+  groups:
+    - name: slo-registro
+      interval: 15s
+      rules:
+        - record: slo:error:ratio_rate5m
+          labels: { slo: compra }
+          expr: |
+            (sum(rate({__name__=~"(monolito|inventory)_grpc_server_requests_total",method=~".*/(ReservarAsiento|CrearOrden)",code=~"Unknown|DeadlineExceeded|Unimplemented|Internal|Unavailable|DataLoss|ResourceExhausted"}[5m])) or vector(0))
+              / sum(rate({__name__=~"(monolito|inventory)_grpc_server_requests_total",method=~".*/(ReservarAsiento|CrearOrden)"}[5m]) > 0)
+        - record: slo:error:ratio_rate5m
+          labels: { slo: reserva }
+          expr: |
+            1 - sum(rate(inventory_grpc_server_request_duration_seconds_bucket{method="/ticketera.TicketeraService/ReservarAsiento",le="0.5"}[5m]))
+              / sum(rate(inventory_grpc_server_request_duration_seconds_count{method="/ticketera.TicketeraService/ReservarAsiento"}[5m]) > 0)
+        - record: slo:error:ratio_rate30m
+          labels: { slo: compra }
+          expr: |
+            (sum(rate({__name__=~"(monolito|inventory)_grpc_server_requests_total",method=~".*/(ReservarAsiento|CrearOrden)",code=~"Unknown|DeadlineExceeded|Unimplemented|Internal|Unavailable|DataLoss|ResourceExhausted"}[30m])) or vector(0))
+              / sum(rate({__name__=~"(monolito|inventory)_grpc_server_requests_total",method=~".*/(ReservarAsiento|CrearOrden)"}[30m]) > 0)
+        - record: slo:error:ratio_rate30m
+          labels: { slo: reserva }
+          expr: |
+            1 - sum(rate(inventory_grpc_server_request_duration_seconds_bucket{method="/ticketera.TicketeraService/ReservarAsiento",le="0.5"}[30m]))
+              / sum(rate(inventory_grpc_server_request_duration_seconds_count{method="/ticketera.TicketeraService/ReservarAsiento"}[30m]) > 0)
+        - record: slo:error:ratio_rate1h
+          labels: { slo: compra }
+          expr: |
+            (sum(rate({__name__=~"(monolito|inventory)_grpc_server_requests_total",method=~".*/(ReservarAsiento|CrearOrden)",code=~"Unknown|DeadlineExceeded|Unimplemented|Internal|Unavailable|DataLoss|ResourceExhausted"}[1h])) or vector(0))
+              / sum(rate({__name__=~"(monolito|inventory)_grpc_server_requests_total",method=~".*/(ReservarAsiento|CrearOrden)"}[1h]) > 0)
+        - record: slo:error:ratio_rate1h
+          labels: { slo: reserva }
+          expr: |
+            1 - sum(rate(inventory_grpc_server_request_duration_seconds_bucket{method="/ticketera.TicketeraService/ReservarAsiento",le="0.5"}[1h]))
+              / sum(rate(inventory_grpc_server_request_duration_seconds_count{method="/ticketera.TicketeraService/ReservarAsiento"}[1h]) > 0)
+        - record: slo:error:ratio_rate6h
+          labels: { slo: compra }
+          expr: |
+            (sum(rate({__name__=~"(monolito|inventory)_grpc_server_requests_total",method=~".*/(ReservarAsiento|CrearOrden)",code=~"Unknown|DeadlineExceeded|Unimplemented|Internal|Unavailable|DataLoss|ResourceExhausted"}[6h])) or vector(0))
+              / sum(rate({__name__=~"(monolito|inventory)_grpc_server_requests_total",method=~".*/(ReservarAsiento|CrearOrden)"}[6h]) > 0)
+        - record: slo:error:ratio_rate6h
+          labels: { slo: reserva }
+          expr: |
+            1 - sum(rate(inventory_grpc_server_request_duration_seconds_bucket{method="/ticketera.TicketeraService/ReservarAsiento",le="0.5"}[6h]))
+              / sum(rate(inventory_grpc_server_request_duration_seconds_count{method="/ticketera.TicketeraService/ReservarAsiento"}[6h]) > 0)
+        - record: slo:error:ratio_rate7d
+          labels: { slo: compra }
+          expr: |
+            (sum(rate({__name__=~"(monolito|inventory)_grpc_server_requests_total",method=~".*/(ReservarAsiento|CrearOrden)",code=~"Unknown|DeadlineExceeded|Unimplemented|Internal|Unavailable|DataLoss|ResourceExhausted"}[7d])) or vector(0))
+              / sum(rate({__name__=~"(monolito|inventory)_grpc_server_requests_total",method=~".*/(ReservarAsiento|CrearOrden)"}[7d]) > 0)
+        - record: slo:error:ratio_rate7d
+          labels: { slo: reserva }
+          expr: |
+            1 - sum(rate(inventory_grpc_server_request_duration_seconds_bucket{method="/ticketera.TicketeraService/ReservarAsiento",le="0.5"}[7d]))
+              / sum(rate(inventory_grpc_server_request_duration_seconds_count{method="/ticketera.TicketeraService/ReservarAsiento"}[7d]) > 0)
+        - { record: "slo:presupuesto", labels: { slo: compra }, expr: vector(0.01) }
+        - { record: "slo:presupuesto", labels: { slo: reserva }, expr: vector(0.05) }
+        - record: slo:presupuesto_restante:ratio
+          expr: 1 - (slo:error:ratio_rate7d / on (slo) slo:presupuesto)
+        - record: ticketera:reservar_asiento:p95_segundos
+          expr: histogram_quantile(0.95, sum by (le) (rate(inventory_grpc_server_request_duration_seconds_bucket{method="/ticketera.TicketeraService/ReservarAsiento"}[2m])))
+    - name: slo-alertas
+      rules:
+        # Dos ventanas: la larga confirma que el daño es real y la corta apaga la alerta al recuperarse.
+        - alert: PresupuestoErrorConsumoRapido
+          expr: |
+            slo:error:ratio_rate1h > on (slo) group_left () (14.4 * slo:presupuesto)
+              and on (slo) slo:error:ratio_rate5m > on (slo) group_left () (14.4 * slo:presupuesto)
+          for: 1m
+          labels: { severity: critical, equipo: ticketera, servicio: "{{ $labels.slo }}" }
+          annotations:
+            summary: "El SLO {{ $labels.slo }} consume su presupuesto 14 veces más rápido de lo permitido"
+            description: "Fallos en la última hora: {{ $value | humanizePercentage }}. A este ritmo el presupuesto semanal se agota en unas 12 horas."
+            panel: "__GRAFANA__/d/ticketera-f3-operacion"
+            runbook: "docs/runbook-alertas.md#presupuestoerrorconsumorapido"
+        - alert: PresupuestoErrorConsumoLento
+          expr: |
+            slo:error:ratio_rate6h > on (slo) group_left () (6 * slo:presupuesto)
+              and on (slo) slo:error:ratio_rate30m > on (slo) group_left () (6 * slo:presupuesto)
+          for: 5m
+          labels: { severity: warning, equipo: ticketera, servicio: "{{ $labels.slo }}" }
+          annotations:
+            summary: "El SLO {{ $labels.slo }} consume su presupuesto 6 veces más rápido de lo permitido"
+            description: "Fallos en las últimas 6 horas: {{ $value | humanizePercentage }}."
+            panel: "__GRAFANA__/d/ticketera-f3-operacion"
+            runbook: "docs/runbook-alertas.md#presupuestoerrorconsumolento"
+        - alert: PresupuestoErrorAgotado
+          expr: slo:presupuesto_restante:ratio <= 0
+          for: 5m
+          labels: { severity: critical, equipo: ticketera, servicio: "{{ $labels.slo }}" }
+          annotations:
+            summary: "El SLO {{ $labels.slo }} agotó su presupuesto de error de 7 días"
+            description: "Se congelan los cambios que no mejoren la confiabilidad."
+            panel: "__GRAFANA__/d/ticketera-f3-operacion"
+            runbook: "docs/runbook-alertas.md#presupuestoerroragotado"
+        - alert: LatenciaReservaAlta
+          expr: ticketera:reservar_asiento:p95_segundos > 0.5
+          for: 1m
+          labels: { severity: warning, equipo: ticketera, servicio: inventory }
+          annotations:
+            summary: "p95 de ReservarAsiento sobre 500 ms"
+            description: "p95 actual: {{ $value | humanizeDuration }}."
+            panel: "__GRAFANA__/d/ticketera-f3-operacion"
+            runbook: "docs/runbook-alertas.md#latenciareservaalta"

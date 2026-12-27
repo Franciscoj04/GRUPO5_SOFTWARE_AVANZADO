@@ -10,8 +10,8 @@ probes:
 metrics: { enabled: true, port: 8081, path: /metrics, serviceMonitor: true }
 secretName: payments-secrets    # DB_PASSWORD
 config:
-  OTEL_JAVAAGENT_ENABLED: "false"   # "true" cuando exista el colector
-  OTEL_EXPORTER_OTLP_ENDPOINT: ""
+  OTEL_JAVAAGENT_ENABLED: "true"
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observabilidad.svc.cluster.local:4317
   DB_URL: jdbc:postgresql://postgres-payments.datos.svc.cluster.local:5432/payments_db
   DB_USER: payments
   DB_POOL_SIZE: "10"
@@ -21,7 +21,7 @@ config:
   KAFKA_CONCURRENCY: "4"        # backpressure: max 4 mensajes en vuelo por réplica
   SCHEMA_REGISTRY_URL: http://schema-registry.plataforma.svc.cluster.local:8081
 resources:
-  requests: { cpu: 250m, memory: 384Mi }
+  requests: { cpu: 150m, memory: 384Mi }
   limits: { cpu: "1", memory: 768Mi }
 pdb: { minAvailable: 1 }
-autoscaling: { enabled: true, minReplicas: 2, maxReplicas: 6, targetCPU: 70 }
+autoscaling: { enabled: true, minReplicas: 2, maxReplicas: 4, targetCPU: 70 }

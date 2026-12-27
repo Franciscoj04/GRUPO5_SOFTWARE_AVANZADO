@@ -5,6 +5,7 @@ import (
 	"context"
 	"log/slog"
 	"os"
+	"time"
 
 	"github.com/segmentio/kafka-go"
 	"go.opentelemetry.io/otel"
@@ -76,6 +77,7 @@ func Consume(ctx context.Context, topic string, headers []kafka.Header) (context
 // AccessLog escribe una linea por llamada con correlation_id y trace_id para saltar de log a traza.
 func AccessLog() grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
+		start := time.Now()
 		response, err := handler(ctx, req)
 		if info.FullMethod != "/grpc.health.v1.Health/Check" {
 			correlationID := ""
@@ -85,7 +87,8 @@ func AccessLog() grpc.UnaryServerInterceptor {
 			span := trace.SpanFromContext(ctx)
 			span.SetAttributes(attribute.String("correlation_id", correlationID))
 			slog.Info("solicitud gRPC", "method", info.FullMethod, "code", status.Code(err).String(),
-				"correlation_id", correlationID, "trace_id", span.SpanContext().TraceID().String())
+				"correlation_id", correlationID, "trace_id", span.SpanContext().TraceID().String(),
+				"duration_ms", time.Since(start).Milliseconds())
 		}
 		return response, err
 	}

@@ -6,7 +6,9 @@ metadata: { name: {{ $name }} }
 spec:
   acme:
     server: {{ $server }}
-    email: {{ required "email es obligatorio" $.Values.email }}
+    {{- with $.Values.email }}
+    email: {{ . }}
+    {{- end }}
     privateKeySecretRef: { name: {{ $name }}-account }
     solvers:
       - http01: { ingress: { ingressClassName: {{ $.Values.ingressClass }} } }

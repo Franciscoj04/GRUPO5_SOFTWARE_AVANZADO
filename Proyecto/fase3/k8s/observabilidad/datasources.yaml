@@ -1,0 +1,33 @@
+# Saltos de Grafana: log -> traza (campo derivado) y traza -> logs (consulta por trace_id).
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: datasources-ticketera, namespace: observabilidad, labels: { grafana_datasource: "1" } }
+data:
+  ticketera.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Loki
+        uid: loki
+        type: loki
+        access: proxy
+        url: http://loki-gateway.observabilidad.svc.cluster.local
+        jsonData:
+          derivedFields:
+            - name: TraceID
+              matcherRegex: '"trace_id":"([a-f0-9]{32})"'
+              datasourceUid: jaeger
+              url: '$${__value.raw}'
+              urlDisplayLabel: Ver traza
+      - name: Jaeger
+        uid: jaeger
+        type: jaeger
+        access: proxy
+        url: http://jaeger.observabilidad.svc.cluster.local:16686
+        jsonData:
+          tracesToLogsV2:
+            datasourceUid: loki
+            spanStartTimeShift: "-1h"
+            spanEndTimeShift: "1h"
+            customQuery: true
+            query: '{namespace="aplicacion"} |= `$${__trace.traceId}`'
+          nodeGraph: { enabled: true }

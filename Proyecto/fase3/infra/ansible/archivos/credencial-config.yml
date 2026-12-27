@@ -1,0 +1,7 @@
+apiVersion: kubelet.config.k8s.io/v1
+kind: CredentialProviderConfig
+providers:
+  - name: credencial-gcp
+    apiVersion: credentialprovider.kubelet.k8s.io/v1
+    matchImages: ["*-docker.pkg.dev"]
+    defaultCacheDuration: 5m

@@ -1,0 +1,53 @@
+# Un Traefik por nodo, en la red del nodo: el balanceador TCP de GCP conserva la IP estática como
+# destino y el nodo la acepta como local, cosa que un hostPort de la red de pods no garantiza.
+# Ansible fija net.ipv4.ip_unprivileged_port_start=80 para abrir 80/443 sin root.
+deployment:
+  kind: DaemonSet
+  dnsPolicy: ClusterFirstWithHostNet
+
+hostNetwork: true
+
+updateStrategy:
+  type: RollingUpdate
+  rollingUpdate: { maxUnavailable: 1, maxSurge: 0 }
+
+ports:
+  traefik:
+    port: 8082
+    containerPort: 8082
+    expose: { default: false }
+  metrics:
+    port: 9101        # 9100 ya lo usa node-exporter en la red del nodo
+    containerPort: 9101
+    expose: { default: false }
+  web:
+    port: 80
+    containerPort: 80
+    http:
+      redirections:
+        entryPoint: { to: websecure, scheme: https, permanent: true }
+  websecure:
+    port: 443
+    containerPort: 443
+
+service:
+  enabled: false
+
+ingressClass:
+  enabled: true
+  isDefaultClass: true
+  name: traefik
+
+providers:
+  kubernetesIngress:
+    enabled: true
+    ingressClass: traefik
+    publishedService:
+      enabled: false
+
+tolerations:
+  - operator: Exists
+
+resources:
+  requests: { cpu: 50m, memory: 64Mi }
+  limits: { memory: 256Mi }

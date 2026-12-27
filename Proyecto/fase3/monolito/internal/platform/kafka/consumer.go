@@ -82,6 +82,7 @@ func (c *Consumidor) leer(ctx context.Context, topic string) {
 func (c *Consumidor) procesar(ctx context.Context, topic string, msg kg.Message) error {
 	ctx, span := tracing.Consume(ctx, topic, msg.Headers)
 	defer span.End()
+	traza := span.SpanContext().TraceID().String()
 	corr := ""
 	for _, h := range msg.Headers {
 		if h.Key == "correlation_id" {
@@ -99,7 +100,7 @@ func (c *Consumidor) procesar(ctx context.Context, topic string, msg kg.Message)
 			break
 		}
 		slog.Warn("no se pudo decodificar ahora, se reintenta", "topic", topic, "grupo", c.grupo,
-			"error", err, "correlation_id", corr)
+			"error", err, "correlation_id", corr, "trace_id", traza)
 		if !esperar(ctx, 2*time.Second) {
 			return ctx.Err()
 		}
@@ -108,7 +109,7 @@ func (c *Consumidor) procesar(ctx context.Context, topic string, msg kg.Message)
 		// Un evento que no cumple Avro/JSON no se puede arreglar reintentándolo. Se confirma para
 		// no bloquear el particionado completo y queda registrado para troubleshooting.
 		slog.Error("mensaje ilegible, se descarta", "topic", topic, "grupo", c.grupo,
-			"error", err, "correlation_id", corr)
+			"error", err, "correlation_id", corr, "trace_id", traza)
 		return nil
 	}
 
@@ -116,11 +117,11 @@ func (c *Consumidor) procesar(ctx context.Context, topic string, msg kg.Message)
 	if err != nil {
 		if c.permanente != nil && c.permanente(err) {
 			slog.Error("evento rechazado por datos no recuperables", "topic", topic, "grupo", c.grupo,
-				"error", err, "correlation_id", corr)
+				"error", err, "correlation_id", corr, "trace_id", traza)
 			return nil
 		}
 		slog.Error("evento no interpretable", "topic", topic, "grupo", c.grupo, "error", err,
-			"correlation_id", corr)
+			"correlation_id", corr, "trace_id", traza)
 		return nil
 	}
 
@@ -132,7 +133,7 @@ func (c *Consumidor) procesar(ctx context.Context, topic string, msg kg.Message)
 				// Redis es una optimización de deduplicación. El estado persistente del módulo sigue
 				// protegiendo el efecto, así que el sistema puede continuar si Redis está vacío o caído.
 				slog.Warn("Redis no disponible; se usa idempotencia persistente", "topic", topic,
-					"grupo", c.grupo, "event_id", eventID, "error", claimErr, "correlation_id", corr)
+					"grupo", c.grupo, "event_id", eventID, "error", claimErr, "correlation_id", corr, "trace_id", traza)
 				break
 			}
 			switch state {
@@ -140,7 +141,7 @@ func (c *Consumidor) procesar(ctx context.Context, topic string, msg kg.Message)
 				claimed = true
 			case idempotency.ClaimCompleted:
 				slog.Info("evento duplicado descartado por Redis", "topic", topic, "grupo", c.grupo,
-					"event_id", eventID, "correlation_id", corr)
+					"event_id", eventID, "correlation_id", corr, "trace_id", traza)
 				return nil
 			case idempotency.ClaimInProgress:
 				if !esperar(ctx, 500*time.Millisecond) {
@@ -159,11 +160,11 @@ func (c *Consumidor) procesar(ctx context.Context, topic string, msg kg.Message)
 				if markErr := c.dedup.Mark(ctx, eventID); markErr != nil {
 					slog.Warn("no se pudo marcar evento como procesado en Redis; la BD queda como barrera",
 						"topic", topic, "grupo", c.grupo, "event_id", eventID, "error", markErr,
-						"correlation_id", corr)
+						"correlation_id", corr, "trace_id", traza)
 				}
 			}
 			slog.Info("evento Kafka procesado", "topic", topic, "grupo", c.grupo,
-				"event_id", eventID, "correlation_id", corr)
+				"event_id", eventID, "correlation_id", corr, "trace_id", traza)
 			return nil
 		}
 
@@ -172,7 +173,7 @@ func (c *Consumidor) procesar(ctx context.Context, topic string, msg kg.Message)
 				_ = c.dedup.Release(ctx, eventID)
 			}
 			slog.Error("evento rechazado por datos no recuperables", "topic", topic, "grupo", c.grupo,
-				"event_id", eventID, "error", err, "correlation_id", corr)
+				"event_id", eventID, "error", err, "correlation_id", corr, "trace_id", traza)
 			return nil
 		}
 		if ctx.Err() != nil {
@@ -182,7 +183,7 @@ func (c *Consumidor) procesar(ctx context.Context, topic string, msg kg.Message)
 			return ctx.Err()
 		}
 		slog.Warn("fallo transitorio, se reintenta", "topic", topic, "grupo", c.grupo,
-			"intento", intento, "event_id", eventID, "error", err, "correlation_id", corr)
+			"intento", intento, "event_id", eventID, "error", err, "correlation_id", corr, "trace_id", traza)
 		if !esperar(ctx, espera(intento)) {
 			if claimed {
 				_ = c.dedup.Release(context.Background(), eventID)

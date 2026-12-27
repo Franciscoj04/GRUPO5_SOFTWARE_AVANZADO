@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 
+	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -49,7 +50,8 @@ func aStatus(ctx context.Context, err error) error {
 	case errors.Is(ctx.Err(), context.DeadlineExceeded):
 		return status.Error(codes.DeadlineExceeded, "deadline agotado")
 	default:
-		slog.Error("error interno en catálogo", "error", err)
+		slog.Error("error interno en catálogo", "error", err,
+			"correlation_id", ctx.Value("correlation_id"), "trace_id", trace.SpanContextFromContext(ctx).TraceID().String())
 		return status.Error(codes.Internal, "error interno")
 	}
 }

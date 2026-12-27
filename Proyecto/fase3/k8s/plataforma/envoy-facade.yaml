@@ -97,7 +97,7 @@ spec:
           startupProbe:   { httpGet: { path: /ready, port: 9901 }, periodSeconds: 2, failureThreshold: 30 }
           readinessProbe: { httpGet: { path: /ready, port: 9901 }, periodSeconds: 5 }
           livenessProbe:  { httpGet: { path: /ready, port: 9901 }, periodSeconds: 10, failureThreshold: 6 }
-          resources: { requests: { cpu: 100m, memory: 64Mi }, limits: { cpu: "1", memory: 256Mi } }
+          resources: { requests: { cpu: 50m, memory: 64Mi }, limits: { cpu: "1", memory: 256Mi } }
           volumeMounts: [{ name: cfg, mountPath: /etc/envoy }]
       volumes: [{ name: cfg, configMap: { name: envoy-config } }]
 ---

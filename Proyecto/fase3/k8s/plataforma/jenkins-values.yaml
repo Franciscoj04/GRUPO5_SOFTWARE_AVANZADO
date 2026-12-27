@@ -4,7 +4,7 @@ controller:
   numExecutors: 0
   admin: { existingSecret: jenkins-admin, userKey: user, passwordKey: password }
   resources:
-    requests: { cpu: 300m, memory: 768Mi }
+    requests: { cpu: 150m, memory: 768Mi }
     limits:   { cpu: "1", memory: 1536Mi }
   javaOpts: "-Xms512m -Xmx1024m"
   serviceType: NodePort

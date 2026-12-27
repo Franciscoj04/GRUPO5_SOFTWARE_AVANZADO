@@ -1,0 +1,71 @@
+# Caídas, lag de Kafka, detector de anomalías y certificado. Runbook: docs/runbook-alertas.md
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata: { name: ticketera-servicios, namespace: observabilidad }
+spec:
+  groups:
+    - name: disponibilidad
+      rules:
+        - alert: ServicioCaido
+          expr: |
+            label_replace(kube_deployment_status_replicas_available{namespace=~"aplicacion|plataforma|traefik"} == 0, "servicio", "$1", "deployment", "(.+)")
+              or label_replace(kube_statefulset_status_replicas_ready{namespace=~"datos|plataforma"} == 0, "servicio", "$1", "statefulset", "(.+)")
+          for: 1m
+          labels: { severity: critical, equipo: ticketera }
+          annotations:
+            summary: "{{ $labels.servicio }} no tiene ninguna réplica disponible"
+            description: "Namespace {{ $labels.namespace }}. Diagnóstico: kubectl -n {{ $labels.namespace }} get pods -o wide"
+            panel: "__GRAFANA__/d/ticketera-f3-operacion"
+            runbook: "docs/runbook-alertas.md#serviciocaido"
+        - alert: NodoCaido
+          expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+          for: 30s
+          labels: { severity: critical, equipo: ticketera, servicio: "{{ $labels.node }}" }
+          annotations:
+            summary: "El nodo {{ $labels.node }} no responde"
+            description: "Revisar si la VM está apagada: gcloud compute instances list"
+            panel: "__GRAFANA__/d/ticketera-f3-operacion"
+            runbook: "docs/runbook-alertas.md#nodocaido"
+        - alert: PodReiniciando
+          expr: sum by (namespace, pod, container) (increase(kube_pod_container_status_restarts_total{namespace=~"aplicacion|plataforma|datos"}[10m])) > 2
+          labels: { severity: warning, equipo: ticketera, servicio: "{{ $labels.container }}" }
+          annotations:
+            summary: "El pod {{ $labels.pod }} se reinicia de forma repetida"
+            description: "{{ $value | humanize }} reinicios en 10 minutos."
+            panel: "__GRAFANA__/d/ticketera-f3-operacion"
+            runbook: "docs/runbook-alertas.md#podreiniciando"
+    - name: kafka
+      rules:
+        - alert: LagKafkaCreciente
+          # Exige volumen y tendencia: un pico que ya se está drenando no notifica.
+          expr: |
+            sum by (consumergroup, topic) (kafka_consumergroup_lag) > 50
+              and sum by (consumergroup, topic) (kafka_consumergroup_lag) >= sum by (consumergroup, topic) (kafka_consumergroup_lag offset 1m)
+          for: 1m
+          labels: { severity: warning, equipo: ticketera, servicio: "{{ $labels.consumergroup }}" }
+          annotations:
+            summary: "Crece el lag de {{ $labels.consumergroup }} en {{ $labels.topic }}"
+            description: "Mensajes pendientes: {{ $value | humanize }}. Los boletos tardarán en emitirse."
+            panel: "__GRAFANA__/d/ticketera-f3-operacion"
+            runbook: "docs/runbook-alertas.md#lagkafkacreciente"
+    - name: anomalias
+      rules:
+        - alert: AnomaliaLatencia
+          expr: increase(ticketera_anomalies_total[2m]) > 0
+          labels: { severity: warning, equipo: ticketera, servicio: inventory }
+          annotations:
+            summary: "El detector (Random Cut Forest) encontró latencia anómala en Inventario"
+            description: "Compara el score y la latencia en el panel del detector."
+            panel: "__GRAFANA__/d/ticketera-f3-operacion"
+            runbook: "docs/runbook-alertas.md#anomalialatencia"
+    - name: certificado
+      rules:
+        - alert: CertificadoNoListo
+          expr: max by (name, exported_namespace) (certmanager_certificate_ready_status{condition="True"}) == 0
+          for: 1m
+          labels: { severity: critical, equipo: ticketera, servicio: "{{ $labels.name }}" }
+          annotations:
+            summary: "El certificado {{ $labels.name }} no está listo"
+            description: "El navegador mostrará un error de TLS."
+            panel: "__GRAFANA__/d/ticketera-f3-operacion"
+            runbook: "docs/runbook-alertas.md#certificadonolisto"

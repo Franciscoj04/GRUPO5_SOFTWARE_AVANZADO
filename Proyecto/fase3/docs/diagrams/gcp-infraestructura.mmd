@@ -1,0 +1,24 @@
+flowchart TB
+  CEL([Celular]) -- "HTTPS 443 / HTTP 80" --> LB
+  EQ([Equipo]) -- "SSH 22 y API 6443, solo por IAP" --> IAP[Identity-Aware Proxy]
+  subgraph GCP[Google Cloud, us-central1]
+    LB[Balanceador TCP + IP estática]
+    AR[(Artifact Registry)]
+    GCS[(Cloud Storage: estado de Terraform)]
+    BUD[Presupuesto y avisos]
+    subgraph VPC[VPC ticketera, 10.10.0.0/24, sin IPs públicas en las VMs]
+      FW{{"Firewall: 80 y 443 públicos; 22 y 6443 desde IAP; interno entre nodos"}}
+      subgraph K8S[Clúster kubeadm, e2-standard-2]
+        CP1[cp-1, zona a]
+        CP2[cp-2, zona b]
+        CP3[cp-3, zona c]
+        W1[worker-1, zona a: datos]
+      end
+      NAT[Cloud NAT]
+    end
+  end
+  LB --> FW
+  IAP --> FW
+  FW --> CP1 & CP2 & CP3 & W1
+  K8S --> NAT --> INT([Internet])
+  AR -- "imágenes" --> K8S

@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package ticketera.catalogo.v1;
+
+option go_package = "catalogo/pb";
+
+service CatalogoService {
+  rpc ObtenerBoleto(ObtenerBoletoRequest) returns (ObtenerBoletoResponse);
+  rpc ListarBoletos(ListarBoletosRequest) returns (ListarBoletosResponse);
+}
+
+message Boleto {
+  string id = 1;
+  string evento = 2;
+  int64 precio_centavos = 3;
+  int32 disponibles = 4;
+}
+
+message ObtenerBoletoRequest {
+  string id = 1;
+}
+
+message ObtenerBoletoResponse {
+  Boleto boleto = 1;
+}
+
+message ListarBoletosRequest {}
+
+message ListarBoletosResponse {
+  repeated Boleto boletos = 1;
+}

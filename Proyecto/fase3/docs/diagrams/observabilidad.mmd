@@ -1,0 +1,32 @@
+flowchart LR
+  subgraph fuentes[De dónde sale]
+    APP[monolito, inventory, payments]
+    DET[detector RCF]
+    KAF[Kafka y kafka-exporter]
+    NOD[node-exporter y kube-state-metrics]
+    BOR[Traefik, Envoy, cert-manager]
+  end
+  subgraph obs[Namespace observabilidad]
+    PROM[(Prometheus x2)]
+    ALLOY[Alloy, uno por nodo]
+    LOKI[(Loki)]
+    COL[OpenTelemetry Collector]
+    JAE[(Jaeger)]
+    AM[Alertmanager x2]
+    GRA[Grafana]
+  end
+  APP -- "métricas /metrics" --> PROM
+  DET -- "score y anomalías" --> PROM
+  KAF -- "lag y brokers" --> PROM
+  NOD -- "CPU, memoria, réplicas" --> PROM
+  BOR -- "tráfico y certificado" --> PROM
+  PROM -- "latencia de Inventario" --> DET
+  APP -- "logs JSON (stdout)" --> ALLOY
+  DET -- "logs JSON (stdout)" --> ALLOY
+  ALLOY -- "correlation_id y trace_id" --> LOKI
+  APP -- "trazas OTLP :4317" --> COL --> JAE
+  PROM -- "SLO, caídas, lag, anomalías" --> AM -- "webhook" --> DIS([Discord del equipo])
+  PROM --> GRA
+  LOKI --> GRA
+  JAE --> GRA
+  GRA -. "métrica → log → traza" .-> GRA

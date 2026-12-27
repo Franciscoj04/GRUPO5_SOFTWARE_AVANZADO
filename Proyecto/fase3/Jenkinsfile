@@ -1,217 +1,166 @@
+// CI/CD de la Fase 3: prueba, publica las 5 imágenes en Artifact Registry y despliega con Helm en GCP.
+// Sin credenciales guardadas: Kaniko usa la identidad de la VM (servidor de metadatos) para publicar y
+// Helm usa la ServiceAccount del pod agente (k8s/plataforma/jenkins-rbac.yaml).
 pipeline {
   agent {
     kubernetes {
+      defaultContainer 'helm'
       yaml '''
 apiVersion: v1
 kind: Pod
 spec:
   serviceAccountName: jenkins-agent
+  affinity:   # lejos del nodo de las bases: compilar ahí vuelve lentas las compras
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms: [{ matchExpressions: [{ key: rol, operator: NotIn, values: [datos] }] }]
   containers:
     - name: go
       image: golang:1.27-alpine
       command: ["sleep"]
       args: ["infinity"]
-      resources:
-        requests: { cpu: "250m", memory: "512Mi" }
-        limits:   { cpu: "1",    memory: "1Gi" }
+      resources: { requests: { cpu: "50m", memory: "384Mi" }, limits: { memory: "1536Mi" } }
     - name: maven
       image: maven:3.9-eclipse-temurin-21
       command: ["sleep"]
       args: ["infinity"]
-      resources:
-        requests: { cpu: "250m", memory: "512Mi" }
-        limits:   { cpu: "1",    memory: "1536Mi" }
+      resources: { requests: { cpu: "50m", memory: "384Mi" }, limits: { memory: "1536Mi" } }
     - name: kaniko
       image: gcr.io/kaniko-project/executor:debug
       command: ["sleep"]
       args: ["infinity"]
-      resources:
-        requests: { cpu: "250m", memory: "512Mi" }
-        limits:   { cpu: "1",    memory: "1536Mi" }
+      resources: { requests: { cpu: "50m", memory: "512Mi" }, limits: { memory: "3Gi" } }
     - name: helm
       image: alpine/helm:3
       command: ["sleep"]
       args: ["infinity"]
-      resources:
-        requests: { cpu: "100m", memory: "128Mi" }
-        limits:   { cpu: "500m", memory: "256Mi" }
+      resources: { requests: { cpu: "50m", memory: "64Mi" }, limits: { memory: "256Mi" } }
 '''
     }
   }
 
   parameters {
-    string(name: 'REGISTRY', defaultValue: 'docker.io/franciscoj04', description: 'Registro de imágenes (Docker Hub / GHCR / Artifact Registry)')
-    string(name: 'NAMESPACE', defaultValue: 'aplicacion', description: 'Namespace de Kubernetes')
-    string(name: 'MONOLITO_CHART', defaultValue: 'Proyecto/fase2/helm/monolito', description: 'Ruta al chart Helm del monolito')
-    string(name: 'INVENTORY_CHART', defaultValue: 'Proyecto/fase2/helm/inventory', description: 'Ruta al chart Helm de inventory')
-    string(name: 'PAYMENTS_CHART', defaultValue: 'Proyecto/fase2/helm/payments', description: 'Ruta al chart Helm de payments')
-    booleanParam(name: 'REGISTRY_INSECURE', defaultValue: false, description: 'true para el registry interno del clúster (HTTP): Kaniko usa --insecure')
-    booleanParam(name: 'PUSH_AND_DEPLOY', defaultValue: true, description: 'Publicar imágenes y desplegar con Helm')
-    string(name: 'ROLLBACK_RELEASE', defaultValue: '', description: 'Opcional: si se indica (ej. payments), ejecuta helm rollback')
-    string(name: 'ROLLBACK_REVISION', defaultValue: '0', description: 'Revisión destino para helm rollback (0 = anterior)')
+    string(name: 'REGISTRY', defaultValue: 'us-central1-docker.pkg.dev/ticketera-g5-1996/ticketera', description: 'Repositorio de Artifact Registry')
+    booleanParam(name: 'DESPLEGAR', defaultValue: true, description: 'Publicar imágenes y desplegar con Helm')
+    string(name: 'ROLLBACK_RELEASE', defaultValue: '', description: 'Opcional: release al que se le hace helm rollback (ej. payments)')
+    string(name: 'ROLLBACK_REVISION', defaultValue: '0', description: 'Revisión destino (0 = la anterior)')
   }
 
   options {
     disableConcurrentBuilds()
-    timeout(time: 30, unit: 'MINUTES')
+    timeout(time: 60, unit: 'MINUTES')
   }
 
   environment {
-    REGISTRY_CREDS = credentials('registry-creds')
-    KUBECONFIG_FILE = credentials('kubeconfig-sa')
+    DIR = 'Proyecto/fase3'
+    REGISTRY = "${params.REGISTRY}"   // la primera ejecución de un job nuevo no trae parámetros; params sí da el valor por defecto
   }
 
   stages {
-    stage('Rollback manual (opcional)') {
-      when { expression { return params.ROLLBACK_RELEASE?.trim() } }
+    stage('Rollback manual') {
+      when { expression { params.ROLLBACK_RELEASE?.trim() } }
       steps {
-        container('helm') {
-          sh '''
-            export KUBECONFIG="$KUBECONFIG_FILE"
-            helm history "${ROLLBACK_RELEASE}" -n "${NAMESPACE}"
-            helm rollback "${ROLLBACK_RELEASE}" "${ROLLBACK_REVISION}" -n "${NAMESPACE}" --wait --timeout 5m
-            helm history "${ROLLBACK_RELEASE}" -n "${NAMESPACE}"
-          '''
-        }
+        sh '''
+          NS=aplicacion; [ "$ROLLBACK_RELEASE" = borde ] && NS=plataforma
+          helm rollback "$ROLLBACK_RELEASE" "$ROLLBACK_REVISION" -n "$NS" --wait --timeout 5m
+          helm history "$ROLLBACK_RELEASE" -n "$NS"
+        '''
       }
     }
 
-    stage('Checkout & Tag SHA') {
-      when { expression { return !params.ROLLBACK_RELEASE?.trim() } }
+    stage('Validar contratos') {
+      when { expression { !params.ROLLBACK_RELEASE?.trim() } }
       steps {
-        checkout scm
-        script {
-          env.SHORT_SHA = sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()
-          env.MONOLITO_IMAGE  = "${params.REGISTRY}/ticketera-monolito"
-          env.INVENTORY_IMAGE = "${params.REGISTRY}/ticketera-inventory"
-          env.PAYMENTS_IMAGE  = "${params.REGISTRY}/ticketera-payments"
-          echo "Construyendo commit SHA: ${env.SHORT_SHA}"
-        }
+        script { env.TAG = env.GIT_COMMIT.take(7) }
+        sh '''
+          set -e
+          cmp "$DIR/monolito/proto/ticketera.proto" "$DIR/services/inventory/proto/ticketera.proto"
+          for s in "$DIR"/monolito/schemas/*.avsc; do cmp "$s" "$DIR/services/inventory/schemas/$(basename "$s")"; done
+          for s in OrdenCreada PagoAprobado PagoRechazado; do
+            cmp "$DIR/monolito/schemas/$s.avsc" "$DIR/services/payments/src/main/resources/schemas/$s.avsc"
+          done
+          for c in "$DIR"/helm/*/; do
+            helm lint "$c" --set host=ejemplo.test,web.image=x,image=x >/dev/null 2>&1 \
+              || helm lint "$c"
+          done
+          echo "Contratos sincronizados y charts válidos (commit $TAG)"
+        '''
       }
     }
 
-    stage('Validar contratos proto y avsc') {
-      when { expression { return !params.ROLLBACK_RELEASE?.trim() } }
-      steps {
-        container('go') {
-          sh '''
-            set -e
-            test -f Proyecto/fase2/monolito/proto/ticketera.proto
-            for s in OrdenCreada.avsc PagoAprobado.avsc PagoRechazado.avsc; do
-              cmp -s "Proyecto/fase2/monolito/schemas/$s" "Proyecto/fase2/services/payments/src/main/resources/schemas/$s"
-              cmp -s "Proyecto/fase2/monolito/schemas/$s" "Proyecto/fase2/services/inventory/schemas/$s"
-            done
-            echo "Contratos Avro sincronizados entre monolito, inventory y payments."
-            export GOTOOLCHAIN=auto
-            apk add --no-cache protobuf protobuf-dev
-            go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.6
-            go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.5.1
-            export PATH="/go/bin:${PATH}"
-            for svc in Proyecto/fase2/monolito Proyecto/fase2/services/inventory; do
-              if [ -f "$svc/proto/ticketera.proto" ]; then if [ "$svc" = "Proyecto/fase2/services/inventory" ]; then go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12; fi;
-                mod=$(awk '/^module / {print $2; exit}' "$svc/go.mod")
-                (cd "$svc" && go mod download && protoc -I proto --go_out=. --go_opt="module=${mod}" --go-grpc_out=. --go-grpc_opt="module=${mod}" proto/ticketera.proto)
-              fi
-            done
-          '''
-        }
-      }
-    }
-
-    stage('Pruebas unitarias (Go + Java 21)') {
-      when { expression { return !params.ROLLBACK_RELEASE?.trim() } }
+    stage('Pruebas') {
+      when { expression { !params.ROLLBACK_RELEASE?.trim() } }
       parallel {
-        stage('Test Monolito (Go)') {
+        stage('Go: monolito e inventory') {
           steps {
             container('go') {
-              sh 'set -e; export GOTOOLCHAIN=auto PATH="/go/bin:${PATH}"; cd Proyecto/fase2/monolito && go test -v ./... && rm -rf gen'
+              sh '''
+                set -e
+                export GOTOOLCHAIN=auto PATH="/go/bin:$PATH"
+                apk add --no-cache protobuf protobuf-dev >/dev/null
+                go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.5.1
+                probar() {
+                  go install "google.golang.org/protobuf/cmd/protoc-gen-go@$2"
+                  ( cd "$1"; mod=$(awk '/^module / {print $2; exit}' go.mod)
+                    protoc -I proto --go_out=. --go_opt="module=$mod" --go-grpc_out=. --go-grpc_opt="module=$mod" proto/ticketera.proto
+                    go test ./internal/...; rm -rf gen )
+                }
+                probar "$DIR/monolito" v1.36.6
+                probar "$DIR/services/inventory" v1.36.12
+              '''
             }
           }
         }
-        stage('Test Inventory (Go)') {
-          steps {
-            container('go') {
-              sh 'set -e; export GOTOOLCHAIN=auto PATH="/go/bin:${PATH}"; cd Proyecto/fase2/services/inventory && go test -v ./internal/inventory/... ./internal/platform/... && rm -rf gen'
-            }
-          }
-        }
-        stage('Test Payments (Java 21)') {
-          steps {
-            container('maven') {
-              sh 'cd Proyecto/fase2/services/payments && mvn -B test'
-            }
-          }
+        stage('Java: payments') {
+          steps { container('maven') { sh 'cd "$DIR/services/payments" && mvn -B -q test' } }
         }
       }
     }
 
-    stage('Build & Push imágenes (:SHA)') {
-      when { expression { return !params.ROLLBACK_RELEASE?.trim() && params.PUSH_AND_DEPLOY } }
+    stage('Publicar en Artifact Registry') {
+      when { expression { !params.ROLLBACK_RELEASE?.trim() && params.DESPLEGAR } }
       steps {
         container('kaniko') {
           sh '''
             set -e
-            mkdir -p /kaniko/.docker
-            KFLAGS=""; [ "${REGISTRY_INSECURE}" = "true" ] && KFLAGS="--insecure --skip-tls-verify"
-            AUTH=$(printf "%s:%s" "$REGISTRY_CREDS_USR" "$REGISTRY_CREDS_PSW" | base64 | tr -d '\\n')
-            echo "{\"auths\":{\"https://index.docker.io/v1/\":{\"auth\":\"$AUTH\"},\"ghcr.io\":{\"auth\":\"$AUTH\"}}}" > /kaniko/.docker/config.json
-
-            /kaniko/executor --context="${WORKSPACE}/Proyecto/fase2/monolito" \
-              --dockerfile="${WORKSPACE}/Proyecto/fase2/monolito/Dockerfile" \
-              --destination="${MONOLITO_IMAGE}:${SHORT_SHA}" \
-              --cache=false $KFLAGS
-
-            /kaniko/executor --context="${WORKSPACE}/Proyecto/fase2/services/inventory" \
-              --dockerfile="${WORKSPACE}/Proyecto/fase2/services/inventory/Dockerfile" \
-              --destination="${INVENTORY_IMAGE}:${SHORT_SHA}" \
-              --cache=false $KFLAGS
-
-            /kaniko/executor --context="${WORKSPACE}/Proyecto/fase2/services/payments" \
-              --dockerfile="${WORKSPACE}/Proyecto/fase2/services/payments/Dockerfile" \
-              --build-arg SKIP_TESTS=true \
-              --destination="${PAYMENTS_IMAGE}:${SHORT_SHA}" \
-              --cache=false $KFLAGS
+            publicar() {
+              echo "== ticketera-$1:$TAG"
+              /kaniko/executor --context="$WORKSPACE/$DIR/$2" --dockerfile="$WORKSPACE/$DIR/$3" \
+                --destination="$REGISTRY/ticketera-$1:$TAG" --cleanup $4 $5
+            }
+            publicar monolito  monolito                  monolito/Dockerfile
+            publicar inventory services/inventory        services/inventory/Dockerfile
+            publicar payments  services/payments         services/payments/Dockerfile --build-arg SKIP_TESTS=true
+            publicar web       .                         web/Dockerfile
+            publicar detector  services/anomaly-detector services/anomaly-detector/Dockerfile
           '''
         }
       }
     }
 
-    stage('Deploy con Helm') {
-      when { expression { return !params.ROLLBACK_RELEASE?.trim() && params.PUSH_AND_DEPLOY } }
+    stage('Desplegar con Helm') {
+      when { expression { !params.ROLLBACK_RELEASE?.trim() && params.DESPLEGAR } }
       steps {
-        container('helm') {
-          sh '''
-            set -e
-            export KUBECONFIG="$KUBECONFIG_FILE"
-
-            helm upgrade --install monolito "${MONOLITO_CHART}" -n "${NAMESPACE}" --create-namespace \
-              --set image.repository="${MONOLITO_IMAGE}" \
-              --set image.tag="${SHORT_SHA}" \
-              --atomic --wait --timeout 5m
-
-            helm upgrade --install inventory "${INVENTORY_CHART}" -n "${NAMESPACE}" \
-              --set image.repository="${INVENTORY_IMAGE}" \
-              --set image.tag="${SHORT_SHA}" \
-              --atomic --wait --timeout 5m
-
-            helm upgrade --install payments "${PAYMENTS_CHART}" -n "${NAMESPACE}" \
-              --set image.repository="${PAYMENTS_IMAGE}" \
-              --set image.tag="${SHORT_SHA}" \
-              --atomic --wait --timeout 5m
-
-            helm list -n "${NAMESPACE}"
-          '''
-        }
+        sh '''
+          set -e
+          # --reset-then-reuse-values conserva el dominio y el emisor OIDC fijados al instalar
+          # y a la vez toma los valores nuevos del chart.
+          for s in inventory payments monolito; do
+            helm upgrade "$s" "$DIR/helm/$s" -n aplicacion --reset-then-reuse-values \
+              --set image.repository="$REGISTRY/ticketera-$s" --set-string image.tag="$TAG" --atomic --wait --timeout 8m
+          done
+          helm upgrade detector "$DIR/helm/detector" -n aplicacion --reset-then-reuse-values \
+            --set image="$REGISTRY/ticketera-detector" --set-string tag="$TAG" --atomic --wait --timeout 8m
+          helm upgrade borde "$DIR/helm/borde" -n plataforma --reset-then-reuse-values \
+            --set web.image="$REGISTRY/ticketera-web" --set-string web.tag="$TAG" --atomic --wait --timeout 8m
+          helm list -n aplicacion; helm list -n plataforma
+        '''
       }
     }
   }
 
   post {
-    success {
-      echo "Pipeline completado correctamente (SHA=${env.SHORT_SHA ?: 'rollback'})."
-    }
-    failure {
-      echo "Pipeline falló. Si el release quedó degradado, ejecuta: helm rollback <release> 0 -n ${params.NAMESPACE}"
-    }
+    success { echo "Listo: ${env.TAG ?: 'rollback'}" }
+    failure { echo 'Falló. --atomic ya revirtió el release con problemas; para volver atrás a mano, usa ROLLBACK_RELEASE.' }
   }
 }

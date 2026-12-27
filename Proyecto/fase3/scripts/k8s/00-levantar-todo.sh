@@ -23,6 +23,8 @@ kubectl wait --for=condition=Ready nodes --all --timeout=180s
 
 cd "$FASE2/scripts/k8s"
 step "2. Base: namespaces + metrics-server";  ./01-base.sh
+step "2a. Borde (Traefik y cert-manager)";     ./02b-edge-controllers.sh
+step "2b. Origen público de Keycloak";          ./03-edge-config.sh
 step "3. Secrets (aleatorios, no van a git)";  ./04-secrets.sh
 step "4. Kafka (Strimzi KRaft)";               ./02-strimzi.sh
 step "5. Datos: PostgreSQL x3, Redis, Keycloak"; ./05-datos.sh
@@ -42,7 +44,7 @@ fi
 step "10. Aplicaciones (helm upgrade --install)"; REGISTRY="$REGISTRY" TAG="$TAG" ./09-apps.sh
 step "11. Migración de datos Fase 1 -> BD propias (Inventario y Pagos)"; ./12-migrar-datos.sh
 step "11b. Evento de la venta flash (1,000 asientos)"; "$FASE2/scripts/calificacion/reset-evento.sh"
-step "12. Credenciales y job en Jenkins"; { ./11-jenkins-credenciales.sh && ./14-jenkins-job.sh; } || echo "(Jenkins aún no listo; reintentar 11-jenkins-credenciales.sh y 14-jenkins-job.sh)"
+step "12. Job en Jenkins"; ./14-jenkins-job.sh || echo "(Jenkins aún no listo; reintentar 14-jenkins-job.sh)"
 step "13. Verificación"; ./99-verificar.sh | tail -n 60
 
 cat <<MSG

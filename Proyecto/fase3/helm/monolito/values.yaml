@@ -10,7 +10,7 @@ probes:
 metrics: { enabled: true, port: 9091, path: /metrics, serviceMonitor: true }   # RED + órdenes por estado (METRICS_ADDR)
 secretName: monolito-secrets    # POSTGRES_PASSWORD, INVENTORY_INTERNAL_TOKEN, QR_SIGNING_SECRET
 config:
-  OTEL_EXPORTER_OTLP_ENDPOINT: ""   # ejemplo: http://otel-collector.observabilidad.svc.cluster.local:4317
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.observabilidad.svc.cluster.local:4317
   GRPC_PORT: "50051"
   METRICS_ADDR: ":9091"
   POSTGRES_HOST: postgres-monolito.datos.svc.cluster.local
@@ -25,7 +25,7 @@ config:
   OIDC_ISSUER: ""    # https://HOST/auth/realms/ticketera
   INVENTORY_GRPC_TARGET: inventory.aplicacion.svc.cluster.local:50052
 resources:
-  requests: { cpu: 200m, memory: 128Mi }
+  requests: { cpu: 100m, memory: 128Mi }
   limits: { cpu: "1", memory: 384Mi }
 pdb: { minAvailable: 1 }
-autoscaling: { enabled: true, minReplicas: 2, maxReplicas: 6, targetCPU: 70 }
+autoscaling: { enabled: true, minReplicas: 2, maxReplicas: 4, targetCPU: 70 }
