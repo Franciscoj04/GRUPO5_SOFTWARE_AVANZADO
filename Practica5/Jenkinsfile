@@ -274,7 +274,7 @@ pipeline {
                 mkdir -p "$WORKSPACE/imagenes"
                 construir() {
                   /kaniko/executor --context "dir://$WORKSPACE/$SERVICIOS/$1" --dockerfile "$WORKSPACE/$SERVICIOS/$1/Dockerfile" \
-                    --destination "$REGISTRO-$1:$TAG" --no-push --tar-path "$WORKSPACE/imagenes/$1.tar" --cleanup
+                    --destination "$REGISTRO-$1:$TAG" --no-push --tar-path "$WORKSPACE/imagenes/$1.tar" --cleanup --ignore-path=/product_uuid --ignore-path=/product_name
                 }
                 if [ "$CAMBIO_CATALOGO" = true ]; then construir catalogo; fi
                 if [ "$CAMBIO_NOTIFICACIONES" = true ]; then construir notificaciones; fi
