@@ -23,7 +23,7 @@ type catalogo struct {
 func newCatalogo() *catalogo {
 	return &catalogo{boletos: []*pb.Boleto{
 		{Id: "B-001", Evento: "Concierto de Fin de Año", PrecioCentavos: 25000, Disponibles: 100},
-		{Id: "B-002", Evento: "Clásico de Fútbol", PrecioCentavos: 15000, Disponibles: 50},
+		{Id: "B-002", Evento: "Clásico de Fútbol", PrecioCentavos: 15000, Disponibles: 945},
 	}}
 }
 
